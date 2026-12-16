@@ -161,6 +161,7 @@
     setHTML("pxsAdminAudit", audit.length ? audit.map(item => `<div class="pxs-info-row"><span>${escapeHtml(item.action)}<small>${escapeHtml(item.reason || "")}</small></span><b>${item.created_at ? escapeHtml(new Date(item.created_at).toLocaleString()) : "—"}</b></div>`).join("") : '<div class="empty-state"><b>No administration actions yet</b><span>Referral decisions will be recorded here.</span></div>');
     return overview;
   }
+  function adminSetFilter(value) { adminFilter = ["all", "registered", "qualified", "rejected"].includes(value) ? value : "all"; }
   async function adminSetReferralStatus(referralId, status, reason = null) {
     if (!adminAccess) throw new Error("Owner administration access is not available.");
     const action = status === "qualified" ? "admin_qualify_referral" : "admin_reject_referral";
@@ -259,7 +260,7 @@
     const action = event.target.closest('[data-action]')?.dataset.action;
     if (action === 'pxs-signout') { event.preventDefault(); await signOut(); }
   }, true);
-  window.PXSApp = {refresh,onPageRender,startParticipation,completeParticipation,claimDaily,copyReferral,showProfile,signOut,adminRefresh,adminSetReferralStatus,initializeAdminAccess,isAdmin:()=>adminAccess,get email(){return window.PXSAppEmail || ''}};
+  window.PXSApp = {refresh,onPageRender,startParticipation,completeParticipation,claimDaily,copyReferral,showProfile,signOut,adminRefresh,adminSetReferralStatus,adminSetFilter,initializeAdminAccess,isAdmin:()=>adminAccess,get email(){return window.PXSAppEmail || ''}};
   if (!client()) {
     const status = document.querySelector('.footer-note span:last-child');
     if (status) status.textContent = 'Supabase not configured · account actions unavailable';
