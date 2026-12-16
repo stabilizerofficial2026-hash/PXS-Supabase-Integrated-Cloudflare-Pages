@@ -12,67 +12,104 @@
   function setText(id, value) { const el = document.getElementById(id); if (el) el.textContent = value; }
   function setHTML(id, value) { const el = document.getElementById(id); if (el) el.innerHTML = value; }
   function signedIn() { return Boolean(client()); }
+  async function rewardsApi(action, extra = {}) {
+    const config = window.PXS_SUPABASE_CONFIG;
+    const {data, error} = await client().auth.getSession();
+    if (error || !data?.session?.access_token) {
+      throw new Error("Please sign in again.");
+    }
+    const response = await fetch(
+      `${config.rewardsUrl}/functions/v1/pxs-rewards-api`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": config.rewardsKey,
+          "Authorization": `Bearer ${data.session.access_token}`
+        },
+        body: JSON.stringify({action, ...extra})
+      }
+    );
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(payload.error || "Rewards service request failed.");
+    return payload;
+  }
+
   async function requireUser() {
     if (!client()) { toast('Supabase is not configured.'); location.href = 'login.html'; return null; }
     const {data, error} = await client().auth.getUser();
     if (error || !data?.user) { toast('Please sign in to continue.'); location.href = 'login.html'; return null; }
     return data.user;
   }
+
   async function refresh() {
     if (!client()) return null;
     if (refreshPromise) return refreshPromise;
     refreshPromise = (async () => {
-      const {data, error} = await client().rpc('get_my_px_summary');
-      if (error) throw error;
-      summary = data || {};
-      const {data: activeRows, error: activeError} = await client().from('participation_sessions').select('id,started_at').eq('status','active').order('started_at',{ascending:false}).limit(1);
-      if (!activeError && activeRows?.length) { activeSessionId = activeRows[0].id; sessionStartedAt = Date.parse(activeRows[0].started_at); }
-      else if (!activeError) { activeSessionId = null; sessionStartedAt = null; }
+      const response = await rewardsApi("dashboard");
+      summary = response.data || {};
+
+      const active = summary.active_session || null;
+      activeSessionId = active?.id || null;
+      sessionStartedAt = active?.started_at ? Date.parse(active.started_at) : null;
+
       const profile = summary.profile || {};
-      setText('pxsWalletCredits', `${fmt(summary.credit_balance)} PXS_CREDIT`);
-      const overviewBalance = document.querySelector('.stat-featured .stat-value');
+      setText("pxsWalletCredits", `${fmt(summary.credit_balance)} PXS_CREDIT`);
+      const overviewBalance = document.querySelector(".stat-featured .stat-value");
       if (overviewBalance) overviewBalance.innerHTML = `${fmt(summary.credit_balance)} <small>PXS_CREDIT</small>`;
-      const overviewNote = document.querySelector('.stat-featured .stat-foot .muted');
-      if (overviewNote) overviewNote.textContent = 'Off-chain participation credits';
-      setText('pxsWalletTokens', `${fmt(summary.token_distribution_total)} PXS`);
-      setText('pxsReferralLink', profile.referral_code ? `${location.origin}${location.pathname.replace(/dashboard\.html$/, 'login.html')}?ref=${encodeURIComponent(profile.referral_code)}` : 'Referral code unavailable');
-      const name = profile.display_name || 'PXS Member';
-      document.querySelectorAll('.profile-btn').forEach(el => { el.textContent = name.trim().charAt(0).toUpperCase() || 'P'; el.setAttribute('aria-label', `Account: ${name}`); });
-      const claimButton = document.getElementById('pxsDailyClaimButton');
-      if (claimButton) { claimButton.disabled = true; claimButton.textContent = 'Checking reward policy…'; }
-      const {data: policy, error: policyError} = await client().rpc('get_my_px_reward_status');
-      if (!policyError && policy?.enabled && Number(policy.daily_base_credits) > 0) {
-        if (claimButton) { claimButton.disabled = false; claimButton.textContent = 'Claim daily credit'; }
-        setText('pxsDailyClaimStatus', `Daily base credit policy is active: ${fmt(policy.daily_base_credits)} PXS_CREDIT. One claim per UTC day.`);
-      } else {
-        if (claimButton) { claimButton.disabled = true; claimButton.textContent = 'Daily claim unavailable'; }
-        setText('pxsDailyClaimStatus', 'Reward policy is disabled or the daily rate is zero. No credit can currently be claimed.');
+      const overviewNote = document.querySelector(".stat-featured .stat-foot .muted");
+      if (overviewNote) overviewNote.textContent = "Off-chain participation credits";
+      setText("pxsWalletTokens", `${fmt(summary.token_distribution_total)} PXS`);
+      setText("pxsReferralLink", profile.referral_code
+        ? `${location.origin}${location.pathname.replace(/dashboard\.html$/, "login.html")}?ref=${encodeURIComponent(profile.referral_code)}`
+        : "Referral code unavailable");
+
+      const name = profile.display_name || "PXS Member";
+      document.querySelectorAll(".profile-btn").forEach(el => {
+        el.textContent = name.trim().charAt(0).toUpperCase() || "P";
+        el.setAttribute("aria-label", `Account: ${name}`);
+      });
+
+      const policy = summary.reward_policy || {};
+      const claimButton = document.getElementById("pxsDailyClaimButton");
+      if (claimButton) {
+        claimButton.disabled = !(policy.enabled && Number(policy.daily_base_credits) > 0);
+        claimButton.textContent = claimButton.disabled ? "Daily claim unavailable" : "Claim daily credit";
       }
-      const {data: ledgerRows, error: ledgerError} = await client().from('reward_ledger').select('category,asset_type,amount,status,created_at,description').order('created_at',{ascending:false}).limit(8);
-      if (!ledgerError && document.getElementById('pxsRewardHistory')) {
-        setHTML('pxsRewardHistory', ledgerRows?.length ? `<div class="pxs-data-list">${ledgerRows.map(row => `<div class="pxs-info-row"><span>${escapeHtml(row.description || row.category)}<small>${new Date(row.created_at).toLocaleString()}</small></span><b>${fmt(row.amount)} ${escapeHtml(row.asset_type)}</b></div>`).join('')}</div>` : '<div class="empty-state"><div class="empty-symbol">✧</div><b>No reward records yet</b><span>Verified ledger entries will appear here.</span></div>');
+      setText("pxsDailyClaimStatus",
+        policy.enabled && Number(policy.daily_base_credits) > 0
+          ? `Daily base credit policy is active: ${fmt(policy.daily_base_credits)} PXS_CREDIT. One claim per UTC day.`
+          : "Reward policy is disabled or the daily rate is zero. No credit can currently be claimed."
+      );
+
+      const ledgerRows = summary.ledger || [];
+      if (document.getElementById("pxsRewardHistory")) {
+        setHTML("pxsRewardHistory", ledgerRows.length
+          ? `<div class="pxs-data-list">${ledgerRows.map(row => `<div class="pxs-info-row"><span>${escapeHtml(row.description || row.category)}<small>${new Date(row.created_at).toLocaleString()}</small></span><b>${fmt(row.amount)} ${escapeHtml(row.asset_type)}</b></div>`).join("")}</div>`
+          : '<div class="empty-state"><div class="empty-symbol">✧</div><b>No reward records yet</b><span>Verified ledger entries will appear here.</span></div>');
       }
-      const {data: referralRows, error: referralError} = await client().from('referrals').select('id,status,created_at');
-      if (!referralError && referralRows) {
-        const qualified = referralRows.filter(row => row.status === 'qualified').length;
-        const affiliateStats = document.querySelectorAll('[data-referral-stat] .stat-value');
-        if (affiliateStats[0]) affiliateStats[0].textContent = String(referralRows.length);
-        if (affiliateStats[1]) affiliateStats[1].textContent = String(qualified);
-        if (affiliateStats[2]) affiliateStats[2].textContent = '0.00';
-        if (affiliateStats[3]) affiliateStats[3].textContent = fmt(summary.credit_balance);
-        const referralActivity = document.getElementById('pxsReferralActivity');
-        if (referralActivity) referralActivity.innerHTML = referralRows.length ? `<div class="pxs-data-list">${referralRows.map(row => `<div class="pxs-info-row"><span>Invitation · ${new Date(row.created_at).toLocaleDateString()}</span><b>${escapeHtml(row.status)}</b></div>`).join('')}</div>` : '<div class="empty-state"><div class="empty-symbol">♧</div><b>No referrals yet</b><span>Invitations will appear here after registration.</span></div>';
+
+      const referralRows = summary.referrals || [];
+      const qualified = referralRows.filter(row => row.status === "qualified").length;
+      const affiliateStats = document.querySelectorAll("[data-referral-stat] .stat-value");
+      if (affiliateStats[0]) affiliateStats[0].textContent = String(referralRows.length);
+      if (affiliateStats[1]) affiliateStats[1].textContent = String(qualified);
+      if (affiliateStats[2]) affiliateStats[2].textContent = "0.00";
+      if (affiliateStats[3]) affiliateStats[3].textContent = fmt(summary.credit_balance);
+      const referralActivity = document.getElementById("pxsReferralActivity");
+      if (referralActivity) {
+        referralActivity.innerHTML = referralRows.length
+          ? `<div class="pxs-data-list">${referralRows.map(row => `<div class="pxs-info-row"><span>Invitation · ${new Date(row.created_at).toLocaleDateString()}</span><b>${escapeHtml(row.status)}</b></div>`).join("")}</div>`
+          : '<div class="empty-state"><div class="empty-symbol">♧</div><b>No referrals yet</b><span>Invitations will appear here after registration.</span></div>';
       }
-      const {data: nodes, error: nodeError} = await client().from('nodes').select('id,display_name,status,last_heartbeat_at').order('created_at',{ascending:false}).limit(10);
-      if (!nodeError && nodes) {
-        const nodeCount = nodes.length;
-        const activeCount = nodes.filter(node => node.status === 'active').length;
-        setText('pxsNodeCount', `${nodeCount} / 01`);
-        setText('pxsNodeStatus', activeCount ? `${activeCount} active` : 'No active nodes');
-        setText('pxsNodeActivity', nodeCount ? `${nodeCount} registered node(s)` : 'No node registered');
-      }
-      const label = document.querySelector('.updated-label');
-      if (label) label.textContent = 'Supabase account data';
+
+      const nodes = summary.nodes || [];
+      setText("pxsNodeCount", `${nodes.length} / 01`);
+      setText("pxsNodeStatus", nodes.some(node => node.status === "active") ? `${nodes.filter(node => node.status === "active").length} active` : "No active nodes");
+      setText("pxsNodeActivity", nodes.length ? `${nodes.length} registered node(s)` : "No node registered");
+
+      const label = document.querySelector(".updated-label");
+      if (label) label.textContent = "Supabase rewards account data";
       return summary;
     })().finally(() => { refreshPromise = null; });
     return refreshPromise;
@@ -87,7 +124,7 @@
   async function startParticipation() {
     try {
       if (!await requireUser()) return;
-      const {data, error} = await client().functions.invoke('start-participation', {body:{}});
+      const {data, error} = await rewardsApi('start');
       if (error) throw error;
       activeSessionId = data?.session_id;
       sessionStartedAt = Date.now();
@@ -102,7 +139,7 @@
   async function completeParticipation() {
     try {
       if (!activeSessionId) { toast('No active participation session in this browser.'); return; }
-      const {data, error} = await client().functions.invoke('complete-participation', {body:{session_id:activeSessionId}});
+      const {data, error} = await rewardsApi('complete', {session_id:activeSessionId});
       if (error) throw error;
       activeSessionId = null; sessionStartedAt = null;
       const result = data?.result;
@@ -118,7 +155,7 @@
   async function claimDaily() {
     try {
       if (!await requireUser()) return;
-      const {data, error} = await client().functions.invoke('claim-daily-base', {body:{}});
+      const {data, error} = await rewardsApi('claim_daily');
       if (error) throw error;
       const result = data?.result;
       setText('pxsDailyClaimStatus', result?.claim_status === 'credited' ? `Claimed ${fmt(result.credits_awarded)} PXS_CREDIT.` : result?.claim_status === 'already_claimed' ? 'Your daily credit has already been claimed today.' : 'Daily claim is unavailable.');
