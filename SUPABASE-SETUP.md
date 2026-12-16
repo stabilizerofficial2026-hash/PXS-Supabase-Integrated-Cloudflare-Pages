@@ -91,3 +91,28 @@ Cloudflare Pages settings: build command `npm run build`; build output directory
 - The API reads the authenticated user's own `profiles` row from A using the A-issued bearer token and A's self-read RLS policy. It mirrors A's canonical `referral_code` and resolved `referred_by` user ID into B, then creates the B referral row idempotently. It does not trust editable auth metadata for inviter attribution. A's `on_auth_user_created_px` trigger is the source of truth for referral resolution.
 - B now has a private `pxs_api_rate_limits` table and a `pxs_consume_api_rate_limit` RPC. The RPC is executable only by `service_role`; the Edge Function enforces per-user/per-action limits per 60-second window (dashboard 60, start 5, complete 5, cancel 5, daily claim 3). The limiter fails closed if unavailable. This is account-level protection, not IP-level DDoS protection; retain platform-level abuse controls for public launch.
 - The B publishable key in `js/pxs-config.js` is browser-safe. The B service-role key must remain in B's Edge Function environment and must never be committed.
+
+
+## Current verified deployment state — supersedes legacy v9 setup instructions
+
+The earlier v9 single-project setup steps in this document are historical. **Do not run the v9 migration or deploy the old `start-participation` / `complete-participation` functions to the current A/B projects.** The deployed architecture is:
+
+- Project A (`erwampzcvcsmftfqjwyi`) owns Supabase Auth and canonical profiles.
+- Project B (`marhvonpjcovnfhhvisk`) owns reward profiles, participation sessions, daily claims, referrals and ledger.
+- Cloudflare Pages production: https://pxs-innovation-frontend-git.pages.dev
+- Browser authentication is performed against A. The browser passes A's access token to B's `pxs-rewards-api`; B verifies it against A Auth and uses B's service-role key only server-side.
+- The B Edge Function uses `verify_jwt=false` only because it implements this explicit A-token verification itself. Do not change this without redesigning and testing authentication.
+- B reward tables remain RLS-enabled with no browser policies. Do not expose service-role credentials or add broad table policies.
+- The current API hardening includes exact-origin CORS, canonical referral synchronization and server-side per-user/action rate limiting. CORS is not authentication or DDoS protection.
+- Reward policies are disabled and every reward rate is zero. Do not enable them as part of deployment validation.
+- The current participation feature is server-timed off-chain credit accrual. It is not Proof-of-Work, token mining or ERC-20 distribution.
+
+### Remaining launch gates
+
+1. Configure a domain owned by the project owner, verify it with an email provider such as Resend, publish SPF/DKIM and an appropriate DMARC policy, then configure that provider as the SMTP sender in Project A's Auth settings. A `pages.dev` hostname is not a sending domain.
+2. Verify signup confirmation, resend-confirmation and password-reset delivery, then repeat signup/login tests without triggering provider rate limits.
+3. Complete a signed-in production browser test using an owner-controlled account. Confirm dashboard reads and API actions, profile/referral synchronization, logout and expired-session behavior. Never share passwords or tokens with reviewers.
+4. Run repository CI and mobile/browser QA, review security findings, and complete an independent security review before public launch.
+5. Keep rewards disabled until rates, caps, eligibility, abuse controls, terms and accounting treatment are separately approved.
+
+Cloudflare Pages deployment success confirms the static build only. It does not prove email delivery, signed-in API behavior, wallet functionality or token distribution.
