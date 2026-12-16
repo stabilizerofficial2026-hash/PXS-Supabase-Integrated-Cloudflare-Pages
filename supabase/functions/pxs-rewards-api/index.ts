@@ -7,7 +7,10 @@ const REWARDS_URL = Deno.env.get("SUPABASE_URL");
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
 if (!REWARDS_URL || !SERVICE_KEY) throw new Error("Rewards service environment is incomplete.");
 
-const DEFAULT_ORIGINS = ["https://pxs-innovation-frontend-git.pages.dev"];
+const DEFAULT_ORIGINS = [
+  "https://pxs-innovation-frontend-git.pages.dev",
+  "https://integration-a-b-hardening-cl.pxs-innovation-frontend-git.pages.dev"
+];
 const ALLOWED_ORIGINS = (Deno.env.get("PXS_ALLOWED_ORIGINS") || DEFAULT_ORIGINS.join(","))
   .split(",").map((value) => value.trim()).filter(Boolean);
 const db = createClient(REWARDS_URL, SERVICE_KEY, {
