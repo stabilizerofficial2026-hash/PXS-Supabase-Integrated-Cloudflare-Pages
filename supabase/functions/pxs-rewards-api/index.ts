@@ -195,39 +195,29 @@ Deno.serve(async (req: Request) => {
       if (referralError) return json({ error: "Could not load referral record" }, 500, origin);
       if (!referral) return json({ error: "Referral not found" }, 404, origin);
 
-      if (action === "admin_qualify_referral") {
-        if (referral.status === "rejected") return json({ error: "Rejected referrals cannot be qualified" }, 409, origin);
-        if (referral.status === "qualified") return json({ referral, unchanged: true, credits_issued: 0 }, 200, origin);
-        const { data: updated, error: updateError } = await db.from("referrals")
-          .update({ status: "qualified", qualified_at: new Date().toISOString() })
-          .eq("id", referralId).eq("status", "registered")
-          .select("id,inviter_id,invitee_id,status,qualified_at,created_at").maybeSingle();
-        if (updateError) return json({ error: "Could not qualify referral" }, 500, origin);
-        if (!updated) return json({ error: "Referral status changed; reload and retry" }, 409, origin);
-        const { error: auditError } = await db.from("admin_audit_log").insert({
-          actor_id: user.id, action: "referral_qualified", target_type: "referral",
-          target_id: referralId, reason: "Manually qualified by authorized administrator",
-          old_values: { status: referral.status }, new_values: { status: "qualified", credits_issued: 0 }
-        });
-        if (auditError) return json({ error: "Referral updated but audit logging failed; contact an owner" }, 500, origin);
-        return json({ referral: updated, credits_issued: 0, token_issued: false }, 200, origin);
-      }
-
-      if (referral.status === "rejected") return json({ referral, unchanged: true, credits_issued: 0 }, 200, origin);
-      const reason = String(body.reason).trim();
-      const { data: updated, error: updateError } = await db.from("referrals")
-        .update({ status: "rejected", qualified_at: null })
-        .eq("id", referralId).eq("status", "registered")
-        .select("id,inviter_id,invitee_id,status,qualified_at,created_at").maybeSingle();
-      if (updateError) return json({ error: "Could not reject referral" }, 500, origin);
-      if (!updated) return json({ error: "Only registered referrals can be rejected" }, 409, origin);
-      const { error: auditError } = await db.from("admin_audit_log").insert({
-        actor_id: user.id, action: "referral_rejected", target_type: "referral",
-        target_id: referralId, reason,
-        old_values: { status: referral.status }, new_values: { status: "rejected", credits_issued: 0 }
+      const targetStatus = action === "admin_qualify_referral" ? "qualified" : "rejected";
+      const reason = action === "admin_reject_referral" ? String(body.reason).trim() : null;
+      const { data: statusRows, error: statusError } = await db.rpc("pxs_admin_set_referral_status", {
+        p_actor_id: user.id,
+        p_referral_id: referralId,
+        p_status: targetStatus,
+        p_reason: reason
       });
-      if (auditError) return json({ error: "Referral updated but audit logging failed; contact an owner" }, 500, origin);
-      return json({ referral: updated, credits_issued: 0, token_issued: false }, 200, origin);
+      if (statusError) {
+        const message = String(statusError.message || "");
+        if (message.includes("Referral not found")) return json({ error: "Referral not found" }, 404, origin);
+        if (message.includes("Only registered referrals")) return json({ error: "Only registered referrals can change status" }, 409, origin);
+        if (message.includes("Administrator access required")) return json({ error: "Administrator access required" }, 403, origin);
+        return json({ error: "Could not update referral status and audit log" }, 400, origin);
+      }
+      const statusResult = Array.isArray(statusRows) ? statusRows[0] : null;
+      if (!statusResult) return json({ error: "Referral status update returned no record" }, 500, origin);
+      return json({
+        referral: statusResult,
+        unchanged: !statusResult.changed,
+        credits_issued: 0,
+        token_issued: false
+      }, 200, origin);
     } catch {
       return json({ error: "Administration service temporarily unavailable" }, 503, origin);
     }
