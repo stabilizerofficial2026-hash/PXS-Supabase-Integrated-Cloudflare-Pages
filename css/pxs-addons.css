@@ -353,3 +353,70 @@ a:focus-visible {
     font-size: 9px;
   }
 }
+
+
+/* Final mobile edge and navigation correction: six destinations must stay on one row. */
+.app-shell,
+.workspace,
+.main-content,
+#pxsAdditionalPage,
+.pxs-addon-stack,
+.pxs-addon-stack > *,
+.pxs-addon-stack .panel,
+.pxs-addon-stack .stat-card,
+.pxs-addon-stack .content-grid > *,
+.pxs-addon-stack .stats-grid > * {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.page-heading > div {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.page-heading h1,
+.page-heading p,
+.panel-head h3,
+.stat-value,
+.footer-note,
+.pxs-addon-stack .pxs-info-row {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 700px) {
+  .mobile-nav {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    align-items: stretch;
+    width: 100%;
+    padding-left: max(3px, env(safe-area-inset-left));
+    padding-right: max(3px, env(safe-area-inset-right));
+  }
+
+  .mobile-link {
+    min-width: 0;
+    width: 100%;
+    padding-inline: 1px;
+    overflow: hidden;
+  }
+
+  .mobile-link span {
+    max-width: 100%;
+    white-space: nowrap;
+    font-size: clamp(7px, 2vw, 8px);
+  }
+
+  .page-heading {
+    min-width: 0;
+    gap: 9px;
+  }
+
+  .page-heading h1 {
+    font-size: clamp(21px, 6vw, 25px);
+  }
+
+  .outline-btn {
+    flex: 0 0 auto;
+  }
+}
