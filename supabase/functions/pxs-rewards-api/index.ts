@@ -75,7 +75,14 @@ Deno.serve(async (req: Request) => {
   const action = typeof body.action === "string" ? body.action : "";
   const allowedActions = new Set(["dashboard", "start", "complete", "cancel", "claim_daily", "admin_overview", "admin_list_referrals", "admin_qualify_referral", "admin_reject_referral"]);
   if (!allowedActions.has(action)) return json({ error: "Unknown action" }, 400, origin);
-  if ((action === "admin_qualify_referral" || action === "admin_reject_referral") &&\n      (typeof body.referral_id !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(body.referral_id))) {\n    return json({ error: "Valid referral_id is required" }, 400, origin);\n  }\n  if (action === "admin_reject_referral" && (typeof body.reason !== "string" || body.reason.trim().length < 5 || body.reason.trim().length > 500)) {\n    return json({ error: "A rejection reason of 5 to 500 characters is required" }, 400, origin);\n  }\n  if ((action === "complete" || action === "cancel") &&
+  if ((action === "admin_qualify_referral" || action === "admin_reject_referral") &&
+      (typeof body.referral_id !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(body.referral_id))) {
+    return json({ error: "Valid referral_id is required" }, 400, origin);
+  }
+  if (action === "admin_reject_referral" && (typeof body.reason !== "string" || body.reason.trim().length < 5 || body.reason.trim().length > 500)) {
+    return json({ error: "A rejection reason of 5 to 500 characters is required" }, 400, origin);
+  }
+  if ((action === "complete" || action === "cancel") &&
       (typeof body.session_id !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(body.session_id))) {
     return json({ error: "Valid session_id is required" }, 400, origin);
   }
@@ -99,7 +106,11 @@ Deno.serve(async (req: Request) => {
     start: 5,
     complete: 5,
     cancel: 5,
-    claim_daily: 3
+    claim_daily: 3,
+    admin_overview: 30,
+    admin_list_referrals: 30,
+    admin_qualify_referral: 10,
+    admin_reject_referral: 10
   };
   const { data: allowed, error: rateLimitError } = await db.rpc("pxs_consume_api_rate_limit", {
     p_user_id: user.id,
