@@ -12,6 +12,9 @@ create table if not exists private.pxs_api_rate_limits (
   primary key (user_id, action)
 );
 
+-- Defense in depth: browser roles have no schema/table grants; service_role accesses via the API.
+alter table private.pxs_api_rate_limits enable row level security;
+
 revoke all on table private.pxs_api_rate_limits from public, anon, authenticated;
 grant select, insert, update, delete on table private.pxs_api_rate_limits to service_role;
 
