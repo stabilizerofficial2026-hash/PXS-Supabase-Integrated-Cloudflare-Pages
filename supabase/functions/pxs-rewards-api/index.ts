@@ -3,76 +3,118 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const AUTH_URL = "https://erwampzcvcsmftfqjwyi.supabase.co";
 const AUTH_PUBLIC_KEY = "sb_publishable_XWUgkual5jHLJGZ9XJQEDA_TJSAbxjs";
-const REWARDS_URL = Deno.env.get("SUPABASE_URL")!;
-const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-const db = createClient(REWARDS_URL, SERVICE_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
+const REWARDS_URL = Deno.env.get("SUPABASE_URL");
+const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+if (!REWARDS_URL || !SERVICE_KEY) throw new Error("Rewards service environment is incomplete.");
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-  "Vary": "Origin"
-};
+const DEFAULT_ORIGINS = ["https://pxs-innovation-frontend-git.pages.dev"];
+const ALLOWED_ORIGINS = (Deno.env.get("PXS_ALLOWED_ORIGINS") || DEFAULT_ORIGINS.join(","))
+  .split(",").map((value) => value.trim()).filter(Boolean);
+const db = createClient(REWARDS_URL, SERVICE_KEY, {
+  auth: { persistSession: false, autoRefreshToken: false }
+});
 
-function json(body: unknown, status = 200) {
-  return new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+function corsHeaders(origin: string | null): HeadersInit {
+  const headers: Record<string, string> = {
+    "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Vary": "Origin"
+  };
+  if (origin && ALLOWED_ORIGINS.includes(origin)) headers["Access-Control-Allow-Origin"] = origin;
+  return headers;
+}
+
+function json(body: unknown, status = 200, origin: string | null = null) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...corsHeaders(origin), "Content-Type": "application/json", "Cache-Control": "no-store" }
+  });
 }
 
 Deno.serve(async (req: Request) => {
-  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
-  if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
+  const origin = req.headers.get("Origin");
+  const cors = corsHeaders(origin);
+  if (origin && !ALLOWED_ORIGINS.includes(origin)) return json({ error: "Origin not allowed" }, 403);
+  if (req.method === "OPTIONS") {
+    if (!origin) return new Response(null, { status: 204, headers: cors });
+    return new Response(null, { status: 204, headers: cors });
+  }
+  if (req.method !== "POST") return json({ error: "Method not allowed" }, 405, origin);
 
   const authHeader = req.headers.get("Authorization") || "";
-  if (!authHeader.startsWith("Bearer ")) return json({ error: "Authentication required" }, 401);
-
-  // Verify the user's access token against the ORIGINAL PXS Auth project.
-  const authResponse = await fetch(`${AUTH_URL}/auth/v1/user`, {
-    headers: { apikey: AUTH_PUBLIC_KEY, Authorization: authHeader }
-  });
-  if (!authResponse.ok) return json({ error: "Invalid or expired PXS session" }, 401);
-  const user = await authResponse.json();
-  if (!user?.id) return json({ error: "Authenticated user identity missing" }, 401);
+  if (!authHeader.startsWith("Bearer ")) return json({ error: "Authentication required" }, 401, origin);
 
   let body: Record<string, unknown>;
-  try { body = await req.json(); } catch { return json({ error: "Invalid JSON body" }, 400); }
-  const action = String(body.action || "");
+  try {
+    const raw = await req.text();
+    if (raw.length > 4096) return json({ error: "Request too large" }, 413, origin);
+    body = JSON.parse(raw);
+    if (!body || typeof body !== "object" || Array.isArray(body)) throw new Error("Invalid body");
+  } catch {
+    return json({ error: "Invalid JSON body" }, 400, origin);
+  }
 
-  // Create the rewards-side profile on first authenticated request; identity stays owned by the Auth project.
-  const displayName = String(user.user_metadata?.display_name || user.user_metadata?.full_name || user.email?.split("@")[0] || "PXS Member").slice(0, 80);
+  const action = typeof body.action === "string" ? body.action : "";
+  const allowedActions = new Set(["dashboard", "start", "complete", "cancel", "claim_daily"]);
+  if (!allowedActions.has(action)) return json({ error: "Unknown action" }, 400, origin);
+  if ((action === "complete" || action === "cancel") &&
+      (typeof body.session_id !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(body.session_id))) {
+    return json({ error: "Valid session_id is required" }, 400, origin);
+  }
+
+  // Validate the A-issued access token and derive identity only from the verified response.
+  let user: Record<string, any>;
+  try {
+    const authResponse = await fetch(`${AUTH_URL}/auth/v1/user`, {
+      headers: { apikey: AUTH_PUBLIC_KEY, Authorization: authHeader }
+    });
+    if (!authResponse.ok) return json({ error: "Invalid or expired PXS session" }, 401, origin);
+    user = await authResponse.json();
+  } catch {
+    return json({ error: "Authentication service unavailable" }, 503, origin);
+  }
+  if (!user?.id) return json({ error: "Authenticated user identity missing" }, 401, origin);
+
+  // Insert once only. Do not upsert: upsert would regenerate and overwrite an existing referral_code.
+  const displayName = String(
+    user.user_metadata?.display_name || user.user_metadata?.full_name ||
+    user.email?.split("@")[0] || "PXS Member"
+  ).slice(0, 80);
   const { error: profileError } = await db.from("profiles").upsert(
-    { id: user.id, display_name: displayName, updated_at: new Date().toISOString() },
-    { onConflict: "id", ignoreDuplicates: false }
+    { id: user.id, display_name: displayName },
+    { onConflict: "id", ignoreDuplicates: true }
   );
-  if (profileError) return json({ error: "Could not initialize rewards profile", detail: profileError.message }, 500);
+  if (profileError) return json({ error: "Could not initialize rewards profile" }, 500, origin);
 
-  if (action === "dashboard") {
-    const { data, error } = await db.rpc("pxs_dashboard", { p_user_id: user.id });
-    if (error) return json({ error: error.message }, 500);
-    return json({ data });
-  }
-  if (action === "start") {
-    const { data, error } = await db.rpc("pxs_start_participation", { p_user_id: user.id });
-    if (error) return json({ error: error.message }, 400);
-    return json({ session_id: data, status: "active", source: "server_timestamp", mining: false, token_issued: false });
-  }
-  if (action === "complete") {
-    const sessionId = String(body.session_id || "");
-    if (!/^[0-9a-f-]{36}$/i.test(sessionId)) return json({ error: "Valid session_id is required" }, 400);
-    const { data, error } = await db.rpc("pxs_complete_participation", { p_user_id: user.id, p_session_id: sessionId });
-    if (error) return json({ error: error.message }, 400);
-    return json({ result: data?.[0] ?? null, asset_type: "PXS_CREDIT", token_issued: false, mining: false });
-  }
-  if (action === "cancel") {
-    const sessionId = String(body.session_id || "");
-    if (!/^[0-9a-f-]{36}$/i.test(sessionId)) return json({ error: "Valid session_id is required" }, 400);
-    const { data, error } = await db.rpc("pxs_cancel_participation", { p_user_id: user.id, p_session_id: sessionId });
-    if (error) return json({ error: error.message }, 400);
-    return json({ cancelled: Boolean(data), token_issued: false });
-  }
-  if (action === "claim_daily") {
+  try {
+    if (action === "dashboard") {
+      const { data, error } = await db.rpc("pxs_dashboard", { p_user_id: user.id });
+      if (error) return json({ error: "Could not load rewards dashboard" }, 500, origin);
+      return json({ data }, 200, origin);
+    }
+    if (action === "start") {
+      const { data, error } = await db.rpc("pxs_start_participation", { p_user_id: user.id });
+      if (error) return json({ error: "Could not start participation" }, 400, origin);
+      return json({ session_id: data, status: "active", source: "server_timestamp", mining: false, token_issued: false }, 200, origin);
+    }
+    if (action === "complete") {
+      const { data, error } = await db.rpc("pxs_complete_participation", {
+        p_user_id: user.id, p_session_id: body.session_id
+      });
+      if (error) return json({ error: "Could not complete participation" }, 400, origin);
+      return json({ result: data?.[0] ?? null, asset_type: "PXS_CREDIT", token_issued: false, mining: false }, 200, origin);
+    }
+    if (action === "cancel") {
+      const { data, error } = await db.rpc("pxs_cancel_participation", {
+        p_user_id: user.id, p_session_id: body.session_id
+      });
+      if (error) return json({ error: "Could not cancel participation" }, 400, origin);
+      return json({ cancelled: Boolean(data), token_issued: false }, 200, origin);
+    }
     const { data, error } = await db.rpc("pxs_claim_daily", { p_user_id: user.id });
-    if (error) return json({ error: error.message }, 400);
-    return json({ result: data?.[0] ?? null, asset_type: "PXS_CREDIT", token_issued: false });
+    if (error) return json({ error: "Daily claim failed" }, 400, origin);
+    return json({ result: data?.[0] ?? null, asset_type: "PXS_CREDIT", token_issued: false }, 200, origin);
+  } catch {
+    return json({ error: "Rewards service temporarily unavailable" }, 503, origin);
   }
-  return json({ error: "Unknown action" }, 400);
 });
