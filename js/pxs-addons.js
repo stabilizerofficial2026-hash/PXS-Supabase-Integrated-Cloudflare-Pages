@@ -210,7 +210,7 @@
     showModal(title, `<p>${message}</p><p class="pxs-modal-note">Frontend preview only. No transaction or account operation has been performed.</p>`, '<button class="primary-btn" data-action="close-modal" type="button">Understood</button>');
   }
 
-  function handleAction(action) {
+  function handleAction(action, actionEl = null) {
     switch (action) {
       case 'send': informationModal('Send PXS', 'A wallet connection and verified transaction service are not configured. Sending tokens is unavailable.'); break;
       case 'receive': informationModal('Receive PXS', 'No wallet is connected, so there is no receiving address or QR code to display.'); break;
@@ -227,7 +227,7 @@
       case 'copy-referral': window.PXSApp?.copyReferral(); break;
       case 'admin-refresh': window.PXSApp?.adminRefresh().catch(error => window.notify?.(error.message)); break;
       case 'admin-qualify': {
-        const id = event?.target?.closest('[data-referral-id]')?.dataset.referralId;
+        const id = actionEl?.dataset.referralId;
         if (id && confirm('Qualify this referral? This records eligibility only and issues no credits or tokens.')) {
           window.PXSApp?.adminSetReferralStatus(id, 'qualified').then(() => window.PXSApp.adminRefresh()).catch(error => window.notify?.(error.message));
         }
@@ -315,7 +315,7 @@
     if (actionEl) {
       event.preventDefault();
       event.stopImmediatePropagation();
-      handleAction(actionEl.dataset.action);
+      handleAction(actionEl.dataset.action, actionEl);
       return;
     }
     if (event.target.closest('#connectBtn')) {
