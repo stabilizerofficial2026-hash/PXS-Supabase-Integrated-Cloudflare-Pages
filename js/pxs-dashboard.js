@@ -106,7 +106,7 @@
       if (error) throw error;
       activeSessionId = null; sessionStartedAt = null;
       const result = data?.result;
-      setText('pxsMiningStatus', result?.credit_status === 'awarded' ? 'Session completed' : 'Session completed — no credits');
+      setText('pxsMiningStatus', result?.credit_status === 'credited' ? 'Session completed' : 'Session completed — no credits');
       setText('pxsMiningHint', `Server recorded ${Number(result?.elapsed_seconds || 0)} seconds. Awarded ${fmt(result?.credits_awarded)} PXS_CREDIT. Token issuance: no.`);
       setText('pxsDemoTime', `${Math.floor(Number(result?.elapsed_seconds || 0) / 60)} min ${Number(result?.elapsed_seconds || 0) % 60} sec`);
       const button = document.getElementById('pxsMiningToggle');
@@ -121,9 +121,9 @@
       const {data, error} = await client().functions.invoke('claim-daily-base', {body:{}});
       if (error) throw error;
       const result = data?.result;
-      setText('pxsDailyClaimStatus', result?.claim_status === 'claimed' ? `Claimed ${fmt(result.credits_awarded)} PXS_CREDIT.` : 'Daily claim was not available.');
+      setText('pxsDailyClaimStatus', result?.claim_status === 'credited' ? `Claimed ${fmt(result.credits_awarded)} PXS_CREDIT.` : result?.claim_status === 'already_claimed' ? 'Your daily credit has already been claimed today.' : 'Daily claim is unavailable.');
       await refresh();
-      toast(result?.claim_status === 'claimed' ? 'Daily credit claim recorded.' : 'Daily claim not available.');
+      toast(result?.claim_status === 'credited' ? 'Daily credit claim recorded.' : result?.claim_status === 'already_claimed' ? 'Daily credit already claimed today.' : 'Daily claim not available.');
     } catch (e) { toast(e.message || 'Daily claim failed.'); }
   }
   async function copyReferral() {
