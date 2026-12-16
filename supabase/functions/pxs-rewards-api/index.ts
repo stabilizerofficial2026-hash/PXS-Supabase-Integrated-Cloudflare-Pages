@@ -78,7 +78,7 @@ Deno.serve(async (req: Request) => {
   // A is canonical for profile identity and referral attribution. Read the caller's
   // own row through A's RLS-protected REST endpoint; never trust editable metadata
   // for inviter attribution.
-  let authProfile: { referral_code?: string; referred_by?: string | null };
+  let authProfile: { referral_code?: string; referred_by?: string | null } | undefined;
   try {
     const profileResponse = await fetch(
       `${AUTH_URL}/rest/v1/profiles?id=eq.${encodeURIComponent(user.id)}&select=referral_code,referred_by`,
