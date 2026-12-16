@@ -117,6 +117,68 @@
     })().finally(() => { refreshPromise = null; });
     return refreshPromise;
   }
+
+  let adminAccess = false;
+  let adminFilter = "all";
+  async function adminRefresh() {
+    if (!adminAccess) throw new Error("Owner administration access is not available.");
+    setText("pxsAdminStatus", "Loading protected administration data…");
+    const [overviewResponse, referralsResponse] = await Promise.all([
+      rewardsApi("admin_overview"),
+      rewardsApi("admin_list_referrals", {status: adminFilter})
+    ]);
+    const overview = overviewResponse.overview || {};
+    const counts = overview.counts || {};
+    const policy = overview.policy || {};
+    const countMarkup = [
+      ["Accounts", counts.profiles], ["Referrals", counts.referrals],
+      ["Registered", counts.registered_referrals], ["Qualified", counts.qualified_referrals],
+      ["Rejected", counts.rejected_referrals], ["PXS_TOKEN ledger", counts.token_ledger_entries]
+    ].map(([label, value]) => `<article class="stat-card"><div class="stat-top"><span>${escapeHtml(label)}</span></div><div class="stat-value">${Number(value || 0).toLocaleString()}</div></article>`).join("");
+    setHTML("pxsAdminCounts", countMarkup);
+    setHTML("pxsAdminPolicy", `
+      <div class="pxs-info-row"><span>Reward policy</span><b>${policy.enabled ? "Enabled" : "Disabled"}</b></div>
+      <div class="pxs-info-row"><span>Daily base credit</span><b>${fmt(policy.daily_base_credits)} PXS_CREDIT</b></div>
+      <div class="pxs-info-row"><span>Participation rate / minute</span><b>${fmt(policy.participation_credits_per_minute)} PXS_CREDIT</b></div>
+      <div class="pxs-info-row"><span>Qualified referral rate</span><b>${fmt(policy.referral_credits_per_qualified)} PXS_CREDIT</b></div>
+      <div class="pxs-info-row"><span>Maximum daily credits</span><b>${fmt(policy.max_daily_credits)} PXS_CREDIT</b></div>
+      <p class="pxs-disclaimer">This panel is read-only for reward policy. Credits remain disabled and PXS_TOKEN distribution is not available here.</p>`);
+    const rows = referralsResponse.referrals || [];
+    setText("pxsAdminStatus", `Owner/admin verified · ${rows.length} referral record(s) shown · updated ${new Date().toLocaleTimeString()}`);
+    setHTML("pxsAdminReferrals", rows.length ? rows.map(row => {
+      const inviter = row.inviter?.display_name || String(row.inviter_id || "").slice(0, 8) || "Unknown";
+      const invitee = row.invitee?.display_name || String(row.invitee_id || "").slice(0, 8) || "Unknown";
+      const created = row.created_at ? new Date(row.created_at).toLocaleString() : "Date unavailable";
+      const status = String(row.status || "unknown");
+      const canReview = status === "registered";
+      return `<article class="pxs-admin-referral">
+        <div class="pxs-admin-referral-top"><div><b>${escapeHtml(invitee)}</b><small>Invited by ${escapeHtml(inviter)} · ${escapeHtml(created)}</small></div><span class="pxs-admin-status pxs-status-${escapeHtml(status)}">${escapeHtml(status)}</span></div>
+        <small class="pxs-admin-id">Referral ID: ${escapeHtml(row.id)}</small>
+        ${canReview ? `<div class="pxs-admin-actions"><button class="outline-btn" type="button" data-action="admin-qualify" data-referral-id="${escapeHtml(row.id)}">Qualify</button><button class="outline-btn pxs-admin-reject" type="button" data-action="admin-reject" data-referral-id="${escapeHtml(row.id)}">Reject</button></div>` : ""}
+      </article>`;
+    }).join("") : '<div class="empty-state"><div class="empty-symbol">♧</div><b>No referrals in this filter</b><span>New referral registrations will appear here after sync.</span></div>');
+    const audit = overview.recent_audit || [];
+    setHTML("pxsAdminAudit", audit.length ? audit.map(item => `<div class="pxs-info-row"><span>${escapeHtml(item.action)}<small>${escapeHtml(item.reason || "")}</small></span><b>${item.created_at ? escapeHtml(new Date(item.created_at).toLocaleString()) : "—"}</b></div>`).join("") : '<div class="empty-state"><b>No administration actions yet</b><span>Referral decisions will be recorded here.</span></div>');
+    return overview;
+  }
+  async function adminSetReferralStatus(referralId, status, reason = null) {
+    if (!adminAccess) throw new Error("Owner administration access is not available.");
+    const action = status === "qualified" ? "admin_qualify_referral" : "admin_reject_referral";
+    return rewardsApi(action, {referral_id: referralId, ...(reason ? {reason} : {})});
+  }
+  async function initializeAdminAccess() {
+    if (!client()) return false;
+    try {
+      await rewardsApi("admin_overview");
+      adminAccess = true;
+      document.querySelectorAll(".pxs-admin-nav").forEach(el => { el.hidden = false; });
+      return true;
+    } catch (_) {
+      adminAccess = false;
+      document.querySelectorAll(".pxs-admin-nav").forEach(el => { el.hidden = true; });
+      return false;
+    }
+  }
   function showProfile(showModal) {
     if (!client()) { showModal('PXS account', '<p>Supabase is not configured on this dashboard.</p>', '<a class="primary-btn pxs-modal-link" href="login.html">Open login</a>'); return; }
     const profile = summary?.profile || {};
@@ -188,12 +250,16 @@
       if (button) { button.dataset.action = activeSessionId ? 'participation-complete' : 'participation-start'; button.textContent = activeSessionId ? 'Complete participation' : 'Start participation'; }
     }
     if (page === 'affiliate' || page === 'wallet' || page === 'rewards' || page === 'nodes' || page === 'analytics') await refresh().catch(e => toast(e.message));
+    if (page === 'admin') {
+      if (!adminAccess) { toast('Owner administration access required.'); return; }
+      await adminRefresh().catch(e => { setText('pxsAdminStatus', e.message); toast(e.message); });
+    }
   }
   document.addEventListener('click', async (event) => {
     const action = event.target.closest('[data-action]')?.dataset.action;
     if (action === 'pxs-signout') { event.preventDefault(); await signOut(); }
   }, true);
-  window.PXSApp = {refresh,onPageRender,startParticipation,completeParticipation,claimDaily,copyReferral,showProfile,signOut,get email(){return window.PXSAppEmail || ''}};
+  window.PXSApp = {refresh,onPageRender,startParticipation,completeParticipation,claimDaily,copyReferral,showProfile,signOut,adminRefresh,adminSetReferralStatus,initializeAdminAccess,isAdmin:()=>adminAccess,get email(){return window.PXSAppEmail || ''}};
   if (!client()) {
     const status = document.querySelector('.footer-note span:last-child');
     if (status) status.textContent = 'Supabase not configured · account actions unavailable';
@@ -202,10 +268,10 @@
   client().auth.onAuthStateChange((event, session) => {
     if (event === 'SIGNED_OUT') location.href = 'login.html';
     if (session?.user?.email) window.PXSAppEmail = session.user.email;
-    if (session?.user) refresh().catch(e => toast(e.message));
+    if (session?.user) { refresh().catch(e => toast(e.message)); initializeAdminAccess(); }
   });
   client().auth.getSession().then(({data}) => {
     if (data?.session?.user?.email) window.PXSAppEmail = data.session.user.email;
-    if (data?.session) refresh().catch(e => toast(e.message));
+    if (data?.session) { refresh().catch(e => toast(e.message)); initializeAdminAccess(); }
   });
 })();
