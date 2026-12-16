@@ -138,6 +138,15 @@ Deno.serve(async (req: Request) => {
   // A's auth trigger has already resolved the invite code to an inviter UUID.
   // Mirror that verified relationship to B exactly once per invitee.
   if (referredBy) {
+    // The inviter may not have opened B yet. Create a minimal placeholder so
+    // the referral FK is valid; the inviter's next authenticated request
+    // replaces this generated code with their canonical A referral code.
+    const { error: inviterProfileError } = await db.from("profiles").upsert(
+      { id: referredBy, display_name: "PXS Member" },
+      { onConflict: "id", ignoreDuplicates: true }
+    );
+    if (inviterProfileError) return json({ error: "Could not synchronize referral owner" }, 500, origin);
+
     const { error: referralError } = await db.from("referrals").upsert(
       { inviter_id: referredBy, invitee_id: user.id },
       { onConflict: "invitee_id", ignoreDuplicates: true }
