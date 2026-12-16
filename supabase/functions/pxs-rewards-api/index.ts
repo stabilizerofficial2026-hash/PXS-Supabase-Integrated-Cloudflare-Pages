@@ -17,13 +17,28 @@ const db = createClient(REWARDS_URL, SERVICE_KEY, {
   auth: { persistSession: false, autoRefreshToken: false }
 });
 
+function isAllowedOrigin(origin: string | null): boolean {
+  if (!origin) return true;
+  if (ALLOWED_ORIGINS.includes(origin)) return true;
+  // Cloudflare Pages creates a unique hostname for each preview deployment.
+  // Allow only HTTPS hosts belonging to this exact Pages project, not arbitrary origins.
+  try {
+    const parsed = new URL(origin);
+    return parsed.protocol === "https:" &&
+      (parsed.hostname === "pxs-innovation-frontend-git.pages.dev" ||
+       /^[a-z0-9-]+\\.pxs-innovation-frontend-git\\.pages\\.dev$/.test(parsed.hostname));
+  } catch {
+    return false;
+  }
+}
+
 function corsHeaders(origin: string | null): HeadersInit {
   const headers: Record<string, string> = {
     "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
     "Access-Control-Allow-Methods": "POST, OPTIONS",
     "Vary": "Origin"
   };
-  if (origin && ALLOWED_ORIGINS.includes(origin)) headers["Access-Control-Allow-Origin"] = origin;
+  if (origin && isAllowedOrigin(origin)) headers["Access-Control-Allow-Origin"] = origin;
   return headers;
 }
 
@@ -37,7 +52,7 @@ function json(body: unknown, status = 200, origin: string | null = null) {
 Deno.serve(async (req: Request) => {
   const origin = req.headers.get("Origin");
   const cors = corsHeaders(origin);
-  if (origin && !ALLOWED_ORIGINS.includes(origin)) return json({ error: "Origin not allowed" }, 403);
+  if (origin && !isAllowedOrigin(origin)) return json({ error: "Origin not allowed" }, 403, origin);
   if (req.method === "OPTIONS") {
     if (!origin) return new Response(null, { status: 204, headers: cors });
     return new Response(null, { status: 204, headers: cors });
