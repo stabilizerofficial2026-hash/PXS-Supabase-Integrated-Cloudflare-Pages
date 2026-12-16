@@ -120,18 +120,45 @@
   };
 
   function syncNavigation(page) {
+    const desktopTarget = {
+      nodes: 'nodes',
+      rewards: 'rewards',
+      affiliate: 'rewards',
+      swap: 'wallet',
+      analytics: 'overview',
+      settings: 'overview'
+    }[page] || page;
+
+    const mobileTarget = {
+      nodes: 'mining',
+      swap: 'wallet',
+      rewards: 'settings',
+      affiliate: 'settings',
+      analytics: 'settings',
+      settings: 'settings'
+    }[page] || page;
+
     document.querySelectorAll('[data-page]').forEach(el => {
       let targetPage = page;
+
       if (el.classList.contains('mobile-link')) {
-        if (page === 'nodes') targetPage = 'mining';
-        else if (page === 'swap') targetPage = 'wallet';
-        else if (['rewards', 'affiliate', 'analytics', 'settings'].includes(page)) targetPage = 'settings';
+        targetPage = mobileTarget;
+      } else if (el.classList.contains('top-link')) {
+        targetPage = desktopTarget;
       }
+
       const active = el.dataset.page === targetPage;
       el.classList.toggle('active', active);
       el.classList.toggle('selected', active);
-      if (el.classList.contains('side-link') || el.classList.contains('mobile-link') || el.classList.contains('top-link')) {
-        if (active) el.setAttribute('aria-current', 'page'); else el.removeAttribute('aria-current');
+
+      if (el.classList.contains('side-link') ||
+          el.classList.contains('mobile-link') ||
+          el.classList.contains('top-link')) {
+        if (active) {
+          el.setAttribute('aria-current', 'page');
+        } else {
+          el.removeAttribute('aria-current');
+        }
       }
     });
   }
