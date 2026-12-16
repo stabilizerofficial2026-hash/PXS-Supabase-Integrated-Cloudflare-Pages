@@ -234,7 +234,7 @@
         break;
       }
       case 'admin-reject': {
-        const id = event?.target?.closest('[data-referral-id]')?.dataset.referralId;
+        const id = actionEl?.dataset.referralId;
         const reason = id ? prompt('Enter the reason for rejecting this referral (5–500 characters):') : null;
         if (id && reason && reason.trim().length >= 5 && reason.trim().length <= 500 && confirm('Reject this referral and record the reason in the audit log?')) {
           window.PXSApp?.adminSetReferralStatus(id, 'rejected', reason.trim()).then(() => window.PXSApp.adminRefresh()).catch(error => window.notify?.(error.message));
