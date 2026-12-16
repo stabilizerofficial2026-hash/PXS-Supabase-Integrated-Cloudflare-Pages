@@ -105,3 +105,17 @@ See `SUPABASE-SETUP.md` for the migration, auth configuration, Edge Function dep
 - Before public launch, restrict the Edge Function CORS origins to the deployed site, add rate limiting/abuse controls, and complete end-to-end tests. The dashboard does not connect a wallet, execute transfers, or prove real mining work.
 
 The already-applied A/B database schema and Edge Function are not to be replaced by the older single-project v9 setup migration. Do not blindly rerun the historical SQL patches.
+
+
+## Verified deployment status (2026-12-16)
+
+This section supersedes older preview-only and "configuration intentionally blank" statements above.
+
+- The production site is deployed at https://pxs-innovation-frontend-git.pages.dev. The Cloudflare Pages build uses `npm run build` and publishes `dist/`.
+- Authentication is integrated with Supabase Project A (`erwampzcvcsmftfqjwyi`). Project B (`marhvonpjcovnfhhvisk`) provides the server-side rewards API. The browser contains publishable keys only.
+- The production frontend and PR preview were visually checked on mobile. Public routes, login/register/forgot-password modes, and dashboard navigation rendered. This does not replace a signed-in end-to-end test with a real account.
+- Project B's `pxs-rewards-api` has custom verification of Project A access tokens, exact-origin CORS, referral synchronization and per-user/action rate limiting. The function is deployed separately from this repository's Cloudflare Pages build.
+- Reward policies remain disabled with zero rates. Participation credits are server-timed off-chain credits, not Proof-of-Work and not ERC-20 PXS token issuance.
+- Email delivery is not production-ready: no verified sending domain/Resend SMTP configuration was present during the latest audit, and Supabase Auth logs showed email rate-limit errors.
+- Wallet connection, transfers, swaps, live node telemetry, actual blockchain mining and token distribution are not active.
+- PR #3 contains backend hardening and setup documentation; it does not change the visible frontend. It remains a draft until authenticated end-to-end testing and review are complete.

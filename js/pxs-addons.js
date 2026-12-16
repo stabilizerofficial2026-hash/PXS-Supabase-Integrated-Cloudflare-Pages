@@ -132,7 +132,7 @@
     const mobileTarget = {
       nodes: 'mining',
       swap: 'wallet',
-      rewards: 'settings',
+      rewards: 'rewards',
       affiliate: 'settings',
       analytics: 'settings',
       settings: 'settings'

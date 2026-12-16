@@ -1,0 +1,27 @@
+name: PXS frontend checks
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Run JavaScript syntax checks
+        run: npm test
+      - name: Build Cloudflare Pages output
+        run: npm run build
+      - name: Verify build output
+        run: test -f dist/index.html && test -f dist/login.html && test -f dist/dashboard.html
