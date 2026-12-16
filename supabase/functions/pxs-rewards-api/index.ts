@@ -75,6 +75,23 @@ Deno.serve(async (req: Request) => {
   }
   if (!user?.id) return json({ error: "Authenticated user identity missing" }, 401, origin);
 
+  // Atomic per-user/action rate limit in B. Fail closed if the limiter is unavailable.
+  const actionLimits: Record<string, number> = {
+    dashboard: 60,
+    start: 5,
+    complete: 5,
+    cancel: 5,
+    claim_daily: 3
+  };
+  const { data: allowed, error: rateLimitError } = await db.rpc("pxs_consume_api_rate_limit", {
+    p_user_id: user.id,
+    p_action: action,
+    p_window_seconds: 60,
+    p_limit: actionLimits[action]
+  });
+  if (rateLimitError) return json({ error: "Request protection is temporarily unavailable" }, 503, origin);
+  if (!allowed) return json({ error: "Too many requests. Please try again shortly." }, 429, origin);
+
   // A is canonical for profile identity and referral attribution. Read the caller's
   // own row through A's RLS-protected REST endpoint; never trust editable metadata
   // for inviter attribution.
