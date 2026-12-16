@@ -91,15 +91,17 @@ See `SUPABASE-SETUP.md` for the migration, auth configuration, Edge Function dep
 - See `V5-REFERENCE-REVIEW.md` for the source review and remaining work.
 
 
-## Supabase-connected frontend + Cloudflare Pages (integration update)
+## Supabase A/B integration + Cloudflare Pages
 
-- The login and dashboard now load the pinned Supabase JS SDK `2.120.1` and use the connected PXS Supabase project with its public publishable key. The key is browser-safe; never add a service-role/secret key or wallet private key.
-- Dashboard summary reads `get_my_px_summary()` and displays `PXS_CREDIT` separately from verified `PXS_TOKEN` distribution totals.
-- Participation actions call the `start-participation` and `complete-participation` Edge Functions. Daily claim calls `claim-daily-base`. These are server-timed actions and do not mine a blockchain.
-- Rewards remain disabled in the database; claim controls stay disabled until an owner-approved policy is enabled.
-- Cloudflare Pages build command: `npm run build`; output directory: `dist`. No separate app server is required.
-- Run checks with `npm test`.
-- Deploy the included Edge Functions from `supabase/functions/` to the already-connected Supabase project. `verify_jwt` must remain enabled. Set `PXS_ALLOWED_ORIGINS` to a comma-separated list of the exact deployed Cloudflare Pages and custom-domain origins before public use.
-- The dashboard does not connect a wallet, read token contract balances, execute transfers, perform proof-of-work mining, or activate token rewards.
+- **Project A — Pxs-Users** (`erwampzcvcsmftfqjwyi`) is the only browser Supabase Auth client. Login, registration, password reset and session management stay in A.
+- **Project B — PXS-Rewards-Engine** (`marhvonpjcovnfhhvisk`) owns reward profiles, participation sessions, daily claims, referrals and the reward ledger.
+- The browser sends the signed-in A access token to B's `pxs-rewards-api` Edge Function. B validates that token against A's Auth endpoint, derives the user ID from the verified response, and performs reward RPCs using B's server-side service-role key.
+- Browser configuration contains only A and B publishable keys. Never put either project's service-role key, database password or wallet private key in frontend files.
+- Dashboard reads and reward actions use B's API: `dashboard`, `start`, `complete` and `claim_daily`. Do not call B reward tables or service-role RPCs directly from the browser.
+- B's reward tables intentionally have RLS enabled without client policies and are service-role-only. Do not add broad authenticated table policies as a workaround.
+- B's Edge Function currently uses custom A-token verification and is deployed with `verify_jwt=false`; do not switch that flag without changing the authentication design and testing it.
+- Reward policy remains disabled with zero rates. These actions are server-timed participation credits, not Proof-of-Work mining and not ERC-20 token issuance.
+- Cloudflare Pages build command: `npm run build`; output directory: `dist`. Run checks with `npm test`.
+- Before public launch, restrict the Edge Function CORS origins to the deployed site, add rate limiting/abuse controls, and complete end-to-end tests. The dashboard does not connect a wallet, execute transfers, or prove real mining work.
 
-The already-applied frontend support SQL is retained under `supabase/manual-patches/pxs_frontend_integration_support.sql` for reference. It is not a migration file and should not be blindly re-run against the connected project.
+The already-applied A/B database schema and Edge Function are not to be replaced by the older single-project v9 setup migration. Do not blindly rerun the historical SQL patches.
