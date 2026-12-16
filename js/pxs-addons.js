@@ -26,7 +26,8 @@
     swap: ['PXS swap.', 'Review the swap interface; token exchange is not connected.'],
     market: ['Pax Silica ecosystem.', 'Explore the PXS ecosystem interface and availability status.'],
     analytics: ['Hash data dashboard.', 'Review hashrate, node activity and participation data when verified telemetry is connected.'],
-    settings: ['Account settings.', 'Manage preview preferences and review account options.']
+    settings: ['Account settings.', 'Manage preview preferences and review account options.'],
+    admin: ['Owner administration.', 'Review referral registrations and protected reward controls.']
   };
 
   const icon = (name, alt = '') => `<img src="assets/icons/${name}.svg" alt="${alt}" aria-hidden="${alt ? 'false' : 'true'}">`;
@@ -118,7 +119,23 @@
         <article class="panel">${panelHead('MORE PXS SECTIONS', 'Explore workspace', 'NAVIGATION')}<div class="pxs-ecosystem-grid"><button data-page="nodes" type="button">${icon('nodes')}<b>Nodes</b><small>Node overview</small></button><button data-page="rewards" type="button">${icon('gift')}<b>Rewards</b><small>Reward center</small></button><button data-page="affiliate" type="button">${icon('receive')}<b>Invite & earn</b><small>Referral center</small></button><button data-page="analytics" type="button">${icon('analytics')}<b>Analytics</b><small>Network metrics</small></button><button data-page="swap" type="button">${icon('swap')}<b>Swap</b><small>Exchange preview</small></button></div></article>
       </section>`
   };
-
+  views.admin = () => `
+    <section class="pxs-addon-stack pxs-admin-page">
+      <article class="panel pxs-admin-hero">
+        ${panelHead('RESTRICTED WORKSPACE', 'Owner administration', 'SERVER VERIFIED')}
+        <p class="pxs-body-copy">Referral review and reward-policy visibility. Every decision is authenticated and recorded by the rewards service.</p>
+        <div class="pxs-admin-warning"><b>Reward safety lock</b><span>PXS_CREDIT rewards are disabled. This screen cannot activate rates or send PXS_TOKEN.</span></div>
+        <div class="pxs-admin-toolbar"><span id="pxsAdminStatus" role="status">Verifying administrator access…</span><button class="outline-btn" type="button" data-action="admin-refresh">Refresh data</button></div>
+      </article>
+      <section class="stats-grid" id="pxsAdminCounts">${stat('ACCOUNTS','—','Loading','◇')}${stat('REFERRALS','—','Loading','♧')}${stat('QUALIFIED','—','Loading','✓')}${stat('TOKEN LEDGER','—','Read-only count','◇')}</section>
+      <article class="panel">${panelHead('REWARD POLICY', 'Current server settings', 'READ ONLY')}<div id="pxsAdminPolicy">${empty('Loading policy','Waiting for the protected rewards API.','◷')}</div></article>
+      <article class="panel">${panelHead('REFERRAL REVIEW', 'Registered invitations', 'MANUAL REVIEW')}
+        <div class="pxs-admin-filter"><label for="pxsAdminReferralFilter">Status filter</label><select id="pxsAdminReferralFilter"><option value="all">All referrals</option><option value="registered">Registered</option><option value="qualified">Qualified</option><option value="rejected">Rejected</option></select></div>
+        <div id="pxsAdminReferrals">${empty('Loading referrals','The service will return records visible to authorized administrators.','♧')}</div>
+      </article>
+      <article class="panel">${panelHead('ACCOUNTABILITY', 'Recent admin audit', 'LATEST 20')}<div id="pxsAdminAudit">${empty('Loading audit history','Recent administrative decisions will appear here.','▤')}</div></article>
+      <p class="pxs-disclaimer">Manual qualification changes referral status only. It does not issue PXS_CREDIT or PXS_TOKEN. Rejected and qualified records cannot be changed again through this panel.</p>
+    </section>`;
   function syncNavigation(page) {
     const desktopTarget = {
       nodes: 'nodes',
@@ -165,6 +182,7 @@
 
   function renderPage(page) {
     const selected = pageInfo[page] ? page : 'overview';
+    if (selected === 'admin' && !window.PXSApp?.isAdmin?.()) { if (typeof window.notify === 'function') window.notify('Owner administration access required.'); return; }
     const info = pageInfo[selected];
     document.getElementById('page-title').textContent = info[0];
     document.getElementById('page-subtitle').textContent = info[1];
@@ -207,6 +225,24 @@
       case 'claim-daily': window.PXSApp?.claimDaily(); break;
       case 'pxs-signout': window.PXSApp?.signOut(); break;
       case 'copy-referral': window.PXSApp?.copyReferral(); break;
+      case 'admin-refresh': window.PXSApp?.adminRefresh().catch(error => window.notify?.(error.message)); break;
+      case 'admin-qualify': {
+        const id = event?.target?.closest('[data-referral-id]')?.dataset.referralId;
+        if (id && confirm('Qualify this referral? This records eligibility only and issues no credits or tokens.')) {
+          window.PXSApp?.adminSetReferralStatus(id, 'qualified').then(() => window.PXSApp.adminRefresh()).catch(error => window.notify?.(error.message));
+        }
+        break;
+      }
+      case 'admin-reject': {
+        const id = event?.target?.closest('[data-referral-id]')?.dataset.referralId;
+        const reason = id ? prompt('Enter the reason for rejecting this referral (5–500 characters):') : null;
+        if (id && reason && reason.trim().length >= 5 && reason.trim().length <= 500 && confirm('Reject this referral and record the reason in the audit log?')) {
+          window.PXSApp?.adminSetReferralStatus(id, 'rejected', reason.trim()).then(() => window.PXSApp.adminRefresh()).catch(error => window.notify?.(error.message));
+        } else if (id && reason !== null) {
+          window.notify?.('A rejection reason between 5 and 500 characters is required.');
+        }
+        break;
+      }
       case 'notifications': showModal('Notifications', `${empty('No notifications yet', 'System updates and account notifications will appear here when a notification service is connected.', '♧')}`); break;
       case 'profile': if (window.PXSApp?.showProfile) window.PXSApp.showProfile(showModal); else showModal('PXS account', '<p>Checking account connection…</p>', '<a class="primary-btn pxs-modal-link" href="login.html">Sign in</a>'); break;
       case 'close-modal': closeModal(); break;
@@ -302,6 +338,15 @@
       if (typeof window.notify === 'function') window.notify(`${toggle.dataset.toggle} preference ${isOn ? 'enabled' : 'disabled'} locally.`);
     }
   }, true);
+
+  document.addEventListener('change', event => {
+    if (event.target.id === 'pxsAdminReferralFilter') {
+      if (window.PXSApp?.isAdmin?.()) {
+        window.PXSApp.adminSetFilter?.(event.target.value);
+        window.PXSApp.adminRefresh?.().catch(error => window.notify?.(error.message));
+      }
+    }
+  });
 
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape') closeModal();
