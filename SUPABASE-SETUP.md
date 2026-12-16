@@ -77,3 +77,15 @@ The participation completion RPC uses server timestamps, enforces the configured
 The connected project already has the secure core migrations applied. Do not run the older v9 SQL migration from this ZIP against that project. Deploy the current Edge Function sources under `supabase/functions/` instead. Configure `PXS_ALLOWED_ORIGINS` to the exact Cloudflare Pages origin(s). The frontend's `js/pxs-config.js` contains the public project URL and publishable key only.
 
 Cloudflare Pages settings: build command `npm run build`; build output directory `dist`; root directory `.`.
+
+
+## Current A/B project split (2026-12-16)
+
+- Project A (`erwampzcvcsmftfqjwyi`) owns Supabase Auth and canonical user identity.
+- Project B (`marhvonpjcovnfhhvisk`) owns reward accounting. Its deployed `pxs-rewards-api` Edge Function verifies the incoming A access token against A's Auth endpoint, then calls B's reward RPCs with B's server-side service-role key.
+- The frontend uses A's client for sign-in/session management only. It calls B's Edge Function for dashboard reward data, participation start/completion and daily claims.
+- B's public reward tables have RLS enabled and no client policies. Keep browser access blocked; the Edge Function is the only intended application path.
+- B's function has `verify_jwt=false` because it accepts an A-issued JWT and performs explicit verification against A. Preserve this only while that custom verification remains in the function.
+- Keep both reward policies disabled with all rates at zero until rates, caps, eligibility and launch terms are approved.
+- Before public launch, replace wildcard CORS with an allowlist for the exact Cloudflare Pages/custom-domain origins, add rate limiting, and test login-to-reward API flows with a real test account.
+- The B publishable key in `js/pxs-config.js` is browser-safe. The B service-role key must remain in B's Edge Function environment and must never be committed.
