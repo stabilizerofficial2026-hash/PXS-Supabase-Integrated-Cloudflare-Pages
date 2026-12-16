@@ -75,16 +75,84 @@ Deno.serve(async (req: Request) => {
   }
   if (!user?.id) return json({ error: "Authenticated user identity missing" }, 401, origin);
 
-  // Insert once only. Do not upsert: upsert would regenerate and overwrite an existing referral_code.
+  // Atomic per-user/action rate limit in B. Fail closed if the limiter is unavailable.
+  const actionLimits: Record<string, number> = {
+    dashboard: 60,
+    start: 5,
+    complete: 5,
+    cancel: 5,
+    claim_daily: 3
+  };
+  const { data: allowed, error: rateLimitError } = await db.rpc("pxs_consume_api_rate_limit", {
+    p_user_id: user.id,
+    p_action: action,
+    p_window_seconds: 60,
+    p_limit: actionLimits[action]
+  });
+  if (rateLimitError) return json({ error: "Request protection is temporarily unavailable" }, 503, origin);
+  if (!allowed) return json({ error: "Too many requests. Please try again shortly." }, 429, origin);
+
+  // A is canonical for profile identity and referral attribution. Read the caller's
+  // own row through A's RLS-protected REST endpoint; never trust editable metadata
+  // for inviter attribution.
+  let authProfile: { referral_code?: string; referred_by?: string | null } | undefined;
+  try {
+    const profileResponse = await fetch(
+      `${AUTH_URL}/rest/v1/profiles?id=eq.${encodeURIComponent(user.id)}&select=referral_code,referred_by`,
+      {
+        headers: {
+          apikey: AUTH_PUBLIC_KEY,
+          Authorization: authHeader,
+          Accept: "application/json"
+        }
+      }
+    );
+    if (!profileResponse.ok) return json({ error: "Could not synchronize account profile" }, 503, origin);
+    const rows = await profileResponse.json();
+    authProfile = Array.isArray(rows) ? rows[0] : undefined;
+    if (!authProfile?.referral_code) return json({ error: "Account profile is not ready" }, 409, origin);
+  } catch {
+    return json({ error: "Account profile service unavailable" }, 503, origin);
+  }
+
   const displayName = String(
     user.user_metadata?.display_name || user.user_metadata?.full_name ||
     user.email?.split("@")[0] || "PXS Member"
   ).slice(0, 80);
+  const referredBy = authProfile.referred_by && authProfile.referred_by !== user.id
+    ? authProfile.referred_by : null;
+
+  // Mirror A's stable referral code and resolved inviter into B. This makes the
+  // referral URL shown by B match the code that A validates at signup.
   const { error: profileError } = await db.from("profiles").upsert(
-    { id: user.id, display_name: displayName },
-    { onConflict: "id", ignoreDuplicates: true }
+    {
+      id: user.id,
+      display_name: displayName,
+      referral_code: authProfile.referral_code,
+      referred_by: referredBy
+    },
+    { onConflict: "id" }
   );
   if (profileError) return json({ error: "Could not initialize rewards profile" }, 500, origin);
+
+  // A's auth trigger has already resolved the invite code to an inviter UUID.
+  // Mirror that verified relationship to B exactly once per invitee.
+  if (referredBy) {
+    // The inviter may not have opened B yet. Create a minimal placeholder so
+    // the referral FK is valid; the inviter's next authenticated request
+    // replaces this generated code with their canonical A referral code.
+    const { error: inviterProfileError } = await db.from("profiles").upsert(
+      { id: referredBy, display_name: "PXS Member" },
+      { onConflict: "id", ignoreDuplicates: true }
+    );
+    if (inviterProfileError) return json({ error: "Could not synchronize referral owner" }, 500, origin);
+
+    const { error: referralError } = await db.from("referrals").upsert(
+      { inviter_id: referredBy, invitee_id: user.id },
+      { onConflict: "invitee_id", ignoreDuplicates: true }
+    );
+    if (referralError) return json({ error: "Could not synchronize referral record" }, 500, origin);
+  }
 
   try {
     if (action === "dashboard") {
