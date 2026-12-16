@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#061426">
+  <meta name="description" content="PXS Innovation Token — login and registration interface preview.">
+  <title>PXS | Account Access Preview</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/pxs-design-system.css">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/auth-preview.css">
+</head>
+<body class="pxs-auth-page">
+  <div class="pxs-auth-world" aria-hidden="true"></div>
+  <main class="pxs-auth-wrap">
+    <section class="pxs-auth pxs-auth-card" aria-labelledby="authTitle">
+      <a class="pxs-auth-brand" href="dashboard.html" aria-label="Return to PXS dashboard">
+        <img class="pxs-auth-wordmark" src="assets/logos/pxs-wordmark.webp" alt="PXS Innovation Token">
+      </a>
+      <div class="pxs-auth-divider"><span></span><b>PAX SILICA</b><span></span></div>
+      <p class="pxs-auth-tagline">Create. Express. Connect. Inspire.</p>
+
+      <div class="pxs-auth-tabs" role="tablist" aria-label="Account access">
+        <button type="button" class="is-active" data-auth-mode="login" role="tab" aria-selected="true">Log In</button>
+        <button type="button" data-auth-mode="register" role="tab" aria-selected="false">Register</button>
+      </div>
+      <div class="pxs-auth-copy"><span class="eyebrow">PXS INNOVATION TOKEN</span><h1 id="authTitle">Welcome back</h1><p id="authDescription">Sign in to explore your PXS experience.</p></div>
+      <form id="authForm" novalidate>
+        <label class="pxs-field pxs-name-field" for="authName" hidden>Full name
+          <input class="pxs-input" id="authName" name="name" type="text" autocomplete="name" placeholder="Enter your full name" maxlength="80">
+        </label>
+        <label class="pxs-field" for="authEmail">Email address
+          <input class="pxs-input" id="authEmail" name="email" type="email" autocomplete="email" placeholder="name@example.com" required>
+        </label>
+        <label class="pxs-field" for="authPassword" id="passwordFieldLabel">Password
+          <span class="pxs-password-wrap"><input class="pxs-input" id="authPassword" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required><button id="togglePassword" class="pxs-eye" type="button" aria-label="Show password" aria-pressed="false">◉</button></span>
+        </label>
+        <p class="pxs-password-hint" id="passwordHint" hidden>Use at least 8 characters for your password.</p>
+        <label class="pxs-field pxs-confirm-field" for="authConfirm" hidden>Confirm password
+          <span class="pxs-password-wrap"><input class="pxs-input" id="authConfirm" name="confirm" type="password" autocomplete="new-password" placeholder="Re-enter your password"><button class="pxs-eye" type="button" data-toggle-password="authConfirm" aria-label="Show confirmation password" aria-pressed="false">◉</button></span>
+        </label>
+        <label class="pxs-terms" id="termsField" hidden><input type="checkbox" id="acceptTerms"><span>I agree to the PXS account terms and privacy notice.</span></label>
+        <div class="pxs-auth-links"><label class="pxs-remember"><input type="checkbox" id="rememberMe"> Remember me</label><button type="button" class="pxs-link-btn" data-auth-mode="forgot">Forgot password?</button></div>
+        <button class="pxs-button pxs-button--primary pxs-auth-submit" type="submit" id="authSubmit">Log In</button>
+      </form>
+      <div class="pxs-auth-or"><span></span>Or continue with<span></span></div>
+      <div class="pxs-auth-providers"><button type="button" disabled title="Provider sign-in is not connected">Google</button><button type="button" disabled title="Provider sign-in is not connected">Apple</button></div>
+      <p class="pxs-auth-switch" id="authSwitchText">Don't have an account? <button type="button" data-auth-mode="register">Register</button></p>
+      <p class="pxs-auth-disclaimer" id="authMessage" role="status" aria-live="polite">Frontend preview only — authentication is not connected.</p>
+      <a class="pxs-back-link" href="dashboard.html">← Back to PXS overview</a>
+    </section>
+  </main>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
+  <script src="js/pxs-config.js"></script>
+  <script src="js/pxs-auth.js"></script>
+  <script src="js/auth-preview.js"></script>
+</body>
+</html>

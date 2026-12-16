@@ -1,0 +1,13 @@
+{
+  "name": "pxs-innovation-token-frontend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "PXS static frontend for Cloudflare Pages with Supabase backend",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node scripts/check.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

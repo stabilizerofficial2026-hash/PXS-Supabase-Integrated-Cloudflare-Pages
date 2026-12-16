@@ -1,0 +1,105 @@
+# PXS Innovation Token — Frontend Source Kit
+
+This kit provides the reusable source assets for rebuilding the supplied PXS mobile UI concept as a real responsive web app.
+
+## Included
+- `assets/logos/`: official PXS logo assets supplied by the project owner.
+- `assets/icons/`: locally authored SVG navigation/action icons.
+- `assets/pxs-mobile-concept-reference.png`: supplied visual reference board.
+- `css/pxs-design-system.css`: mobile-first design tokens, cards, buttons, navigation, auth panel and responsive rules.
+- `components/brand.html`: reusable HTML brand lockup example.
+
+## Font stack
+The CSS imports Inter and Space Grotesk from Google Fonts. If the app must work fully offline, download and self-host licensed font files and replace the `@import` with local `@font-face` declarations.
+
+## Use
+1. Copy `assets/` and `css/` into the frontend public directory.
+2. Link the stylesheet:
+   `<link rel="stylesheet" href="/css/pxs-design-system.css">`
+3. Use the `pxs-*` classes in your HTML.
+4. Use SVG icons as images, for example:
+   `<img class="pxs-icon" src="/assets/icons/home.svg" alt="">`
+
+## Important accuracy notes
+The original AI showcase is a flattened raster image. It did not contain extractable source CSS, independent icons, or separate background layers. This kit supplies recreated, editable frontend assets inspired by that reference, not hidden original source files.
+
+All balances, mining rates, token prices, reward values, and network states shown in concept artwork are illustrative only. Connect real data before presenting them as live values.
+
+---
+
+## Additive improvements (PXS Original + Add-ons)
+
+This folder includes the original 29-file frontend source kit and a small additive enhancement layer. The original overview/dashboard markup, main stylesheets, logos, icons and reference artwork are retained. The overview remains the default page and keeps its original layout.
+
+### Added files
+- `css/pxs-addons.css` — additional component styles using the existing PXS navy, cyan and glass-panel design language.
+- `js/pxs-addons.js` — separate Mining, Nodes, Rewards, Wallet, Ecosystem, Analytics and Settings views, plus local preview dialogs for wallet connection, notifications and profile.
+- `login.html`, `css/auth-preview.css`, `js/auth-preview.js` — optional login, registration and password-reset UI preview.
+- `AUDIT-AND-CHANGES.md` — audit findings, change list and validation status.
+
+### How to preview
+1. Extract the ZIP.
+2. Open `index.html` using a local development server (recommended) or a browser.
+3. Select Mining, Rewards, Wallet, Ecosystem, Analytics or Settings from the existing navigation.
+4. Open the optional authentication preview through Settings → Login preview, or open `login.html` directly.
+
+### Scope and accuracy
+- The original Overview page is retained; additions are loaded from separate CSS and JavaScript files.
+- The new views reuse the original cards, panels, colors, icons and typography rather than replacing the original visual system.
+- Login, registration, password reset, wallet connection, send/receive, mining, rewards, nodes, analytics and market data are interface previews only. They are not connected to authentication, a wallet provider, a blockchain or a backend service.
+- No transaction is sent, no account is created, no mining session runs, and no live token or network data is claimed.
+- Do not enter real passwords or wallet secrets in this frontend preview.
+
+\n## Intro gallery (new additive entry page)\n\n- `intro.html` — responsive PXS introduction and swipeable gallery.\n- `css/pxs-intro-gallery.css` and `js/pxs-intro-gallery.js` — isolated gallery styles and behavior; existing dashboard and login files are not modified.\n- `assets/intro-gallery/` — six supplied PXS ecosystem/mining visuals plus the supplied clean vertical blockchain world-map/crystal background.\n\n### Preview\n1. Extract the ZIP and run the folder with a local web server.\n2. Open `intro.html` to view the new intro gallery.\n3. Swipe or use the arrows/dots to move between slides. Tap an infographic (or its enlarge control) to open the full-resolution image. Use + / − / Reset to zoom into small text and scroll or swipe to pan; tap outside or press Escape to close.\n4. Select **Enter PXS** to continue to `login.html`, or **View overview** to open the existing dashboard.\n\nThe gallery remains an additive route. The prior dashboard entry page is preserved as `dashboard.html`; the new root `index.html` plays the cinematic video first and then opens `intro.html`.\n
+
+## Cinematic entry sequence (2026-12-15)
+
+- `index.html` is now the public entry page and plays the owner's supplied 7.3-second portrait PXS intro video (`assets/video/pxs-cinematic-intro.mp4`). It uses muted autoplay for mobile-browser compatibility, provides a sound toggle, a skip link, a poster fallback, and advances to `intro.html` when playback ends.
+- The previous dashboard `index.html` is preserved as `dashboard.html`; its dashboard markup and existing app assets are retained.
+- The gallery's overview links and the login page's return links now point to `dashboard.html`.
+- The intended visitor path is `index.html` → cinematic video → `intro.html` gallery → `login.html`; the gallery also offers a direct dashboard overview link.
+- No backend or authentication integration has been added. Existing login controls remain a frontend preview until Supabase is connected.
+
+## Registration refinement (2026-12-15)
+
+- Registration now uses the same PXS glassmorphism card, world/crystal background, logo lockup, blue controls and responsive layout as login.
+- Added full name, email, password, password confirmation, password visibility controls, minimum eight-character password validation, and a required account-terms acknowledgement checkbox.
+- Login, registration and password-reset modes share the same page and retain the same visual system. Mode-specific fields and helper text are shown only when relevant.
+- This remains a frontend-only preview. The terms acknowledgement is a UI placeholder, no account is created, no password is transmitted, and no reset email or social sign-in is sent.
+- Existing cinematic intro, gallery, dashboard, navigation and original assets remain in the package.
+
+
+## Hybrid mining and affiliate preview (2026-12-16)
+
+- Mining view now contains an interactive local demo session with elapsed time, animated progress and simulated hashrate. It is explicitly labelled as a simulation; it does not use device compute, contact a node, mine a blockchain or accrue PXS.
+- Rewards view now describes the proposed hybrid structure: daily base credits, participation bonuses and qualified referral rewards. Reward rates and qualification policy remain unconfigured pending owner approval.
+- Added an Invite & Earn affiliate view with a clearly marked placeholder URL, referral qualification flow and commission ledger preview. The placeholder is not a functioning invitation link.
+- Analytics is labelled as a Hash Data Dashboard and separates network hashrate, personal hashrate, active nodes and accumulated hash data. No live telemetry is connected.
+- Mining credits, referral credits and claimable tokens must remain separate ledger categories when Supabase is integrated. Pre-launch credits are off-chain records, not issued or tradable tokens.
+- This remains a frontend-only preview. Supabase authentication, server-side reward calculations, referral attribution, anti-abuse checks, real node telemetry and token distribution have not been implemented.
+
+
+## Supabase hybrid participation foundation (v9)
+
+See `SUPABASE-SETUP.md` for the migration, auth configuration, Edge Function deployment and launch prerequisites. Supabase configuration is intentionally blank; no secrets are included. The reward policy defaults to disabled and zero rates. Participation credits remain off-chain and separate from PXS token distribution.
+
+
+## v10 — v5 reference integration
+- Added the supplied PAX SILICA concept whitepaper as `PAX_SILICA_WHITEPAPER.md` and a responsive `whitepaper.html` page linked from the Ecosystem view.
+- Kept the approved v9 frontend and hybrid participation architecture.
+- Did not merge the separate v5 standalone mining UI, localStorage PXS reward logic, alternate Supabase schema, Cloudflare proxy, or sample Merkle airdrop contract because they are not production-safe integrations and do not match the approved architecture.
+- See `V5-REFERENCE-REVIEW.md` for the source review and remaining work.
+
+
+## Supabase-connected frontend + Cloudflare Pages (integration update)
+
+- The login and dashboard now load the pinned Supabase JS SDK `2.120.1` and use the connected PXS Supabase project with its public publishable key. The key is browser-safe; never add a service-role/secret key or wallet private key.
+- Dashboard summary reads `get_my_px_summary()` and displays `PXS_CREDIT` separately from verified `PXS_TOKEN` distribution totals.
+- Participation actions call the `start-participation` and `complete-participation` Edge Functions. Daily claim calls `claim-daily-base`. These are server-timed actions and do not mine a blockchain.
+- Rewards remain disabled in the database; claim controls stay disabled until an owner-approved policy is enabled.
+- Cloudflare Pages build command: `npm run build`; output directory: `dist`. No separate app server is required.
+- Run checks with `npm test`.
+- Deploy the included Edge Functions from `supabase/functions/` to the already-connected Supabase project. `verify_jwt` must remain enabled. Set `PXS_ALLOWED_ORIGINS` to a comma-separated list of the exact deployed Cloudflare Pages and custom-domain origins before public use.
+- The dashboard does not connect a wallet, read token contract balances, execute transfers, perform proof-of-work mining, or activate token rewards.
+
+The already-applied frontend support SQL is retained under `supabase/manual-patches/pxs_frontend_integration_support.sql` for reference. It is not a migration file and should not be blindly re-run against the connected project.
