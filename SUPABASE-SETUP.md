@@ -87,5 +87,6 @@ Cloudflare Pages settings: build command `npm run build`; build output directory
 - B's public reward tables have RLS enabled and no client policies. Keep browser access blocked; the Edge Function is the only intended application path.
 - B's function has `verify_jwt=false` because it accepts an A-issued JWT and performs explicit verification against A. Preserve this only while that custom verification remains in the function.
 - Keep both reward policies disabled with all rates at zero until rates, caps, eligibility and launch terms are approved.
-- Before public launch, replace wildcard CORS with an allowlist for the exact Cloudflare Pages/custom-domain origins, add rate limiting, and test login-to-reward API flows with a real test account.
+- The API now rejects browser origins outside `PXS_ALLOWED_ORIGINS`; if unset, it allows only `https://pxs-innovation-frontend-git.pages.dev`. Set `PXS_ALLOWED_ORIGINS` in Project B Edge Function secrets to a comma-separated exact origin allowlist before adding preview/custom domains.
+- CORS is not authentication or rate limiting. Before public launch, add request rate limiting at the edge/API layer and test login-to-reward flows with a real test account. Do not rely on browser CORS to prevent direct API calls.
 - The B publishable key in `js/pxs-config.js` is browser-safe. The B service-role key must remain in B's Edge Function environment and must never be committed.
