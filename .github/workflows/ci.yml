@@ -21,6 +21,12 @@ jobs:
           node-version: 20
       - name: Run JavaScript syntax checks
         run: npm test
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check Supabase rewards Edge Function
+        run: deno check --node-modules-dir=auto supabase/functions/pxs-rewards-api/index.ts
       - name: Build Cloudflare Pages output
         run: npm run build
       - name: Verify build output
