@@ -1,6 +1,12 @@
 (() => {
   'use strict';
   const auth = window.PXSAuth;
+  const referralParam = new URLSearchParams(location.search).get("ref");
+  const referralCode = /^[A-Fa-f0-9]{8,64}$/.test(referralParam || "")
+    ? referralParam.toUpperCase()
+    : (() => { try { return sessionStorage.getItem("pxs_pending_referral") || ""; } catch (_) { return ""; } })();
+  if (referralCode) { try { sessionStorage.setItem("pxs_pending_referral", referralCode); } catch (_) {} }
+  function loginUrl() { return referralCode ? `/login.html?ref=${encodeURIComponent(referralCode)}` : "/login.html"; }
   const toast = (message) => window.notify ? window.notify(message) : alert(message);
   const fmt = (value) => Number(value || 0).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 8});
   let summary = null;
@@ -39,9 +45,9 @@
   }
 
   async function requireUser() {
-    if (!client()) { toast('Supabase is not configured.'); location.href = 'login.html'; return null; }
+    if (!client()) { toast('Supabase is not configured.'); location.href = loginUrl(); return null; }
     const {data, error} = await client().auth.getUser();
-    if (error || !data?.user) { toast('Please sign in to continue.'); location.href = 'login.html'; return null; }
+    if (error || !data?.user) { toast('Please sign in to continue.'); location.href = loginUrl(); return null; }
     return data.user;
   }
 
@@ -64,7 +70,7 @@
       if (overviewNote) overviewNote.textContent = "Off-chain participation credits";
       setText("pxsWalletTokens", `${fmt(summary.token_distribution_total)} PXS`);
       setText("pxsReferralLink", profile.referral_code
-        ? `${location.origin}${location.pathname.replace(/dashboard\.html$/, "login.html")}?ref=${encodeURIComponent(profile.referral_code)}`
+        ? `${location.origin}/login.html?ref=${encodeURIComponent(profile.referral_code)}`
         : "Referral code unavailable");
 
       const name = profile.display_name || "PXS Member";
@@ -238,7 +244,7 @@
   async function signOut() {
     const {error} = await client().auth.signOut();
     if (error) { toast(error.message); return; }
-    location.href = 'login.html';
+    location.href = loginUrl();
   }
   async function onPageRender(page) {
     if (!client()) return;
@@ -267,7 +273,7 @@
     return;
   }
   client().auth.onAuthStateChange((event, session) => {
-    if (event === 'SIGNED_OUT') location.href = 'login.html';
+    if (event === 'SIGNED_OUT') location.href = loginUrl();
     if (session?.user?.email) window.PXSAppEmail = session.user.email;
     if (session?.user) { refresh().catch(e => toast(e.message)); initializeAdminAccess(); }
   });

@@ -18,12 +18,13 @@
     client,
     async submit({ mode, email, password, fullName }) {
       if (mode === 'register') {
-        const referralCode = new URLSearchParams(location.search).get('ref');
+        const referralCode = new URLSearchParams(location.search).get('ref') || (() => { try { return sessionStorage.getItem('pxs_pending_referral'); } catch (_) { return null; } })();
         const { data, error } = await client.auth.signUp({
           email, password,
           options: { data: { full_name: fullName, referral_code: referralCode || null } }
         });
         if (error) throw error;
+        try { sessionStorage.removeItem('pxs_pending_referral'); } catch (_) {}
         return { message: data.session
           ? 'Account created. You are signed in.'
           : 'Account created. Check your email to confirm your account.' ,
