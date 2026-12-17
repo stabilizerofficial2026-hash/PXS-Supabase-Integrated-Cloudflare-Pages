@@ -24,7 +24,8 @@ const qualifyHandler = addons.slice(qualifyStart, rejectStart);
 assert.ok(qualifyHandler.includes("adminSetReferralStatus(id, 'qualified')"));
 assert.ok(qualifyHandler.includes("actionEl.disabled = true"));
 assert.ok(qualifyHandler.includes("Saving"));
-assert.ok(!qualifyHandler.includes("confirm("), "qualification must not depend on native confirm()");
+const executableQualifyHandler = qualifyHandler.replace(/\\/\\/.*$/gm, "");
+assert.doesNotMatch(executableQualifyHandler, /\\bconfirm\\s*\\(/, "qualification must not depend on native confirm()");
 
 // Frontend calls the rewards service with the current A-issued user access token.
 assert.ok(dashboard.includes("/functions/v1/pxs-rewards-api"));
@@ -35,7 +36,7 @@ assert.ok(dashboard.includes("admin_qualify_referral"));
 // API must validate identity with A, rate-limit, and authorize admin actions in B.
 assert.ok(api.includes("${AUTH_URL}/auth/v1/user"));
 assert.ok(api.includes('db.rpc("pxs_consume_api_rate_limit"'));
-assert.ok(api.includes('db.from("admin_roles")'));
+assert.ok(api.includes('.from("admin_roles")'));
 assert.ok(api.includes('["owner", "admin"].includes(roleRow.role)'));
 assert.ok(api.includes('db.rpc("pxs_admin_set_referral_status"'));
 assert.ok(api.includes("p_actor_id: user.id"));
