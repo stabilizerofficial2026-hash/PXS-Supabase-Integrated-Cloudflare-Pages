@@ -100,7 +100,7 @@ console.log("legacy endpoint guardrails passed: frontend isolation and deprecati
 const walletViewStart = addons.indexOf("wallet: () =>");
 const walletViewEnd = addons.indexOf("swap: () =>", walletViewStart);
 assert.ok(walletViewStart >= 0 && walletViewEnd > walletViewStart, "wallet view exists");
-const walletImplementation = addons.slice(walletViewStart, walletViewEnd) + addons.slice(addons.indexOf("async function connectEvmWallet"), addons.indexOf("function renderPage"));
+const walletImplementation = addons.slice(walletViewStart, walletViewEnd) + addons.slice(addons.indexOf("function bindEvmWalletEvents"), addons.indexOf("function renderPage"));
 assert.ok(walletImplementation.includes("eth_requestAccounts"), "wallet connection requires explicit account permission");
 assert.ok(walletImplementation.includes("eth_chainId"), "wallet connection reads chain ID");
 assert.ok(walletImplementation.includes("read-only"), "wallet UI explains read-only scope");
