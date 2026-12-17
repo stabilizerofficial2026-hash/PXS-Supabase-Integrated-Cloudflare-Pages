@@ -216,12 +216,16 @@
       if (!result) throw new Error("Rewards service did not return a completion result.");
       activeSessionId = null; sessionStartedAt = null;
       setText('pxsMiningStatus', result?.credit_status === 'credited' ? 'Session completed' : 'Session completed — no credits');
-      setText('pxsMiningHint', `Server recorded ${Number(result?.elapsed_seconds || 0)} seconds. Awarded ${fmt(result?.credits_awarded)} PXS_CREDIT. Token issuance: no.`);
+      const awarded = Number(result?.credits_awarded || 0);
+      const credited = result?.credit_status === 'credited' && awarded > 0;
+      setText('pxsMiningHint', `Server recorded ${Number(result?.elapsed_seconds || 0)} seconds. ${credited ? `Credited ${fmt(awarded)} PXS_CREDIT.` : 'No PXS_CREDIT was issued.'} Token issuance: no.`);
       setText('pxsDemoTime', `${Math.floor(Number(result?.elapsed_seconds || 0) / 60)} min ${Number(result?.elapsed_seconds || 0) % 60} sec`);
       const button = document.getElementById('pxsMiningToggle');
       if (button) { button.dataset.action = 'participation-start'; button.textContent = 'Start participation'; }
       await refresh();
-      toast(`Session completed. ${fmt(result?.credits_awarded)} PXS_CREDIT awarded.`);
+      toast(credited
+        ? `Session completed. ${fmt(awarded)} PXS_CREDIT credited.`
+        : 'Session completed. No PXS_CREDIT was issued (policy disabled or session ineligible).');
     } catch (e) { toast(e.message || 'Could not complete participation.'); }
   }
   async function claimDaily() {
