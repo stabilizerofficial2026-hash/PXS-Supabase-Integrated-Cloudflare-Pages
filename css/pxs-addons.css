@@ -353,3 +353,35 @@ a:focus-visible {
     font-size: 9px;
   }
 }
+
+
+/* Owner administration — responsive review controls */
+.pxs-admin-page .pxs-admin-warning {
+  display:flex; flex-direction:column; gap:5px; margin:16px 0; padding:13px 15px;
+  border:1px solid #d8bd7c55; border-radius:11px; background:#5a482018;
+}
+.pxs-admin-warning b { color:#e7d39b; font-size:11px; }
+.pxs-admin-warning span { color:#b6a77f; font-size:10px; line-height:1.6; }
+.pxs-admin-toolbar { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+.pxs-admin-toolbar > span { color:#8eabc4; font-size:10px; }
+.pxs-admin-filter { display:flex; align-items:center; gap:10px; margin:12px 0; color:#8eabc4; font-size:10px; }
+.pxs-admin-filter select { min-height:38px; padding:7px 10px; border:1px solid #3c7295; border-radius:9px; color:#e6f5ff; background:#071b30; }
+.pxs-admin-referral { min-width:0; padding:14px 0; border-bottom:1px solid var(--pxs-line); }
+.pxs-admin-referral:last-child { border-bottom:0; }
+.pxs-admin-referral-top { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+.pxs-admin-referral-top > div { min-width:0; display:grid; gap:5px; }
+.pxs-admin-referral-top b { color:#e4f4ff; font-size:12px; overflow-wrap:anywhere; }
+.pxs-admin-referral-top small,.pxs-admin-id { color:#7895af; font-size:9px; overflow-wrap:anywhere; }
+.pxs-admin-status { flex:0 0 auto; padding:5px 8px; border:1px solid #5d7994; border-radius:20px; color:#c6d9e8; font-size:9px; text-transform:uppercase; }
+.pxs-status-qualified { border-color:#2a9b79; color:#69d7b2; }
+.pxs-status-rejected { border-color:#a14c59; color:#ff9ca8; }
+.pxs-admin-actions { display:flex; gap:8px; margin-top:10px; }
+.pxs-admin-actions button { min-height:36px; padding:8px 12px; font-size:10px; }
+.pxs-admin-actions .pxs-admin-reject { border-color:#9c5962; color:#ffc1c7; }
+.pxs-admin-id { display:block; margin-top:7px; }
+@media(max-width:520px) {
+  .pxs-admin-toolbar { align-items:stretch; flex-direction:column; }
+  .pxs-admin-toolbar button { width:100%; justify-content:center; }
+  .pxs-admin-filter { align-items:stretch; flex-direction:column; }
+  .pxs-admin-filter select { width:100%; }
+}
