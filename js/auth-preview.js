@@ -71,6 +71,27 @@
     }
   }
 
+  function authErrorMessage(error) {
+    const code = String(error?.code || error?.error_code || '');
+    const messageText = String(error?.message || '');
+    if (code === 'over_email_send_rate_limit' || /email rate limit exceeded/i.test(messageText)) {
+      return 'PXS email limit reached. Supabase currently allows only 2 authentication emails per hour for this whole project. Please stop retrying and wait for the hourly limit to reset. This is an email-provider limit, not a problem with your password or referral code.';
+    }
+    if (code === 'email_address_invalid') {
+      return 'This email address was rejected by the email provider. Check the spelling and use a valid email address.';
+    }
+    if (code === 'email_address_not_authorized') {
+      return 'The current Supabase test email service only sends to approved project team addresses. Public registration requires custom SMTP.';
+    }
+    if (code === 'user_already_exists' || /user already registered/i.test(messageText)) {
+      return 'This account may already exist. Try logging in or use Forgot password if you cannot access it.';
+    }
+    if (code === 'invalid_credentials') {
+      return 'Email or password is incorrect. Check your details and try again.';
+    }
+    return messageText || 'Authentication failed. Please try again.';
+  }
+
   document.addEventListener('click', event => {
     const modeButton = event.target.closest('[data-auth-mode]');
     if (modeButton) setMode(modeButton.dataset.authMode);
@@ -123,7 +144,7 @@
       message.textContent = result.message;
       if (result.redirect) setTimeout(() => { location.href = 'dashboard.html'; }, 900);
     } catch (error) {
-      message.textContent = error?.message || 'Authentication failed. Please try again.';
+      message.textContent = authErrorMessage(error);
       message.classList.add('is-warning');
     } finally {
       submit.disabled = false;
