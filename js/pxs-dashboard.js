@@ -137,7 +137,7 @@
     const counts = overview.counts || {};
     const policy = overview.policy || {};
     const countMarkup = [
-      ["Accounts", counts.profiles], ["Referrals", counts.referrals],
+      ["Synced profiles", counts.profiles], ["Referrals", counts.referrals],
       ["Registered", counts.registered_referrals], ["Qualified", counts.qualified_referrals],
       ["Rejected", counts.rejected_referrals], ["PXS_TOKEN ledger", counts.token_ledger_entries]
     ].map(([label, value]) => `<article class="stat-card"><div class="stat-top"><span>${escapeHtml(label)}</span></div><div class="stat-value">${Number(value || 0).toLocaleString()}</div></article>`).join("");

@@ -52,7 +52,7 @@
         </article>
         <div class="content-grid">
           <article class="panel">${panelHead('HYBRID REWARD MODEL', 'How free participation is planned', 'POLICY PENDING')}<div class="pxs-info-row"><span>Daily base credit</span><b>Rate pending</b></div><div class="pxs-info-row"><span>Participation bonus</span><b>Rules pending</b></div><div class="pxs-info-row"><span>Invite commission</span><b>Qualified referrals</b></div><button class="text-btn" data-page="rewards" type="button">Review reward model <span>→</span></button></article>
-          <article class="panel">${panelHead('INVITE & EARN', 'Grow the PXS community', 'COMING SOON')}<p class="pxs-body-copy">Invite links and qualified referral tracking will be activated after accounts and anti-abuse checks are connected.</p><button class="text-btn" data-page="affiliate" type="button">Open affiliate center <span>→</span></button></article>
+          <article class="panel">${panelHead('INVITE & EARN', 'Grow the PXS community', 'REFERRAL TRACKING LIVE')}<p class="pxs-body-copy">Referral links and registration attribution are connected. Invitations enter the owner review queue; commission credits remain disabled until the PXS reward policy is approved.</p><button class="text-btn" data-page="affiliate" type="button">Open affiliate center <span>→</span></button></article>
         </div>
       </section>`,
 
@@ -258,12 +258,48 @@
       }
       case 'admin-reject': {
         const id = actionEl?.dataset.referralId;
-        const reason = id ? prompt('Enter the reason for rejecting this referral (5–500 characters):') : null;
-        if (id && reason && reason.trim().length >= 5 && reason.trim().length <= 500 && confirm('Reject this referral and record the reason in the audit log?')) {
-          window.PXSApp?.adminSetReferralStatus(id, 'rejected', reason.trim()).then(() => window.PXSApp.adminRefresh()).catch(error => window.notify?.(error.message));
-        } else if (id && reason !== null) {
-          window.notify?.('A rejection reason between 5 and 500 characters is required.');
+        if (!id || !window.PXSApp?.isAdmin?.()) break;
+        showModal(
+          'Reject referral',
+          '<p>Enter a reason for rejecting this referral. The decision will be recorded in the administration audit log.</p><label class="pxs-field" for="pxsRejectReason">Reason (5–500 characters)<textarea class="pxs-input" id="pxsRejectReason" rows="4" maxlength="500" placeholder="Explain why this referral is rejected"></textarea></label><p id="pxsRejectError" class="pxs-disclaimer" role="alert" hidden></p>',
+          `<button class="outline-btn" type="button" data-action="close-modal">Cancel</button><button class="primary-btn" type="button" data-action="admin-reject-submit" data-referral-id="${escapeHtml(id)}">Reject referral</button>`
+        );
+        break;
+      }
+      case 'admin-reject-submit': {
+        const id = actionEl?.dataset.referralId;
+        const reason = document.getElementById('pxsRejectReason')?.value?.trim() || '';
+        if (!id || !window.PXSApp?.isAdmin?.()) break;
+        if (reason.length < 5 || reason.length > 500) {
+          const error = document.getElementById('pxsRejectError');
+          if (error) {
+            error.textContent = 'Enter a reason between 5 and 500 characters.';
+            error.hidden = false;
+          }
+          document.getElementById('pxsRejectReason')?.focus();
+          break;
         }
+        actionEl.disabled = true;
+        actionEl.textContent = 'Saving…';
+        window.PXSApp.adminSetReferralStatus(id, 'rejected', reason)
+          .then(async result => {
+            closeModal();
+            try {
+              await window.PXSApp.adminRefresh();
+              window.notify?.(result?.unchanged
+                ? 'This referral was already rejected.'
+                : 'Referral rejected and recorded. No credits or tokens were issued.');
+            } catch (_) {
+              window.notify?.('Referral rejection was saved, but the panel could not refresh. Use Refresh data.');
+            }
+          })
+          .catch(error => {
+            if (actionEl?.isConnected) {
+              actionEl.disabled = false;
+              actionEl.textContent = 'Reject referral';
+            }
+            window.notify?.(`Rejection failed: ${error?.message || 'Rewards service error'}`);
+          });
         break;
       }
       case 'notifications': showModal('Notifications', `${empty('No notifications yet', 'System updates and account notifications will appear here when a notification service is connected.', '♧')}`); break;
