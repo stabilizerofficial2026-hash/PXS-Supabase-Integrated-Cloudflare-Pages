@@ -28,6 +28,7 @@ assert.ok(dashboard.includes("/functions/v1/pxs-rewards-api"));
 assert.ok(dashboard.includes("Authorization"));
 assert.ok(dashboard.includes("Bearer " + "$" + "{data.session.access_token}"));
 assert.ok(dashboard.includes("admin_qualify_referral"));
+assert.ok(dashboard.includes('["Synced profiles", counts.profiles]'));
 
 assert.ok(api.includes("AUTH_URL}/auth/v1/user"));
 assert.ok(api.includes('db.rpc("pxs_consume_api_rate_limit"'));
