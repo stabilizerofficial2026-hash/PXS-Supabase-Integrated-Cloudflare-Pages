@@ -94,5 +94,5 @@ for (const legacySlug of ["start-participation", "complete-participation", "canc
 const legacyDoc = await read("docs/LEGACY-PARTICIPATION-ENDPOINTS.md");
 assert.ok(legacyDoc.includes("DEPRECATED — DO NOT USE FOR NEW DEVELOPMENT"));
 assert.ok(legacyDoc.includes("Do not disable or delete"));
-assert.ok(legacyDoc.includes("reward policy must remain disabled"));
+assert.ok(legacyDoc.includes("keep the legacy reward policy disabled"), "legacy reward policy stays disabled until retirement");
 console.log("legacy endpoint guardrails passed: frontend isolation and deprecation documentation");
