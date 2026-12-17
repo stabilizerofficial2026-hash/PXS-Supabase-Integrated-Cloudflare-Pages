@@ -228,9 +228,32 @@
       case 'admin-refresh': window.PXSApp?.adminRefresh().catch(error => window.notify?.(error.message)); break;
       case 'admin-qualify': {
         const id = actionEl?.dataset.referralId;
-        if (id && confirm('Qualify this referral? This records eligibility only and issues no credits or tokens.')) {
-          window.PXSApp?.adminSetReferralStatus(id, 'qualified').then(() => window.PXSApp.adminRefresh()).catch(error => window.notify?.(error.message));
+        if (!id || !window.PXSApp?.isAdmin?.()) break;
+        // The explicit Qualify button click is the confirmation. Avoid the native
+        // confirm() dialog, which can be suppressed by embedded/mobile browsers.
+        // Keep the button locked while the server records the decision.
+        if (actionEl) {
+          actionEl.disabled = true;
+          actionEl.textContent = 'Saving…';
         }
+        window.PXSApp.adminSetReferralStatus(id, 'qualified')
+          .then(async result => {
+            try {
+              await window.PXSApp.adminRefresh();
+              window.notify?.(result?.unchanged
+                ? 'This referral was already qualified.'
+                : 'Referral qualified. No credits or tokens were issued.');
+            } catch (refreshError) {
+              window.notify?.('Referral decision was saved, but the panel could not refresh. Use Refresh data.');
+            }
+          })
+          .catch(error => {
+            if (actionEl?.isConnected) {
+              actionEl.disabled = false;
+              actionEl.textContent = 'Qualify';
+            }
+            window.notify?.(`Qualification failed: ${error?.message || 'Rewards service error'}`);
+          });
         break;
       }
       case 'admin-reject': {
