@@ -32,6 +32,15 @@ assert.ok(dashboard.includes('["Synced profiles", counts.profiles]'));
 assert.ok(addons.includes("REFERRAL TRACKING LIVE"));
 assert.ok(addons.includes("commission credits remain disabled"));
 assert.ok(!addons.includes("qualified referral tracking will be activated after accounts"));
+const rejectStart = addons.indexOf("case 'admin-reject': {");
+const notificationsStart = addons.indexOf("case 'notifications':", rejectStart);
+assert.ok(rejectStart >= 0 && notificationsStart > rejectStart, "rejection click handlers exist");
+const rejectHandler = addons.slice(rejectStart, notificationsStart);
+assert.ok(rejectHandler.includes("admin-reject-submit"));
+assert.ok(rejectHandler.includes("pxsRejectReason"));
+assert.ok(rejectHandler.includes("adminSetReferralStatus(id, 'rejected', reason)"));
+assert.ok(!rejectHandler.includes("prompt("));
+assert.ok(!rejectHandler.includes("confirm("));
 
 assert.ok(api.includes("AUTH_URL}/auth/v1/user"));
 assert.ok(api.includes('db.rpc("pxs_consume_api_rate_limit"'));
