@@ -215,9 +215,9 @@
       const result = response?.result;
       if (!result) throw new Error("Rewards service did not return a completion result.");
       activeSessionId = null; sessionStartedAt = null;
-      setText('pxsMiningStatus', result?.credit_status === 'credited' ? 'Session completed' : 'Session completed — no credits');
       const awarded = Number(result?.credits_awarded || 0);
       const credited = result?.credit_status === 'credited' && awarded > 0;
+      setText('pxsMiningStatus', credited ? 'Session completed' : 'Session completed — no credits');
       setText('pxsMiningHint', `Server recorded ${Number(result?.elapsed_seconds || 0)} seconds. ${credited ? `Credited ${fmt(awarded)} PXS_CREDIT.` : 'No PXS_CREDIT was issued.'} Token issuance: no.`);
       setText('pxsDemoTime', `${Math.floor(Number(result?.elapsed_seconds || 0) / 60)} min ${Number(result?.elapsed_seconds || 0) % 60} sec`);
       const button = document.getElementById('pxsMiningToggle');
