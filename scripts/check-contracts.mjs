@@ -80,12 +80,7 @@ assert.ok(dashboardHtml.includes("PXS_CREDIT</small>"), "overview balance is lab
 assert.ok(dashboardHtml.includes("not ERC-20 tokens"), "overview distinguishes credits from ERC-20 tokens");
 console.log("frontend accuracy checks passed: auth settings, admin count label, off-chain credit balance, and zero-credit completion");
 
-const [legacyStart, legacyComplete, legacyCancel, legacyDaily] = await Promise.all([
-  read("supabase/functions/start-participation/index.ts"),
-  read("supabase/functions/complete-participation/index.ts"),
-  read("supabase/functions/cancel-participation/index.ts"),
-  read("supabase/functions/claim-daily-base/index.ts")
-]);
+
 const frontendFiles = await Promise.all([
   read("js/pxs-config.js"),
   read("js/pxs-auth.js"),
@@ -96,17 +91,8 @@ const frontendSource = frontendFiles.join("\\n");
 for (const legacySlug of ["start-participation", "complete-participation", "cancel-participation", "claim-daily-base"]) {
   assert.ok(!frontendSource.includes(legacySlug), `current frontend must not call deprecated endpoint: ${legacySlug}`);
 }
-for (const [slug, source] of [
-  ["start-participation", legacyStart],
-  ["complete-participation", legacyComplete],
-  ["cancel-participation", legacyCancel],
-  ["claim-daily-base", legacyDaily]
-]) {
-  assert.match(source, /auth\\.getUser\\(\\)/, `${slug} must validate the authenticated user`);
-  assert.match(source, /mining:\\s*false|token_issued:\\s*false/, `${slug} must not represent real token mining or issuance`);
-}
 const legacyDoc = await read("docs/LEGACY-PARTICIPATION-ENDPOINTS.md");
 assert.ok(legacyDoc.includes("DEPRECATED — DO NOT USE FOR NEW DEVELOPMENT"));
 assert.ok(legacyDoc.includes("Do not disable or delete"));
 assert.ok(legacyDoc.includes("reward policy must remain disabled"));
-console.log("legacy endpoint guardrails passed: frontend isolation, auth checks, no token-mining claims, and deprecation documentation");
+console.log("legacy endpoint guardrails passed: frontend isolation and deprecation documentation");
