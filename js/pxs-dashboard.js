@@ -47,7 +47,7 @@
   async function requireUser() {
     if (!client()) { toast('Supabase is not configured.'); location.href = loginUrl(); return null; }
     const {data, error} = await client().auth.getUser();
-    if (error || !data?.user) { toast('Please sign in to continue.'); location.href = 'login.html'; return null; }
+    if (error || !data?.user) { toast('Please sign in to continue.'); location.href = loginUrl(); return null; }
     return data.user;
   }
 
@@ -70,7 +70,7 @@
       if (overviewNote) overviewNote.textContent = "Off-chain participation credits";
       setText("pxsWalletTokens", `${fmt(summary.token_distribution_total)} PXS`);
       setText("pxsReferralLink", profile.referral_code
-        ? `${location.origin}${location.pathname.replace(/dashboard\.html$/, "login.html")}?ref=${encodeURIComponent(profile.referral_code)}`
+        ? `${location.origin}/login.html?ref=${encodeURIComponent(profile.referral_code)}`
         : "Referral code unavailable");
 
       const name = profile.display_name || "PXS Member";
@@ -244,7 +244,7 @@
   async function signOut() {
     const {error} = await client().auth.signOut();
     if (error) { toast(error.message); return; }
-    location.href = 'login.html';
+    location.href = loginUrl();
   }
   async function onPageRender(page) {
     if (!client()) return;
