@@ -64,3 +64,18 @@ assert.match(coreSql, /participation_credits_per_minute numeric\([^)]*\) not nul
 assert.match(coreSql, /referral_credits_per_qualified numeric\([^)]*\) not null default 0/i);
 
 console.log("security contract checks passed: public config, referral UI, API auth, admin authorization, audit, and disabled rewards");
+
+const settingsViewStart = addons.indexOf("settings: () => {");
+const settingsViewEnd = addons.indexOf("views.admin =", settingsViewStart);
+assert.ok(settingsViewStart >= 0 && settingsViewEnd > settingsViewStart, "settings view exists");
+const settingsView = addons.slice(settingsViewStart, settingsViewEnd);
+assert.ok(settingsView.includes("window.PXSAuth?.configured"), "settings reflects configured Supabase auth");
+assert.ok(!settingsView.includes("Authentication is not connected"), "settings must not show obsolete auth status");
+assert.ok(settingsView.includes("Supabase email/password"), "settings identifies the configured sign-in provider");
+assert.ok(addons.includes("SYNCED PROFILES"), "admin loading state uses accurate synced profile label");
+assert.ok(dashboard.includes("No PXS_CREDIT was issued (policy disabled or session ineligible)"), "zero-credit completion is reported accurately");
+assert.ok(dashboard.includes("credited."), "positive participation credits use credited wording");
+const dashboardHtml = await read("dashboard.html");
+assert.ok(dashboardHtml.includes("PXS_CREDIT</small>"), "overview balance is labelled as off-chain PXS_CREDIT");
+assert.ok(dashboardHtml.includes("not ERC-20 tokens"), "overview distinguishes credits from ERC-20 tokens");
+console.log("frontend accuracy checks passed: auth settings, admin count label, off-chain credit balance, and zero-credit completion");
