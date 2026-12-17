@@ -81,11 +81,18 @@
     wallet: () => `
       <section class="pxs-addon-stack">
         <article class="panel pxs-wallet-balance"><div><span class="eyebrow">OFF-CHAIN PARTICIPATION CREDITS</span><div class="pxs-wallet-value" id="pxsWalletCredits">0.00 <small>PXS_CREDIT</small></div><p class="pxs-body-copy">Non-transferable database credits · not ERC-20 tokens</p><div class="pxs-info-row"><span>Verified PXS token distributions</span><b id="pxsWalletTokens">0.00 PXS</b></div></div><img src="assets/logos/pxs-cube.webp" alt="PXS cube"></article>
+        <article class="panel">
+          ${panelHead('EVM WALLET', 'Wallet connection', 'READ ONLY')}
+          <div class="pxs-info-row"><span>Connection</span><b id="pxsEvmWalletStatus">Not connected</b></div>
+          <div class="pxs-info-row"><span>Account</span><b id="pxsEvmWalletAddress">—</b></div>
+          <div class="pxs-info-row"><span>Detected chain</span><b id="pxsEvmWalletChain">—</b></div>
+          <button class="primary-btn pxs-addon-full" data-action="connect-wallet" id="pxsConnectWallet" type="button">Connect EVM wallet</button>
+          <p class="pxs-disclaimer">Read-only connection: requests your account address and chain ID only. No signatures, token approvals, transactions or transfers are requested. A detected chain does not confirm the PXS token contract.</p>
+        </article>
         <div class="pxs-wallet-actions"><button class="primary-btn" data-action="send" type="button">${icon('send')} Send</button><button class="outline-btn" data-action="receive" type="button">${icon('receive')} Receive</button></div>
         <article class="panel">${panelHead('TOKEN EXCHANGE', 'Swap PXS', 'PREVIEW')}<p class="pxs-body-copy">Review the token exchange interface. No live quote or swap service is connected.</p><button class="text-btn" data-page="swap" type="button">Open swap preview <span>→</span></button></article>
-        <article class="panel">${panelHead('ACCOUNT HISTORY', 'Recent transactions', 'EMPTY')}${empty('No transactions yet', 'Your wallet activity will appear here after a real wallet is connected.', '↔')}</article>
-        <article class="panel pxs-network-row"><span><i></i> NETWORK</span><b>Not connected</b><span class="tag tag-muted">NOT DEPLOYED</span></article>
-        <p class="pxs-disclaimer">This page displays server-ledger totals only. It is not a wallet and does not connect to or transfer blockchain tokens.</p>
+        <article class="panel">${panelHead('ACCOUNT HISTORY', 'Recent transactions', 'EMPTY')}${empty('No transactions yet', 'On-chain transaction history is not connected.', '↔')}</article>
+        <p class="pxs-disclaimer">PXS_CREDIT is an off-chain database balance. Blockchain token balances and transfers are not connected.</p>
       </section>`,
 
     swap: () => `
@@ -184,6 +191,67 @@
     });
   }
 
+  let evmWalletState = { account: null, chainId: null };
+  let evmWalletListenersBound = false;
+
+  function updateEvmWalletPanel() {
+    const status = document.getElementById('pxsEvmWalletStatus');
+    const address = document.getElementById('pxsEvmWalletAddress');
+    const chain = document.getElementById('pxsEvmWalletChain');
+    const button = document.getElementById('pxsConnectWallet');
+    if (!status || !address || !chain) return;
+    status.textContent = evmWalletState.account ? 'Connected' : 'Not connected';
+    address.textContent = evmWalletState.account || '—';
+    chain.textContent = evmWalletState.chainId ? evmWalletState.chainId : '—';
+    if (button) button.textContent = evmWalletState.account ? 'Reconnect wallet' : 'Connect EVM wallet';
+  }
+
+  function bindEvmWalletEvents(provider) {
+    if (evmWalletListenersBound || typeof provider.on !== 'function') return;
+    evmWalletListenersBound = true;
+    provider.on('accountsChanged', accounts => {
+      const account = Array.isArray(accounts) ? accounts[0] : null;
+      evmWalletState.account = /^0x[a-fA-F0-9]{40}$/.test(account || '') ? account : null;
+      updateEvmWalletPanel();
+    });
+    provider.on('chainChanged', chainId => {
+      evmWalletState.chainId = /^0x[0-9a-fA-F]+$/.test(chainId || '') ? chainId : null;
+      updateEvmWalletPanel();
+    });
+  }
+
+  async function connectEvmWallet(button) {
+    const provider = window.ethereum;
+    if (!provider || typeof provider.request !== 'function') {
+      informationModal('EVM wallet unavailable', 'No EIP-1193 wallet provider was detected in this browser. Install or open a compatible wallet browser, then try again.');
+      return;
+    }
+    if (button) { button.disabled = true; button.textContent = 'Connecting…'; }
+    try {
+      const accounts = await provider.request({ method: 'eth_requestAccounts' });
+      const chainId = await provider.request({ method: 'eth_chainId' });
+      const account = Array.isArray(accounts) ? accounts[0] : null;
+      if (!/^0x[a-fA-F0-9]{40}$/.test(account || '')) {
+        throw new Error('The wallet did not return a valid EVM account address.');
+      }
+      if (!/^0x[0-9a-fA-F]+$/.test(chainId || '')) {
+        throw new Error('The wallet did not return a valid EVM chain ID.');
+      }
+      evmWalletState = { account, chainId };
+      bindEvmWalletEvents(provider);
+      updateEvmWalletPanel();
+      window.notify?.('Wallet connected in read-only mode. No transaction or token approval was requested.');
+    } catch (error) {
+      const message = error?.code === 4001
+        ? 'Wallet connection was declined.'
+        : (error?.message || 'Wallet connection failed.');
+      window.notify?.(message);
+    } finally {
+      if (button?.isConnected) button.disabled = false;
+      updateEvmWalletPanel();
+    }
+  }
+
   function renderPage(page) {
     const selected = pageInfo[page] ? page : 'overview';
     if (selected === 'admin' && !window.PXSApp?.isAdmin?.()) { if (typeof window.notify === 'function') window.notify('Owner administration access required.'); return; }
@@ -196,6 +264,7 @@
     pageHost.hidden = overview;
     pageHost.innerHTML = overview ? '' : (views[selected] ? views[selected]() : '');
     pageHost.dataset.page = selected;
+    if (selected === 'wallet') updateEvmWalletPanel();
     window.PXSApp?.onPageRender(selected);
     main.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
@@ -220,7 +289,8 @@
       case 'receive': informationModal('Receive PXS', 'No wallet is connected, so there is no receiving address or QR code to display.'); break;
       case 'swap-info': informationModal('Swap unavailable', 'A token exchange service, price quote and connected wallet are not configured. No swap can be previewed or executed.'); break;
       case 'swap-direction': if (typeof window.notify === 'function') window.notify('Swap direction preview only — no tokens are connected.'); break;
-      case 'connect': informationModal('Connect wallet', 'Wallet connection is not configured in this frontend-only version. No provider has been contacted.'); break;
+      case 'connect':
+      case 'connect-wallet': connectEvmWallet(actionEl || document.getElementById('pxsConnectWallet')); break;
       case 'mining-info': informationModal('Mining is pre-launch', 'The mining screen is a local simulation only. No device mining, blockchain work or PXS reward accrual occurs.'); break;
       case 'mining-demo-start': startMiningDemo(); break;
       case 'mining-demo-pause': pauseMiningDemo(); break;
