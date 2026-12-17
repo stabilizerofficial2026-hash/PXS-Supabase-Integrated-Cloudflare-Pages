@@ -52,7 +52,7 @@
         </article>
         <div class="content-grid">
           <article class="panel">${panelHead('HYBRID REWARD MODEL', 'How free participation is planned', 'POLICY PENDING')}<div class="pxs-info-row"><span>Daily base credit</span><b>Rate pending</b></div><div class="pxs-info-row"><span>Participation bonus</span><b>Rules pending</b></div><div class="pxs-info-row"><span>Invite commission</span><b>Qualified referrals</b></div><button class="text-btn" data-page="rewards" type="button">Review reward model <span>→</span></button></article>
-          <article class="panel">${panelHead('INVITE & EARN', 'Grow the PXS community', 'COMING SOON')}<p class="pxs-body-copy">Invite links and qualified referral tracking will be activated after accounts and anti-abuse checks are connected.</p><button class="text-btn" data-page="affiliate" type="button">Open affiliate center <span>→</span></button></article>
+          <article class="panel">${panelHead('INVITE & EARN', 'Grow the PXS community', 'REFERRAL TRACKING LIVE')}<p class="pxs-body-copy">Referral links and registration attribution are connected. Invitations enter the owner review queue; commission credits remain disabled until the PXS reward policy is approved.</p><button class="text-btn" data-page="affiliate" type="button">Open affiliate center <span>→</span></button></article>
         </div>
       </section>`,
 
