@@ -2,13 +2,15 @@ import { readFile } from "node:fs/promises";
 import assert from "node:assert/strict";
 
 const read = file => readFile(new URL("../" + file, import.meta.url), "utf8");
-const [config, addons, dashboard, api, referralSql, coreSql] = await Promise.all([
+const [config, addons, dashboard, api, referralSql, coreSql, walletBindingSql, airdropDoc] = await Promise.all([
   read("js/pxs-config.js"),
   read("js/pxs-addons.js"),
   read("js/pxs-dashboard.js"),
   read("supabase/functions/pxs-rewards-api/index.ts"),
   read("supabase/migrations/202612170003_pxs_admin_referral_status_audit.sql"),
-  read("supabase/migrations/202612160001_pxs_hybrid_participation.sql")
+  read("supabase/migrations/202612160001_pxs_hybrid_participation.sql"),
+  read("supabase/migrations/202612170006_pxs_wallet_bindings.sql"),
+  read("docs/PXS-MERKLE-AIRDROP-ARCHITECTURE.md")
 ]);
 
 assert.match(config, /sb_publishable_/);
@@ -107,3 +109,18 @@ assert.ok(walletImplementation.includes("read-only"), "wallet UI explains read-o
 assert.doesNotMatch(walletImplementation, /eth_sendTransaction|personal_sign|eth_signTypedData|wallet_switchEthereumChain/, "wallet integration must not sign, switch chains, or send transactions");
 assert.ok(walletImplementation.includes("accountsChanged") && walletImplementation.includes("chainChanged"), "wallet account and chain changes are reflected");
 console.log("wallet safety checks passed: explicit read-only EVM connection; no signing, chain switching, or transactions");
+
+
+assert.match(walletBindingSql, /create table if not exists public\.wallet_bindings/i);
+assert.match(walletBindingSql, /enable row level security/i);
+assert.match(walletBindingSql, /force row level security/i);
+assert.match(walletBindingSql, /revoke all on table public\.wallet_bindings from public, anon, authenticated/i);
+assert.match(walletBindingSql, /grant all on table public\.wallet_bindings to service_role/i);
+assert.match(walletBindingSql, /unique \(wallet_address\)/i);
+assert.match(walletBindingSql, /where is_primary/i);
+assert.match(walletBindingSql, /verification_method in \('eip191', 'eip712'\)/i);
+assert.match(airdropDoc, /does not by itself prove wallet ownership/i);
+assert.match(airdropDoc, /Sepolia.*testnet-only/i);
+assert.match(airdropDoc, /PXS_CREDIT as an off-chain/i);
+assert.match(airdropDoc, /double hash/i);
+console.log("airdrop foundation checks passed: server-only wallet binding storage and documented Merkle safety requirements");
