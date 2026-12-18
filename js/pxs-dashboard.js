@@ -95,7 +95,7 @@
       }
       setText("pxsDemoClaimStatus", demoActive
         ? `Claim once per UTC day. You have earned ${fmt(demo.today_points)} of the ${fmt(demoProgram.daily_cap_points)} demo points daily cap today.`
-        : "The temporary 90-day demo points program is not active. Real PXS rewards remain disabled.");
+        : "The 90-day Demo Points program is not active. Real PXS rewards remain disabled.");
       const demoLedger = document.getElementById("pxsDemoLedger");
       if (demoLedger) {
         const entries = demo.ledger || [];
