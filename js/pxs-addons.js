@@ -202,7 +202,12 @@
     });
   }
 
-  let evmWalletState = { account: null, chainId: null };
+  let evmWalletState = { account: null, chainId: null, bound: false };
+  window.PXSEvmWallet = evmWalletState;
+  window.addEventListener('pxs-wallet-binding-status', event => {
+    evmWalletState.bound = Boolean(event.detail?.current);
+    updateEvmWalletPanel();
+  });
   let evmWalletListenersBound = false;
 
   function updateEvmWalletPanel() {
@@ -211,10 +216,10 @@
     const chain = document.getElementById('pxsEvmWalletChain');
     const button = document.getElementById('pxsConnectWallet');
     if (!status || !address || !chain) return;
-    status.textContent = evmWalletState.account ? 'Connected' : 'Not connected';
+    status.textContent = evmWalletState.bound ? 'Ownership verified' : (evmWalletState.account ? 'Connected · not linked' : 'Not connected');
     address.textContent = evmWalletState.account || '—';
     chain.textContent = evmWalletState.chainId ? evmWalletState.chainId : '—';
-    if (button) button.textContent = evmWalletState.account ? 'Reconnect wallet' : 'Connect EVM wallet';
+    if (button) button.textContent = evmWalletState.bound ? 'Wallet verified' : (evmWalletState.account ? 'Verify wallet ownership' : 'Connect EVM wallet');
   }
 
   function bindEvmWalletEvents(provider) {
@@ -223,10 +228,16 @@
     provider.on('accountsChanged', accounts => {
       const account = Array.isArray(accounts) ? accounts[0] : null;
       evmWalletState.account = /^0x[a-fA-F0-9]{40}$/.test(account || '') ? account : null;
+      evmWalletState.bound = false;
+      window.PXSEvmWallet = evmWalletState;
+      window.PXSApp?.loadWalletBindings?.().catch(() => {});
       updateEvmWalletPanel();
     });
     provider.on('chainChanged', chainId => {
       evmWalletState.chainId = /^0x[0-9a-fA-F]+$/.test(chainId || '') ? chainId : null;
+      evmWalletState.bound = false;
+      window.PXSEvmWallet = evmWalletState;
+      window.PXSApp?.loadWalletBindings?.().catch(() => {});
       updateEvmWalletPanel();
     });
   }
@@ -248,13 +259,19 @@
       if (!/^0x[0-9a-fA-F]+$/.test(chainId || '')) {
         throw new Error('The wallet did not return a valid EVM chain ID.');
       }
-      evmWalletState = { account, chainId };
+      evmWalletState = { account, chainId, bound: false };
+      window.PXSEvmWallet = evmWalletState;
       bindEvmWalletEvents(provider);
       updateEvmWalletPanel();
-      window.notify?.('Wallet connected in read-only mode. No transaction or token approval was requested.');
+      if (!window.PXSApp?.bindWallet) throw new Error('PXS wallet verification service is not ready. Reload and try again.');
+      if (button) button.textContent = 'Sign ownership message…';
+      await window.PXSApp.bindWallet(account, Number.parseInt(chainId, 16), provider);
+      evmWalletState.bound = true;
+      updateEvmWalletPanel();
+      window.notify?.('Wallet ownership verified and linked to your PXS account. No transaction or gas fee was requested.');
     } catch (error) {
       const message = error?.code === 4001
-        ? 'Wallet connection was declined.'
+        ? 'Wallet signature was declined. No wallet was linked.'
         : (error?.message || 'Wallet connection failed.');
       window.notify?.(message);
     } finally {
