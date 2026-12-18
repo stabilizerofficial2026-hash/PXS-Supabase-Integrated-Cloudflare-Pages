@@ -56,7 +56,7 @@
           ${panelHead('PXS PROOF-OF-WORK', 'Browser mining session', 'SHA-256 · PRE-LAUNCH')}
           <div class="pxs-mining-status"><div><span class="eyebrow">MINING SESSION STATUS</span><h2 id="pxsMiningStatus">Ready to mine</h2><p>A browser worker solves a server-issued SHA-256 challenge. The server independently verifies the submitted proof.</p></div><span class="status-warn"><i></i> OFF-CHAIN CREDITS</span></div>
           <div class="pxs-mining-center"><div class="pxs-progress-ring" id="pxsMiningRing"><span id="pxsMiningProgress">PoW</span></div><b id="pxsProofStatus">No active proof</b><small id="pxsMiningHint">Start mining to receive a unique challenge. Keep the session open for at least five minutes.</small></div>
-          <div class="pxs-addon-metrics"><div><span>LOCAL HASHRATE</span><b id="pxsHashrate">—</b></div><div><span>SESSION TIME</span><b id="pxsDemoTime">—</b></div><div><span>REWARD RATE</span><b id="pxsRewardRate">Pending approval</b></div></div>
+          <div class="pxs-addon-metrics"><div><span>LOCAL HASHRATE</span><b id="pxsHashrate">—</b></div><div><span>SESSION TIME</span><b id="pxsDemoTime">—</b></div><div><span>DEMO RATE</span><b id="pxsRewardRate">Program inactive</b></div></div>
           <button class="primary-btn pxs-addon-full" id="pxsMiningToggle" data-action="participation-start" type="button">Start mining</button>
           <p class="pxs-disclaimer">Proof-of-work is computed in your browser and verified by the server. Hashrate is local telemetry, not a consensus-network statistic. PXS_CREDIT rewards remain disabled until an issuance policy is approved. Credits are not transferable PXS tokens.</p>
         </article>
@@ -75,19 +75,60 @@
 
     rewards: () => `
       <section class="pxs-addon-stack">
-        <div class="stats-grid">${stat('DAILY BASE CREDIT', 'Pending', 'Rate awaits PXS policy', '✧')}${stat('PARTICIPATION BONUS', 'Pending', 'Based on eligible activity', '▦')}${stat('REFERRAL REWARDS', 'Pending', 'Qualified invitations only', '↗')}${stat('CLAIMABLE TOKENS', '0.00', 'No tokens issued pre-launch', '◇')}</div>
-        <article class="panel">${panelHead('HYBRID REWARD MODEL', 'Three reward streams', 'POLICY DISABLED')}<div class="pxs-info-row"><span>1. Daily base credit</span><b>Admin rate pending</b></div><div class="pxs-info-row"><span>2. Participation bonus</span><b>Eligibility rules pending</b></div><div class="pxs-info-row"><span>3. Qualified referrals</span><b>Commission rules pending</b></div><p class="pxs-disclaimer">These are planned off-chain reward credits, not issued or tradable PXS tokens. Rates, caps, eligibility and distribution dates must be approved before rewards are enabled.</p></article>
-        <article class="panel">${panelHead('DAILY BASE', 'Daily participation credit', 'DISABLED')}<p class="pxs-body-copy" id="pxsDailyClaimStatus">Reward policy is disabled. No credit can currently be claimed.</p><button class="primary-btn pxs-addon-full" data-action="claim-daily" type="button" disabled id="pxsDailyClaimButton">Daily claim unavailable</button></article><article class="panel transactions">${panelHead('ACCOUNT HISTORY', 'Reward activity', 'LEDGER')}<div id="pxsRewardHistory">${empty('No reward records yet', 'Your verified reward ledger will appear here after eligible activity.', '✧')}</div></article>
+        <div class="stats-grid">
+          ${stat('DEMO POINT BALANCE', '<span id="pxsDemoBalance">—</span>', 'Temporary community test points', '✧')}
+          ${stat('EARNED TODAY', '<span id="pxsDemoToday">—</span>', 'Shared 200-point daily cap', '▦')}
+          ${stat('QUALIFIED REFERRALS', '—', 'Manually reviewed invitations', '↗')}
+          ${stat('REAL PXS TOKENS', '0.00', 'No token distributions during demo', '◇')}
+        </div>
+        <article class="panel">
+          ${panelHead('90-DAY COMMUNITY PROGRAM', 'Temporary Demo Points', 'SEPARATE FROM PXS')}
+          <div class="pxs-info-row"><span>Program status</span><b id="pxsDemoProgramStatus">Checking status…</b></div>
+          <div class="pxs-info-row"><span>Time remaining</span><b id="pxsDemoCountdown">—</b></div>
+          <div class="pxs-info-row"><span>Daily claim</span><b>10 demo points</b></div>
+          <div class="pxs-info-row"><span>Verified participation</span><b>1 point per full minute</b></div>
+          <div class="pxs-info-row"><span>Qualified referral</span><b>100 demo points</b></div>
+          <div class="pxs-info-row"><span>Knowledge quiz</span><b>25 demo points</b></div>
+          <div class="pxs-info-row"><span>Approved feedback</span><b>50 demo points</b></div>
+          <div class="pxs-info-row"><span>Daily maximum</span><b>200 demo points</b></div>
+          <p class="pxs-disclaimer">Demo points are temporary test data with no monetary value. They are not PXS_CREDIT or PXS_TOKEN, cannot be transferred or withdrawn, and will not automatically convert at launch. Real token distribution remains disabled.</p>
+        </article>
+        <article class="panel">
+          ${panelHead('DAILY PARTICIPATION', 'Claim your daily demo points', 'ONE CLAIM PER UTC DAY')}
+          <p class="pxs-body-copy" id="pxsDemoClaimStatus">The 90-day demo program is not active yet.</p>
+          <button class="primary-btn pxs-addon-full" data-action="demo-claim-daily" type="button" disabled id="pxsDemoClaimButton">Daily demo claim unavailable</button>
+        </article>
+        <article class="panel transactions">
+          ${panelHead('DEMO ACTIVITY', 'Temporary points history', 'DEMO LEDGER')}
+          <div id="pxsDemoLedger">${empty('No demo points yet', 'Verified demo activities will appear here when the program is active.', '✧')}</div>
+        </article>
       </section>`,
-
+ 
     affiliate: () => `
       <section class="pxs-addon-stack">
-        <div class="stats-grid" data-referral-stat>${stat('INVITED MEMBERS', '—', 'Registered invitations', '♧')}${stat('QUALIFIED REFERRALS', '—', 'Admin-qualified only', '✓')}${stat('PENDING COMMISSION', '0.00', 'No pending payout', '◷')}${stat('CONFIRMED REWARDS', '—', 'Off-chain credit total', '✧')}</div>
-        <article class="panel">${panelHead('YOUR INVITATION', 'Invite people to PXS', 'LINK PREVIEW')}<p class="pxs-body-copy">Your invitation link uses your server-generated referral code. Referral credits are only considered after manual qualification.</p><div class="pxs-referral-link"><code id="pxsReferralLink">Sign in to load your referral link</code><button class="outline-btn" type="button" data-action="copy-referral">Copy link</button></div><p class="pxs-disclaimer">Registration does not automatically earn a reward. Qualification and anti-abuse review are required.</p></article>
-        <article class="panel">${panelHead('COMMISSION RULES', 'How invite rewards work', 'POLICY PENDING')}<div class="pxs-info-row"><span>Invitation created</span><b>No reward yet</b></div><div class="pxs-info-row"><span>Invitee registers</span><b>Verification required</b></div><div class="pxs-info-row"><span>Invitee qualifies</span><b>Eligibility check</b></div><div class="pxs-info-row"><span>Commission credited</span><b>After validation</b></div><p class="pxs-disclaimer">No multi-level commissions are assumed. Final commission amount, qualification criteria, caps, fraud checks and payout timing require an approved PXS policy.</p></article>
+        <div class="stats-grid" data-referral-stat>
+          ${stat('INVITED MEMBERS', '—', 'Registered invitations', '♧')}
+          ${stat('QUALIFIED REFERRALS', '—', 'Admin-qualified only', '✓')}
+          ${stat('DEMO POINTS PER REFERRAL', '100', 'After verified qualification', '↗')}
+          ${stat('YOUR DEMO POINTS', '<span id="pxsDemoReferralBalance">—</span>', 'Separate temporary points', '✧')}
+        </div>
+        <article class="panel">
+          ${panelHead('YOUR INVITATION', 'Invite people to PXS', 'REFERRAL TRACKING')}
+          <p class="pxs-body-copy">Share your personal invitation link with people who genuinely want to test PXS. A referral earns demo points only after administrator qualification and only if it was created during the active demo period.</p>
+          <div class="pxs-referral-link"><code id="pxsReferralLink">Sign in to load your referral link</code><button class="outline-btn" type="button" data-action="copy-referral">Copy link</button></div>
+          <p class="pxs-disclaimer">No multi-level commissions. Self-referrals, duplicate accounts and suspicious invitations are not eligible. No PXS token is issued.</p>
+        </article>
+        <article class="panel">
+          ${panelHead('REFERRAL MILESTONES', 'Community recognition', 'NON-MONETARY')}
+          <div class="pxs-info-row"><span>1 qualified referral</span><b>100 demo points</b></div>
+          <div class="pxs-info-row"><span>5 qualified referrals</span><b>Community Builder recognition</b></div>
+          <div class="pxs-info-row"><span>10 qualified referrals</span><b>Founding Ambassador recognition</b></div>
+          <div class="pxs-info-row"><span>25 qualified referrals</span><b>Special community status</b></div>
+          <p class="pxs-disclaimer">Recognition milestones are profile acknowledgements, not token allocations or guaranteed financial benefits.</p>
+        </article>
         <article class="panel">${panelHead('REFERRAL ACTIVITY', 'Your invitation history', 'SUPABASE')}<div id="pxsReferralActivity">${empty('No referrals yet', 'Invitations will appear here after registration.', '♧')}</div></article>
       </section>`,
-
+ 
     wallet: () => `
       <section class="pxs-addon-stack">
         <article class="panel pxs-wallet-balance"><div><span class="eyebrow">OFF-CHAIN PARTICIPATION CREDITS</span><div class="pxs-wallet-value" id="pxsWalletCredits">0.00 <small>PXS_CREDIT</small></div><p class="pxs-body-copy">Non-transferable database credits · not ERC-20 tokens</p><div class="pxs-info-row"><span>Verified PXS token distributions</span><b id="pxsWalletTokens">0.00 PXS</b></div></div><img src="assets/logos/pxs-cube.webp" alt="PXS cube"></article>
