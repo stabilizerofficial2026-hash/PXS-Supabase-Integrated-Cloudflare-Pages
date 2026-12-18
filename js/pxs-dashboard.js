@@ -325,8 +325,19 @@
       await adminRefresh().catch(e => { setText('pxsAdminStatus', e.message); toast(e.message); });
     }
   }
+  // Handle mining controls in the capture phase. The mining view is rendered
+  // dynamically by pxs-addons.js; dispatching here guarantees the authenticated
+  // rewards action is not lost to another delegated click handler.
   document.addEventListener('click', async (event) => {
-    const action = event.target.closest('[data-action]')?.dataset.action;
+    const target = event.target instanceof Element ? event.target : event.target?.parentElement;
+    const action = target?.closest('[data-action]')?.dataset.action;
+    if (action === 'participation-start' || action === 'participation-complete') {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      if (action === 'participation-start') await startParticipation();
+      else await completeParticipation();
+      return;
+    }
     if (action === 'pxs-signout') { event.preventDefault(); await signOut(); }
   }, true);
   window.PXSApp = {refresh,onPageRender,startParticipation,completeParticipation,claimDaily,copyReferral,showProfile,signOut,adminRefresh,adminSetReferralStatus,adminSetFilter,initializeAdminAccess,isAdmin:()=>adminAccess,get email(){return window.PXSAppEmail || ''}};
