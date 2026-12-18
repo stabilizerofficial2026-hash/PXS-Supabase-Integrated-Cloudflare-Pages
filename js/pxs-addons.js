@@ -121,9 +121,9 @@
         <article class="panel">
           ${panelHead('REFERRAL MILESTONES', 'Community recognition', 'NON-MONETARY')}
           <div class="pxs-info-row"><span>1 qualified referral</span><b>100 demo points</b></div>
-          <div class="pxs-info-row"><span>5 qualified referrals</span><b>Community Builder recognition</b></div>
-          <div class="pxs-info-row"><span>10 qualified referrals</span><b>Founding Ambassador recognition</b></div>
-          <div class="pxs-info-row"><span>25 qualified referrals</span><b>Special community status</b></div>
+          <div class="pxs-info-row"><span>5 qualified referrals</span><b>Community Builder recognition planned</b></div>
+          <div class="pxs-info-row"><span>10 qualified referrals</span><b>Founding Ambassador recognition planned</b></div>
+          <div class="pxs-info-row"><span>25 qualified referrals</span><b>Special community status planned</b></div>
           <p class="pxs-disclaimer">Recognition milestones are profile acknowledgements, not token allocations or guaranteed financial benefits.</p>
         </article>
         <article class="panel">${panelHead('REFERRAL ACTIVITY', 'Your invitation history', 'SUPABASE')}<div id="pxsReferralActivity">${empty('No referrals yet', 'Invitations will appear here after registration.', '♧')}</div></article>
