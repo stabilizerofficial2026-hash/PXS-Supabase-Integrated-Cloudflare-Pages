@@ -136,9 +136,10 @@
   async function adminRefresh() {
     if (!adminAccess) throw new Error("Owner administration access is not available.");
     setText("pxsAdminStatus", "Loading protected administration data…");
-    const [overviewResponse, referralsResponse] = await Promise.all([
+    const [overviewResponse, referralsResponse, taskResponse] = await Promise.all([
       rewardsApi("admin_overview"),
-      rewardsApi("admin_list_referrals", {status: adminFilter})
+      rewardsApi("admin_list_referrals", {status: adminFilter}),
+      rewardsApi("admin_list_task_submissions")
     ]);
     const overview = overviewResponse.overview || {};
     const counts = overview.counts || {};
@@ -170,6 +171,17 @@
         ${canReview ? `<div class="pxs-admin-actions"><button class="outline-btn" type="button" data-action="admin-qualify" data-referral-id="${escapeHtml(row.id)}">Qualify</button><button class="outline-btn pxs-admin-reject" type="button" data-action="admin-reject" data-referral-id="${escapeHtml(row.id)}">Reject</button></div>` : ""}
       </article>`;
     }).join("") : '<div class="empty-state"><div class="empty-symbol">♧</div><b>No referrals in this filter</b><span>New referral registrations will appear here after sync.</span></div>');
+    const taskRows = taskResponse.submissions || [];
+    setHTML("pxsAdminTaskSubmissions", taskRows.length ? taskRows.map(row => {
+      const member = row.member?.display_name || String(row.user_id || '').slice(0,8);
+      const title = row.task?.title || 'PXS task';
+      const submitted = row.submitted_at ? new Date(row.submitted_at).toLocaleString() : 'Date unavailable';
+      const status = String(row.status || 'unknown');
+      const actions = status === 'submitted'
+        ? '<div class="pxs-admin-actions"><button class="outline-btn" type="button" data-action="admin-task-review" data-submission-id="' + escapeHtml(row.id) + '" data-review-status="approved">Approve</button><button class="outline-btn pxs-admin-reject" type="button" data-action="admin-task-review" data-submission-id="' + escapeHtml(row.id) + '" data-review-status="rejected">Reject</button></div>'
+        : '';
+      return '<article class="pxs-admin-referral"><div class="pxs-admin-referral-top"><div><b>' + escapeHtml(title) + '</b><small>' + escapeHtml(member) + ' · ' + escapeHtml(submitted) + '</small></div><span class="pxs-admin-status pxs-status-' + escapeHtml(status) + '">' + escapeHtml(status) + '</span></div><p class="pxs-body-copy">' + escapeHtml(row.response) + '</p>' + actions + '</article>';
+    }).join('') : '<div class="empty-state"><b>No task submissions</b><span>Member submissions will appear here for review.</span></div>');
     const audit = overview.recent_audit || [];
     setHTML("pxsAdminAudit", audit.length ? audit.map(item => `<div class="pxs-info-row"><span>${escapeHtml(item.action)}<small>${escapeHtml(item.reason || "")}</small></span><b>${item.created_at ? escapeHtml(new Date(item.created_at).toLocaleString()) : "—"}</b></div>`).join("") : '<div class="empty-state"><b>No administration actions yet</b><span>Referral decisions will be recorded here.</span></div>');
     return overview;
@@ -179,6 +191,54 @@
     if (!adminAccess) throw new Error("Owner administration access is not available.");
     const action = status === "qualified" ? "admin_qualify_referral" : "admin_reject_referral";
     return rewardsApi(action, {referral_id: referralId, ...(reason ? {reason} : {})});
+  }
+  async function loadTasks() {
+    const host = document.getElementById('pxsTasksList');
+    if (!host) return;
+    host.innerHTML = '<div class="empty-state"><b>Loading tasks…</b><span>Checking verified task availability.</span></div>';
+    try {
+      if (!client()) throw new Error('Sign in to access tasks.');
+      const response = await rewardsApi('tasks_list');
+      const tasks = response.tasks || [];
+      if (!tasks.length) {
+        host.innerHTML = '<div class="empty-state"><b>No active tasks</b><span>New verified tasks will appear here.</span></div>';
+        return;
+      }
+      host.innerHTML = tasks.map(task => {
+        const submission = task.submission;
+        const status = submission?.status || 'available';
+        const done = Boolean(submission);
+        const statusLabel = status === 'approved' ? 'Completed' : status === 'submitted' ? 'Under review' : status === 'rejected' ? 'Reviewed · not approved' : 'Available';
+        const responseField = task.task_type === 'quiz'
+          ? '<label class="pxs-task-field"><span>Your answer</span><input id="pxsTaskResponse_' + escapeHtml(task.task_code) + '" class="pxs-input" maxlength="1000" autocomplete="off" placeholder="Type your answer" ' + (done ? 'disabled' : '') + '></label>'
+          : '<label class="pxs-task-field"><span>Your feedback</span><textarea id="pxsTaskResponse_' + escapeHtml(task.task_code) + '" class="pxs-input" rows="3" maxlength="1000" placeholder="Describe your suggestion or issue" ' + (done ? 'disabled' : '') + '></textarea></label>';
+        const question = task.quiz_question ? '<p class="pxs-task-question">' + escapeHtml(task.quiz_question) + '</p>' : '';
+        return '<article class="panel pxs-task-card"><div class="pxs-task-top"><div><span class="eyebrow">' + (task.task_type === 'quiz' ? 'KNOWLEDGE TASK' : 'COMMUNITY TASK') + '</span><h3>' + escapeHtml(task.title) + '</h3></div><span class="tag tag-muted">' + escapeHtml(statusLabel) + '</span></div><p class="pxs-body-copy">' + escapeHtml(task.description) + '</p><p class="pxs-task-instructions">' + escapeHtml(task.instructions) + '</p>' + question + responseField + '<div class="pxs-task-bottom"><span>Reward: pending policy approval</span>' + (done ? '' : '<button class="primary-btn" type="button" data-action="task-submit" data-task-code="' + escapeHtml(task.task_code) + '">Submit task</button>') + '</div>' + (submission?.review_note ? '<p class="pxs-disclaimer">Review note: ' + escapeHtml(submission.review_note) + '</p>' : '') + '</article>';
+      }).join('');
+    } catch (error) {
+      host.innerHTML = '<div class="empty-state"><b>Tasks unavailable</b><span>' + escapeHtml(error.message || 'Could not load tasks.') + '</span><a class="text-btn" href="login.html">Sign in</a></div>';
+    }
+  }
+  async function submitTask(taskCode, button) {
+    const field = document.getElementById('pxsTaskResponse_' + taskCode);
+    const responseText = field?.value?.trim() || '';
+    if (!responseText) { toast('Complete the task response before submitting.'); field?.focus(); return; }
+    if (button) { button.disabled = true; button.textContent = 'Submitting…'; }
+    try {
+      const result = await rewardsApi('task_submit', {task_code: taskCode, response: responseText});
+      const status = result?.submission?.submission_status;
+      await loadTasks();
+      toast(status === 'approved'
+        ? 'Knowledge check verified and recorded. Credits remain subject to the PXS reward policy.'
+        : 'Task submitted for administrator review. No token was issued.');
+    } catch (error) {
+      if (button?.isConnected) { button.disabled = false; button.textContent = 'Try again'; }
+      toast(error.message || 'Task submission failed.');
+    }
+  }
+  async function adminReviewTaskSubmission(submissionId, status) {
+    if (!adminAccess) throw new Error('Owner administration access is not available.');
+    return rewardsApi('admin_review_task_submission', {submission_id: submissionId, status});
   }
   async function initializeAdminAccess() {
     if (!client()) return false;
@@ -237,8 +297,17 @@
   }
 
   async function startParticipation() {
+    const button = document.getElementById('pxsMiningToggle');
+    if (button?.disabled) return;
+    if (button) { button.disabled = true; button.textContent = 'Connecting to PXS…'; }
+    setText('pxsMiningStatus', 'Contacting rewards service…');
+    setText('pxsProofStatus', 'Requesting a server challenge…');
+    setText('pxsMiningHint', 'Checking your signed-in account and requesting a secure session.');
     try {
-      if (!await requireUser()) return;
+      if (!await requireUser()) {
+        if (button?.isConnected) { button.disabled = false; button.textContent = 'Start mining'; }
+        return;
+      }
       const response = await rewardsApi('start');
       activeSessionId = response?.session_id || null;
       if (!activeSessionId || !response?.challenge) throw new Error("Rewards service did not return a proof-of-work challenge.");
@@ -255,12 +324,20 @@
       if (button) { button.dataset.action = 'participation-complete'; button.textContent = 'Finding proof…'; button.disabled = true; }
       startPowWorker(powChallenge, response.difficulty_bits || 16);
       toast('Proof-of-work session started.');
-    } catch (e) { toast(e.message || 'Could not start mining.'); }
+    } catch (e) {
+      if (button?.isConnected) { button.disabled = false; button.dataset.action = 'participation-start'; button.textContent = 'Try Start Mining Again'; }
+      setText('pxsMiningStatus', 'Mining session not started');
+      setText('pxsProofStatus', 'Server request failed');
+      setText('pxsMiningHint', e.message || 'Could not contact the PXS rewards service. Please retry.');
+      toast(e.message || 'Could not start mining.');
+    }
   }
 
   async function completeParticipation() {
+    const button = document.getElementById('pxsMiningToggle');
+    if (button) { button.disabled = true; button.textContent = 'Verifying proof…'; }
     try {
-      if (!activeSessionId) { toast('No active mining session.'); return; }
+      if (!activeSessionId) { if (button?.isConnected) { button.disabled = false; button.textContent = 'Start mining'; } toast('No active mining session.'); return; }
       if (!powNonce) { toast('The proof-of-work worker has not found a solution yet. Keep mining.'); return; }
       const elapsed = sessionStartedAt ? Math.floor((Date.now() - sessionStartedAt) / 1000) : 0;
       if (elapsed < 300) { toast(`Keep mining for ${Math.ceil((300 - elapsed) / 60)} more minute(s).`); return; }
@@ -281,7 +358,10 @@
       if (button) { button.dataset.action = 'participation-start'; button.textContent = 'Start mining'; button.disabled = false; }
       await refresh();
       toast(credited ? `Proof verified. ${fmt(awarded)} PXS_CREDIT credited.` : 'Proof verified. Off-chain reward policy is still disabled.');
-    } catch (e) { toast(e.message || 'Could not complete mining session.'); }
+    } catch (e) {
+      if (button?.isConnected) { button.disabled = false; button.dataset.action = 'participation-complete'; button.textContent = 'Retry proof verification'; }
+      toast(e.message || 'Could not complete mining session.');
+    }
   }
   async function claimDaily() {
     try {
@@ -319,6 +399,7 @@
         button.disabled = Boolean(activeSessionId && !powNonce);
       }
     }
+    if (page === 'tasks') await loadTasks();
     if (page === 'affiliate' || page === 'wallet' || page === 'rewards' || page === 'nodes' || page === 'analytics') await refresh().catch(e => toast(e.message));
     if (page === 'admin') {
       if (!adminAccess) { toast('Owner administration access required.'); return; }
@@ -340,7 +421,7 @@
     }
     if (action === 'pxs-signout') { event.preventDefault(); await signOut(); }
   }, true);
-  window.PXSApp = {refresh,onPageRender,startParticipation,completeParticipation,claimDaily,copyReferral,showProfile,signOut,adminRefresh,adminSetReferralStatus,adminSetFilter,initializeAdminAccess,isAdmin:()=>adminAccess,get email(){return window.PXSAppEmail || ''}};
+  window.PXSApp = {refresh,onPageRender,startParticipation,completeParticipation,claimDaily,copyReferral,showProfile,signOut,adminRefresh,adminSetReferralStatus,adminSetFilter,initializeAdminAccess,loadTasks,submitTask,adminReviewTaskSubmission,isAdmin:()=>adminAccess,get email(){return window.PXSAppEmail || ''}};
   if (!client()) {
     const status = document.querySelector('.footer-note span:last-child');
     if (status) status.textContent = 'Supabase not configured · account actions unavailable';
