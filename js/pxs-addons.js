@@ -264,6 +264,22 @@
     pageHost.hidden = overview;
     pageHost.innerHTML = overview ? '' : (views[selected] ? views[selected]() : '');
     pageHost.dataset.page = selected;
+    // Bind the real mining action directly to the freshly rendered control.
+    // This is a fallback to document-level delegation and prevents unrelated
+    // delegated handlers from swallowing the Start Mining click.
+    if (selected === 'mining') {
+      const miningButton = document.getElementById('pxsMiningToggle');
+      if (miningButton) {
+        miningButton.dataset.action = 'participation-start';
+        miningButton.addEventListener('click', event => {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          const action = miningButton.dataset.action;
+          if (action === 'participation-complete') window.PXSApp?.completeParticipation();
+          else window.PXSApp?.startParticipation();
+        });
+      }
+    }
     if (selected === 'wallet') updateEvmWalletPanel();
     window.PXSApp?.onPageRender(selected);
     main.scrollIntoView({ behavior: 'smooth', block: 'start' });
