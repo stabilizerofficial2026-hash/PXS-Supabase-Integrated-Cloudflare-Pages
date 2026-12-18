@@ -329,7 +329,7 @@ Deno.serve(async (req: Request) => {
       }, 200, origin);
     }
     if (action === "complete") {
-      if (typeof body.nonce !== "string" || !/^\\d{1,16}$/.test(body.nonce)) {
+      if (typeof body.nonce !== "string" || !/^\d{1,16}$/.test(body.nonce)) {
         return json({ error: "A valid proof-of-work nonce is required." }, 400, origin);
       }
       const { data, error } = await db.rpc("pxs_complete_pow_participation", {
