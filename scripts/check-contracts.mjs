@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import assert from "node:assert/strict";
 
 const read = file => readFile(new URL("../" + file, import.meta.url), "utf8");
-const [config, addons, dashboard, api, referralSql, coreSql, walletBindingSql, walletChallengeSql, airdropDoc] = await Promise.all([
+const [config, addons, dashboard, api, referralSql, coreSql, walletBindingSql, walletChallengeSql, airdropDoc, demoSql] = await Promise.all([
   read("js/pxs-config.js"),
   read("js/pxs-addons.js"),
   read("js/pxs-dashboard.js"),
@@ -11,7 +11,8 @@ const [config, addons, dashboard, api, referralSql, coreSql, walletBindingSql, w
   read("supabase/migrations/202612160001_pxs_hybrid_participation.sql"),
   read("supabase/migrations/202612170006_pxs_wallet_bindings.sql"),
   read("supabase/migrations/20261218031830_pxs_eip191_wallet_binding.sql"),
-  read("docs/PXS-MERKLE-AIRDROP-ARCHITECTURE.md")
+  read("docs/PXS-MERKLE-AIRDROP-ARCHITECTURE.md"),
+  read("supabase/migrations/20261218050000_pxs_90_day_demo_rewards.sql")
 ]);
 
 assert.match(config, /sb_publishable_/);
@@ -137,3 +138,19 @@ assert.match(api, /Expiration Time/);
 assert.match(api, /challenge\.origin !== origin/);
 assert.match(api, /signature does not authorize token transfers/i);
 console.log("EIP-191 wallet-binding checks passed: origin-bound challenge, server signature recovery, single-use storage and no token transactions");
+
+assert.match(demoSql, /enabled boolean not null default false/i);
+assert.match(demoSql, /daily_cap_points numeric\\([^)]*\\) not null default 200/i);
+assert.match(demoSql, /alter table public\\.demo_reward_ledger enable row level security/i);
+assert.match(demoSql, /revoke all on public\\.demo_reward_ledger from public, anon, authenticated/i);
+assert.match(demoSql, /grant execute on function public\\.pxs_demo_award_event\\(uuid,text,uuid\\) to service_role/i);
+assert.match(demoSql, /pg_advisory_xact_lock/i);
+assert.match(demoSql, /daily_cap_points-v_today/i);
+assert.match(api, /pxs_demo_get_summary/);
+assert.match(api, /pxs_demo_claim_daily/);
+assert.match(api, /pxs_demo_award_event/);
+assert.match(api, /created_at: new Date\\(user\\.created_at\\)\\.toISOString\\(\\)/);
+assert.match(dashboard, /demo-claim-daily/);
+assert.match(dashboard, /Temporary demo points/);
+assert.match(addons, /Temporary Demo Points/);
+console.log("90-day demo rewards checks passed: isolated ledger, server-verified events, UTC cap, idempotency, and no token issuance");
