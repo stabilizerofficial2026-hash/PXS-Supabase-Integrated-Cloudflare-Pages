@@ -43,12 +43,12 @@
     mining: () => `
       <section class="pxs-addon-stack">
         <article class="panel pxs-addon-feature">
-          ${panelHead('PXS PARTICIPATION', 'Server-timed participation', 'PRE-LAUNCH')}
-          <div class="pxs-mining-status"><div><span class="eyebrow">ACCOUNT SESSION STATUS</span><h2 id="pxsMiningStatus">Checking account…</h2><p>Participation is recorded by Supabase server timestamps. This is not proof-of-work mining.</p></div><span class="status-warn"><i></i> NOT BLOCKCHAIN MINING</span></div>
-          <div class="pxs-mining-center"><div class="pxs-progress-ring" id="pxsMiningRing"><span id="pxsMiningProgress">0<small>%</small></span></div><b>Participation session</b><small id="pxsMiningHint">Sign in to start a server-timed session. Rewards remain disabled until policy approval.</small></div>
-          <div class="pxs-addon-metrics"><div><span>HASHRATE</span><b>Not applicable</b></div><div><span>SESSION TIME</span><b id="pxsDemoTime">—</b></div><div><span>REWARD RATE</span><b id="pxsRewardRate">Disabled</b></div></div>
-          <button class="primary-btn pxs-addon-full" id="pxsMiningToggle" data-action="participation-start" type="button">Start participation</button>
-          <p class="pxs-disclaimer">This records participation only. It does not perform device mining, blockchain work or issue PXS tokens. PXS_CREDIT rewards are currently disabled.</p>
+          ${panelHead('PXS PROOF-OF-WORK', 'Browser mining session', 'SHA-256 · PRE-LAUNCH')}
+          <div class="pxs-mining-status"><div><span class="eyebrow">MINING SESSION STATUS</span><h2 id="pxsMiningStatus">Ready to mine</h2><p>A browser worker solves a server-issued SHA-256 challenge. The server independently verifies the submitted proof.</p></div><span class="status-warn"><i></i> OFF-CHAIN CREDITS</span></div>
+          <div class="pxs-mining-center"><div class="pxs-progress-ring" id="pxsMiningRing"><span id="pxsMiningProgress">PoW</span></div><b id="pxsProofStatus">No active proof</b><small id="pxsMiningHint">Start mining to receive a unique challenge. Keep the session open for at least five minutes.</small></div>
+          <div class="pxs-addon-metrics"><div><span>LOCAL HASHRATE</span><b id="pxsHashrate">—</b></div><div><span>SESSION TIME</span><b id="pxsDemoTime">—</b></div><div><span>REWARD RATE</span><b id="pxsRewardRate">Pending approval</b></div></div>
+          <button class="primary-btn pxs-addon-full" id="pxsMiningToggle" data-action="participation-start" type="button">Start mining</button>
+          <p class="pxs-disclaimer">Proof-of-work is computed in your browser and verified by the server. Hashrate is local telemetry, not a consensus-network statistic. PXS_CREDIT rewards remain disabled until an issuance policy is approved. Credits are not transferable PXS tokens.</p>
         </article>
         <div class="content-grid">
           <article class="panel">${panelHead('HYBRID REWARD MODEL', 'How free participation is planned', 'POLICY PENDING')}<div class="pxs-info-row"><span>Daily base credit</span><b>Rate pending</b></div><div class="pxs-info-row"><span>Participation bonus</span><b>Rules pending</b></div><div class="pxs-info-row"><span>Invite commission</span><b>Qualified referrals</b></div><button class="text-btn" data-page="rewards" type="button">Review reward model <span>→</span></button></article>

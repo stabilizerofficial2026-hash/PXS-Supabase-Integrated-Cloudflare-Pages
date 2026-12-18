@@ -300,19 +300,51 @@ Deno.serve(async (req: Request) => {
     if (action === "dashboard") {
       const { data, error } = await db.rpc("pxs_dashboard", { p_user_id: user.id });
       if (error) return json({ error: "Could not load rewards dashboard" }, 500, origin);
+      const { data: activeSession, error: sessionError } = await db
+        .from("participation_sessions")
+        .select("id,started_at,pow_required,pow_challenge,pow_difficulty_bits")
+        .eq("user_id", user.id).eq("status", "active").maybeSingle();
+      if (sessionError) return json({ error: "Could not load active mining session" }, 500, origin);
+      data.active_session = activeSession || null;
       return json({ data }, 200, origin);
     }
     if (action === "start") {
-      const { data, error } = await db.rpc("pxs_start_participation", { p_user_id: user.id });
-      if (error) return json({ error: "Could not start participation" }, 400, origin);
-      return json({ session_id: data, status: "active", source: "server_timestamp", mining: false, token_issued: false }, 200, origin);
+      const bytes = new Uint8Array(32);
+      crypto.getRandomValues(bytes);
+      const challenge = Array.from(bytes, (value) => value.toString(16).padStart(2, "0")).join("");
+      const difficultyBits = 16;
+      const { data, error } = await db.rpc("pxs_start_pow_participation", {
+        p_user_id: user.id, p_challenge: challenge, p_difficulty_bits: difficultyBits
+      });
+      if (error) return json({ error: "Could not start proof-of-work session" }, 400, origin);
+      const { data: session, error: sessionError } = await db
+        .from("participation_sessions").select("started_at")
+        .eq("id", data).eq("user_id", user.id).single();
+      if (sessionError) return json({ error: "Mining session started but could not load its timestamp" }, 500, origin);
+      return json({
+        session_id: data, started_at: session.started_at, challenge,
+        difficulty_bits: difficultyBits, min_session_seconds: 300,
+        status: "active", source: "server_timestamp",
+        proof_of_work: true, asset_type: "PXS_CREDIT", token_issued: false
+      }, 200, origin);
     }
     if (action === "complete") {
-      const { data, error } = await db.rpc("pxs_complete_participation", {
-        p_user_id: user.id, p_session_id: body.session_id
+      if (typeof body.nonce !== "string" || !/^\d{1,16}$/.test(body.nonce)) {
+        return json({ error: "A valid proof-of-work nonce is required." }, 400, origin);
+      }
+      const { data, error } = await db.rpc("pxs_complete_pow_participation", {
+        p_user_id: user.id, p_session_id: body.session_id, p_nonce: body.nonce
       });
-      if (error) return json({ error: "Could not complete participation" }, 400, origin);
-      return json({ result: data?.[0] ?? null, asset_type: "PXS_CREDIT", token_issued: false, mining: false }, 200, origin);
+      if (error) {
+        const message = String(error.message || "");
+        if (message.includes("Minimum session duration")) return json({ error: "Keep the mining session active until the five-minute minimum is reached." }, 409, origin);
+        if (message.includes("Invalid proof-of-work nonce")) return json({ error: "The proof was not valid. Start a new session and try again." }, 400, origin);
+        return json({ error: "Could not verify and complete the mining session" }, 400, origin);
+      }
+      return json({
+        result: data?.[0] ?? null, proof_verified: true,
+        asset_type: "PXS_CREDIT", token_issued: false, mining: true
+      }, 200, origin);
     }
     if (action === "cancel") {
       const { data, error } = await db.rpc("pxs_cancel_participation", {
