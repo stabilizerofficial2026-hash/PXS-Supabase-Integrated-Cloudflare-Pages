@@ -45,7 +45,7 @@
       <section class="pxs-addon-stack">
         <article class="panel pxs-task-intro">
           ${panelHead('PXS COMMUNITY PROGRAM', 'Tasks & Earn Center', 'PRE-AIRDROP')}
-          <p class="pxs-body-copy">Complete learning and community tasks while the PXS airdrop is pending. Task records are stored against your account. Off-chain credits are not active until the reward policy is approved; no PXS tokens are issued by task completion.</p>
+          <p class="pxs-body-copy">Complete learning and community tasks while the PXS airdrop is pending. Verified quizzes and approved feedback can earn temporary demo points during the active 90-day program. Real PXS_CREDIT and PXS_TOKEN issuance remains disabled.</p>
           <div class="pxs-task-shortcuts"><button class="outline-btn" type="button" data-page="mining">Open proof-of-work session</button><button class="outline-btn" type="button" data-page="affiliate">Invite friends</button></div>
         </article>
         <div id="pxsTasksList" class="pxs-addon-stack"><div class="empty-state"><b>Loading tasks…</b><span>Checking task availability.</span></div></div>
@@ -58,7 +58,7 @@
           <div class="pxs-mining-center"><div class="pxs-progress-ring" id="pxsMiningRing"><span id="pxsMiningProgress">PoW</span></div><b id="pxsProofStatus">No active proof</b><small id="pxsMiningHint">Start mining to receive a unique challenge. Keep the session open for at least five minutes.</small></div>
           <div class="pxs-addon-metrics"><div><span>LOCAL HASHRATE</span><b id="pxsHashrate">—</b></div><div><span>SESSION TIME</span><b id="pxsDemoTime">—</b></div><div><span>DEMO RATE</span><b id="pxsRewardRate">Program inactive</b></div></div>
           <button class="primary-btn pxs-addon-full" id="pxsMiningToggle" data-action="participation-start" type="button">Start mining</button>
-          <p class="pxs-disclaimer">Proof-of-work is computed in your browser and verified by the server. Hashrate is local telemetry, not a consensus-network statistic. PXS_CREDIT rewards remain disabled until an issuance policy is approved. Credits are not transferable PXS tokens.</p>
+          <p class="pxs-disclaimer">The browser computes a SHA-256 participation proof that the server verifies. Hashrate is local telemetry, not a consensus-network statistic. Temporary demo points are separate from PXS_CREDIT and PXS_TOKEN; no real token is issued.</p>
         </article>
         <div class="content-grid">
           <article class="panel">${panelHead('HYBRID REWARD MODEL', 'How free participation is planned', 'POLICY PENDING')}<div class="pxs-info-row"><span>Daily base credit</span><b>Rate pending</b></div><div class="pxs-info-row"><span>Participation bonus</span><b>Rules pending</b></div><div class="pxs-info-row"><span>Invite commission</span><b>Qualified referrals</b></div><button class="text-btn" data-page="rewards" type="button">Review reward model <span>→</span></button></article>
