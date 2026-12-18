@@ -146,6 +146,8 @@ assert.match(demoSql, /revoke all on public\\.demo_reward_ledger from public, an
 assert.match(demoSql, /grant execute on function public\\.pxs_demo_award_event\\(uuid,text,uuid\\) to service_role/i);
 assert.match(demoSql, /pg_advisory_xact_lock/i);
 assert.match(demoSql, /daily_cap_points-v_today/i);
+assert.match(demoSql, /invitee_session\.status = 'completed'/i);
+assert.match(demoSql, /invitee_session\.pow_verified_at is not null/i);
 assert.match(api, /pxs_demo_get_summary/);
 assert.match(api, /pxs_demo_claim_daily/);
 assert.match(api, /pxs_demo_award_event/);
