@@ -467,7 +467,7 @@ Deno.serve(async (req: Request) => {
         Date.parse(demoConfig.starts_at) <= Date.now() && Date.parse(demoConfig.ends_at) > Date.now());
       return json({ tasks: (taskResult.data ?? []).map((task) => ({
         ...task, submission: submissionMap.get(task.id) ?? null,
-        demo_points: demoActive ? Number(task.task_type === "quiz" ? demoConfig.quiz_points : demoConfig.feedback_points) : 0
+        demo_points: demoActive ? Number(task.task_type === "quiz" ? demoConfig?.quiz_points ?? 0 : demoConfig?.feedback_points ?? 0) : 0
       })), demo_program_active: demoActive, rewards_enabled: false, token_issued: false }, 200, origin);
     }
     if (action === "task_submit") {
