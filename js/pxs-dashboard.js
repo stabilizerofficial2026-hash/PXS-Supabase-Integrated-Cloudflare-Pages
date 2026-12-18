@@ -12,6 +12,11 @@
   let summary = null;
   let activeSessionId = null;
   let sessionStartedAt = null;
+  let powChallenge = null;
+  let powNonce = null;
+  let powHash = null;
+  let powWorker = null;
+  let powHashrate = 0;
   let refreshPromise = null;
 
   function client() { return auth?.configured ? auth.client : null; }
@@ -61,6 +66,8 @@
       const active = summary.active_session || null;
       activeSessionId = active?.id || null;
       sessionStartedAt = active?.started_at ? Date.parse(active.started_at) : null;
+      powChallenge = active?.pow_challenge || null;
+      if (active?.pow_required && powChallenge) startPowWorker(powChallenge, active.pow_difficulty_bits || 16);
 
       const profile = summary.profile || {};
       setText("pxsWalletCredits", `${fmt(summary.credit_balance)} PXS_CREDIT`);
@@ -193,40 +200,88 @@
     showModal('PXS account', `<div class="pxs-profile-row"><div class="pxs-avatar">${(profile.display_name || 'P').charAt(0)}</div><div><b>${escapeHtml(profile.display_name || 'PXS Member')}</b><small>${escapeHtml(email)}</small></div></div><p>Participation credits: <strong>${fmt(summary?.credit_balance)} PXS_CREDIT</strong></p><p>Verified token distributions: <strong>${fmt(summary?.token_distribution_total)} PXS</strong></p>`, '<button class="primary-btn" type="button" data-action="pxs-signout">Sign out</button>');
   }
   function escapeHtml(value) { return String(value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch])); }
+  function startPowWorker(challenge, difficultyBits = 16) {
+    if (!challenge || powNonce || (powWorker && powChallenge === challenge)) return;
+    if (powWorker) powWorker.terminate();
+    powChallenge = challenge;
+    powWorker = new Worker('/js/pxs-pow-worker.js');
+    powWorker.onmessage = (event) => {
+      const message = event.data || {};
+      if (message.type === 'progress') {
+        powHashrate = Number(message.hashrate || 0);
+        setText('pxsHashrate', `${powHashrate.toLocaleString()} H/s`);
+        setText('pxsProofStatus', 'Searching for valid proof…');
+      } else if (message.type === 'solution') {
+        powNonce = String(message.nonce);
+        powHash = String(message.hash);
+        powHashrate = Number(message.hashrate || 0);
+        setText('pxsHashrate', `${powHashrate.toLocaleString()} H/s`);
+        setText('pxsProofStatus', 'Proof found · awaiting server verification');
+        setText('pxsMiningStatus', 'Proof found · session active');
+        setText('pxsMiningHint', 'Proof-of-work solution found. Keep the session active until the five-minute minimum, then complete it for server verification.');
+        powWorker.terminate();
+        powWorker = null;
+        const button = document.getElementById('pxsMiningToggle');
+        if (button) button.textContent = 'Submit proof & complete';
+      } else if (message.type === 'error') {
+        setText('pxsProofStatus', message.message || 'Proof worker error');
+      }
+    };
+    powWorker.onerror = () => {
+      setText('pxsProofStatus', 'Proof worker failed. Reload the mining page to retry.');
+      if (powWorker) powWorker.terminate();
+      powWorker = null;
+    };
+    powWorker.postMessage({challenge, difficultyBits});
+    setText('pxsProofStatus', 'Searching for valid proof…');
+  }
+
   async function startParticipation() {
     try {
       if (!await requireUser()) return;
       const response = await rewardsApi('start');
       activeSessionId = response?.session_id || null;
-      if (!activeSessionId) throw new Error("Rewards service did not return a session ID.");
-      sessionStartedAt = Date.now();
-      setText('pxsMiningStatus', 'Participation session active');
-      setText('pxsMiningHint', 'Server session is active. Complete it to close the session. No mining or token issuance occurs.');
+      if (!activeSessionId || !response?.challenge) throw new Error("Rewards service did not return a proof-of-work challenge.");
+      sessionStartedAt = Date.parse(response.started_at) || Date.now();
+      powChallenge = response.challenge;
+      powNonce = null;
+      powHash = null;
+      powHashrate = 0;
+      setText('pxsMiningStatus', 'Proof-of-work session active');
+      setText('pxsMiningHint', 'Your browser is solving a SHA-256 challenge. Keep this session open for at least five minutes.');
       setText('pxsDemoTime', 'Running');
+      setText('pxsProofStatus', 'Starting proof worker…');
       const button = document.getElementById('pxsMiningToggle');
-      if (button) { button.dataset.action = 'participation-complete'; button.textContent = 'Complete participation'; }
-      toast('Server-timed participation started.');
-    } catch (e) { toast(e.message || 'Could not start participation.'); }
+      if (button) { button.dataset.action = 'participation-complete'; button.textContent = 'Finding proof…'; button.disabled = true; }
+      startPowWorker(powChallenge, response.difficulty_bits || 16);
+      toast('Proof-of-work session started.');
+    } catch (e) { toast(e.message || 'Could not start mining.'); }
   }
+
   async function completeParticipation() {
     try {
-      if (!activeSessionId) { toast('No active participation session in this browser.'); return; }
-      const response = await rewardsApi('complete', {session_id:activeSessionId});
+      if (!activeSessionId) { toast('No active mining session.'); return; }
+      if (!powNonce) { toast('The proof-of-work worker has not found a solution yet. Keep mining.'); return; }
+      const elapsed = sessionStartedAt ? Math.floor((Date.now() - sessionStartedAt) / 1000) : 0;
+      if (elapsed < 300) { toast(`Keep mining for ${Math.ceil((300 - elapsed) / 60)} more minute(s).`); return; }
+      const response = await rewardsApi('complete', {session_id:activeSessionId, nonce:powNonce});
       const result = response?.result;
-      if (!result) throw new Error("Rewards service did not return a completion result.");
+      if (!result || !response.proof_verified) throw new Error("Server did not confirm the proof-of-work result.");
+      if (powWorker) powWorker.terminate();
+      powWorker = null;
       activeSessionId = null; sessionStartedAt = null;
+      powChallenge = null; powNonce = null; powHash = null;
       const awarded = Number(result?.credits_awarded || 0);
       const credited = result?.credit_status === 'credited' && awarded > 0;
-      setText('pxsMiningStatus', credited ? 'Session completed' : 'Session completed — no credits');
-      setText('pxsMiningHint', `Server recorded ${Number(result?.elapsed_seconds || 0)} seconds. ${credited ? `Credited ${fmt(awarded)} PXS_CREDIT.` : 'No PXS_CREDIT was issued.'} Token issuance: no.`);
+      setText('pxsMiningStatus', credited ? 'Proof verified · credits awarded' : 'Proof verified · session completed');
+      setText('pxsProofStatus', 'Server verified SHA-256 proof');
+      setText('pxsMiningHint', `Server verified proof ${String(result.proof_hash || '').slice(0,16)}… ${credited ? `Credited ${fmt(awarded)} PXS_CREDIT.` : 'Credits remain disabled pending reward-policy approval.'} No PXS tokens were issued.`);
       setText('pxsDemoTime', `${Math.floor(Number(result?.elapsed_seconds || 0) / 60)} min ${Number(result?.elapsed_seconds || 0) % 60} sec`);
       const button = document.getElementById('pxsMiningToggle');
-      if (button) { button.dataset.action = 'participation-start'; button.textContent = 'Start participation'; }
+      if (button) { button.dataset.action = 'participation-start'; button.textContent = 'Start mining'; button.disabled = false; }
       await refresh();
-      toast(credited
-        ? `Session completed. ${fmt(awarded)} PXS_CREDIT credited.`
-        : 'Session completed. No PXS_CREDIT was issued (policy disabled or session ineligible).');
-    } catch (e) { toast(e.message || 'Could not complete participation.'); }
+      toast(credited ? `Proof verified. ${fmt(awarded)} PXS_CREDIT credited.` : 'Proof verified. Off-chain reward policy is still disabled.');
+    } catch (e) { toast(e.message || 'Could not complete mining session.'); }
   }
   async function claimDaily() {
     try {
@@ -258,7 +313,11 @@
       setText('pxsMiningHint', activeSessionId ? 'An active session was recovered from Supabase. Complete it to close the session.' : 'Start a server-timed participation session. This is not proof-of-work mining.');
       setText('pxsDemoTime', activeSessionId && sessionStartedAt ? `${Math.max(0,Math.floor((Date.now()-sessionStartedAt)/60000))} min elapsed` : '—');
       const button = document.getElementById('pxsMiningToggle');
-      if (button) { button.dataset.action = activeSessionId ? 'participation-complete' : 'participation-start'; button.textContent = activeSessionId ? 'Complete participation' : 'Start participation'; }
+      if (button) {
+        button.dataset.action = activeSessionId ? 'participation-complete' : 'participation-start';
+        button.textContent = activeSessionId ? (powNonce ? 'Submit proof & complete' : 'Finding proof…') : 'Start mining';
+        button.disabled = Boolean(activeSessionId && !powNonce);
+      }
     }
     if (page === 'affiliate' || page === 'wallet' || page === 'rewards' || page === 'nodes' || page === 'analytics') await refresh().catch(e => toast(e.message));
     if (page === 'admin') {
