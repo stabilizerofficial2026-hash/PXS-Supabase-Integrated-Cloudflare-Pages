@@ -95,7 +95,7 @@
       }
       setText("pxsDemoClaimStatus", demoActive
         ? `Claim once per UTC day. You have earned ${fmt(demo.today_points)} of the ${fmt(demoProgram.daily_cap_points)} demo points daily cap today.`
-        : "The temporary 90-day demo points program is not active. Real PXS rewards remain disabled.");
+        : "The 90-day Demo Points program is not active. Real PXS rewards remain disabled.");
       const demoLedger = document.getElementById("pxsDemoLedger");
       if (demoLedger) {
         const entries = demo.ledger || [];
@@ -453,7 +453,7 @@
       if (button) { button.dataset.action = 'participation-start'; button.textContent = 'Start mining'; button.disabled = false; }
       const demoPoints = Number(response?.demo_reward?.points_awarded || 0);
       await refresh();
-      toast(demoPoints > 0 ? `Proof verified. ${fmt(demoPoints)} temporary demo points recorded. No PXS token was issued.` : (credited ? `Proof verified. ${fmt(awarded)} PXS_CREDIT credited.` : 'Proof verified. No demo points were issued because the demo program is inactive or the daily cap was reached.'));
+      toast(demoPoints > 0 ? `Proof verified. ${fmt(demoPoints)} demo points recorded. No PXS token was issued.` : (credited ? `Proof verified. ${fmt(awarded)} PXS_CREDIT credited.` : 'Proof verified. No demo points were issued because the demo program is inactive or the daily cap was reached.'));
     } catch (e) {
       if (button?.isConnected) {
         const remaining = sessionStartedAt ? Math.max(0, 300 - Math.floor((Date.now() - sessionStartedAt) / 1000)) : 0;
@@ -484,7 +484,7 @@
       if (!result) throw new Error('Demo rewards service did not return a claim result.');
       const awarded = Number(result.points_awarded || 0);
       setText('pxsDemoClaimStatus', result.claim_status === 'credited'
-        ? `Claimed ${fmt(awarded)} temporary demo points for today.`
+        ? `Claimed ${fmt(awarded)} demo points for today.`
         : result.claim_status === 'already_claimed'
           ? 'Your daily demo points have already been claimed today.'
           : result.claim_status === 'daily_cap_reached'

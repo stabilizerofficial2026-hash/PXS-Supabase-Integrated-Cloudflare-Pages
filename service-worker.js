@@ -1,0 +1,84 @@
+const CACHE_NAME = "pxs-shell-v1";
+const CORE_FILES = [
+  "/index.html",
+  "/intro.html",
+  "/dashboard.html",
+  "/community.html",
+  "/login.html",
+  "/whitepaper.html",
+  "/manifest.webmanifest",
+  "/assets/icons/pxs-app-icon.svg",
+  "/css/pwa.css",
+  "/css/pxs-cinematic-intro.css",
+  "/css/pxs-intro-gallery.css",
+  "/css/pxs-design-system.css",
+  "/css/app.css",
+  "/css/pxs-addons.css",
+  "/css/community-hub.css",
+  "/css/auth-preview.css",
+  "/js/pwa.js",
+  "/js/pxs-cinematic-intro.js",
+  "/js/pxs-intro-gallery.js",
+  "/js/app.js",
+  "/js/pxs-config.js",
+  "/js/pxs-auth.js",
+  "/js/pxs-dashboard.js",
+  "/js/pxs-addons.js",
+  "/js/auth-preview.js"
+];
+
+self.addEventListener("install", event => {
+  event.waitUntil(
+    caches.open(CACHE_NAME)
+      .then(cache => cache.addAll(CORE_FILES.map(path => new Request(path, { cache: "reload" }))))
+      .catch(() => undefined)
+      .then(() => self.skipWaiting())
+  );
+});
+
+self.addEventListener("activate", event => {
+  event.waitUntil(
+    caches.keys()
+      .then(keys => Promise.all(keys.filter(key => key.startsWith("pxs-shell-") && key !== CACHE_NAME).map(key => caches.delete(key))))
+      .then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener("fetch", event => {
+  const request = event.request;
+  if (request.method !== "GET") return;
+
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return;
+  if (/\/(auth|rest|functions)\/v1\//i.test(url.pathname)) return;
+  if (url.pathname.startsWith("/_")) return;
+
+  if (request.mode === "navigate") {
+    event.respondWith(
+      fetch(request)
+        .then(response => {
+          if (response.ok && response.type === "basic") {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
+          }
+          return response;
+        })
+        .catch(async () => (await caches.match(request)) || (await caches.match("/dashboard.html")) || Response.error())
+    );
+    return;
+  }
+
+  if (/\.(?:css|js|svg|webp|png|jpe?g|woff2?)$/i.test(url.pathname)) {
+    event.respondWith(
+      caches.match(request).then(cached => {
+        const update = fetch(request).then(response => {
+          if (response.ok && response.type === "basic") {
+            caches.open(CACHE_NAME).then(cache => cache.put(request, response.clone()));
+          }
+          return response;
+        }).catch(() => cached);
+        return cached || update;
+      })
+    );
+  }
+});

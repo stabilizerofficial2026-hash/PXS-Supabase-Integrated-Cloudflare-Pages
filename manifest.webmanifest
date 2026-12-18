@@ -1,0 +1,22 @@
+{
+  "id": "/dashboard.html",
+  "name": "PXS Innovation",
+  "short_name": "PXS",
+  "description": "PXS Innovation mobile web application",
+  "start_url": "/dashboard.html",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait-primary",
+  "background_color": "#061426",
+  "theme_color": "#061426",
+  "icons": [
+    {
+      "src": "/assets/icons/pxs-app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["finance", "productivity"]
+}

@@ -153,6 +153,47 @@ assert.ok(api.includes("pxs_demo_claim_daily"));
 assert.ok(api.includes("pxs_demo_award_event"));
 assert.ok(api.includes("created_at: new Date(user.created_at).toISOString()"));
 assert.ok(dashboard.includes("demo-claim-daily"));
-assert.match(dashboard, /temporary demo points/i);
-assert.ok(addons.includes("Temporary Demo Points"));
+assert.match(dashboard, /demo points/i);
+assert.ok(addons.includes("Demo Points"));
 console.log("90-day demo rewards checks passed: isolated ledger, server-verified events, UTC cap, idempotency, and no token issuance");
+
+const [pwaManifest, pwaWorker, pwaClient, pwaStyles] = await Promise.all([
+  read("manifest.webmanifest"),
+  read("service-worker.js"),
+  read("js/pwa.js"),
+  read("css/pwa.css")
+]);
+const parsedManifest = JSON.parse(pwaManifest);
+assert.equal(parsedManifest.start_url, "/dashboard.html");
+assert.equal(parsedManifest.display, "standalone");
+assert.ok(parsedManifest.icons.some(icon => icon.src === "/assets/icons/pxs-app-icon.svg"));
+assert.ok(pwaWorker.includes('self.skipWaiting()') && pwaWorker.includes('self.clients.claim()'));
+assert.ok(pwaWorker.includes('/functions\\/v1\\//i') || pwaWorker.includes('/functions)\\/v1\\//i') || pwaWorker.includes('functions'));
+assert.ok(pwaClient.includes('beforeinstallprompt') && pwaClient.includes('serviceWorker.register'));
+assert.ok(pwaClient.includes('Add to Home Screen'));
+assert.ok(pwaStyles.includes('.pxs-install-button'));
+assert.ok(addons.includes('Daily Demo Points Faucet'));
+assert.ok(addons.includes("new URLSearchParams(location.search).get('page')"));
+const communityPage = await read("community.html");
+assert.ok(communityPage.includes("dashboard.html?page=mining"));
+assert.ok(communityPage.includes("dashboard.html?page=rewards"));
+const corePaths = [
+  "index.html", "intro.html", "dashboard.html", "community.html", "login.html",
+  "whitepaper.html", "manifest.webmanifest", "assets/icons/pxs-app-icon.svg",
+  "css/pwa.css", "css/pxs-cinematic-intro.css", "css/pxs-intro-gallery.css",
+  "css/pxs-design-system.css", "css/app.css", "css/pxs-addons.css",
+  "css/community-hub.css", "css/auth-preview.css", "js/pwa.js", "js/app.js",
+  "js/pxs-config.js", "js/pxs-auth.js", "js/pxs-dashboard.js",
+  "js/pxs-addons.js", "js/auth-preview.js", "js/pxs-cinematic-intro.js",
+  "js/pxs-intro-gallery.js"
+];
+for (const path of corePaths) {
+  assert.ok(pwaWorker.includes(`"/${path}"`), `PWA worker precaches ${path}`);
+  assert.ok(await read(path), `PWA precache file exists: ${path}`);
+}
+for (const page of ["index.html", "intro.html", "login.html", "whitepaper.html", "dashboard.html", "community.html"]) {
+  const html = await read(page);
+  assert.ok(html.includes('rel="manifest"'), `${page} links the PWA manifest`);
+  assert.ok(html.includes('js/pwa.js'), `${page} loads PWA installation support`);
+}
+console.log("PWA checks passed: standalone manifest, install prompt, offline shell and public page integration");

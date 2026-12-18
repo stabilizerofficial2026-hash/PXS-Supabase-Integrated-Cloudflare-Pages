@@ -7,6 +7,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/pxs-intro-gallery.css">
+
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/assets/icons/pxs-app-icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/icons/pxs-app-icon.svg">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="stylesheet" href="/css/pwa.css">
 </head>
 <body class="pxs-intro">
 <div class="pxs-intro__backdrop" aria-hidden="true"></div><div class="pxs-intro__shade" aria-hidden="true"></div>
@@ -34,4 +42,5 @@
 <p class="pxs-gallery__note">Concept illustrations are for information and presentation. They do not represent live services, transactions or verified network activity.</p>
 </section></main>
 <dialog class="pxs-zoom" id="galleryZoom" aria-label="Enlarged gallery image"><button class="pxs-zoom__close" type="button" id="galleryZoomClose" aria-label="Close enlarged image">×</button><div class="pxs-zoom__tools"><button type="button" id="galleryZoomOut" aria-label="Zoom out">−</button><button type="button" id="galleryZoomReset" aria-label="Reset zoom">Reset</button><button type="button" id="galleryZoomIn" aria-label="Zoom in">+</button></div><div class="pxs-zoom__viewport" id="galleryZoomViewport"><img id="galleryZoomImage" alt=""></div><p>Use + / − to enlarge small infographic text · Scroll or swipe to pan · Escape to close</p></dialog>
-<script src="js/pxs-intro-gallery.js"></script></body></html>
+<script src="js/pxs-intro-gallery.js"></script>  <script src="/js/pwa.js"></script>
+</body></html>
