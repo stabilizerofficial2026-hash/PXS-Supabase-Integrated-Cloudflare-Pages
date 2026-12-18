@@ -192,7 +192,14 @@ begin
     select invitee_profile.created_at into v_event_created
       from public.referrals r
       join public.profiles invitee_profile on invitee_profile.id = r.invitee_id
-      where r.id=p_reference_id and r.inviter_id=p_user_id and r.status='qualified';
+      where r.id=p_reference_id and r.inviter_id=p_user_id and r.status='qualified'
+        and exists (
+          select 1 from public.participation_sessions invitee_session
+          where invitee_session.user_id = r.invitee_id
+            and invitee_session.status = 'completed'
+            and invitee_session.pow_verified_at is not null
+            and invitee_session.started_at >= v_config.starts_at
+        );
     if not found or v_event_created < v_config.starts_at then
       return query select 0::numeric,'event_not_eligible',coalesce((select sum(points) from public.demo_reward_ledger where user_id=p_user_id),0);
       return;
