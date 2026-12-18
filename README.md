@@ -133,3 +133,13 @@ This section supersedes older preview-only and "configuration intentionally blan
 - Corrected the mobile navigation to fit the seven destinations.
 - Rewards API deployed to Project B as active version 11. The custom A-issued access-token verification and verify_jwt=false configuration are retained.
 - Live Supabase verification confirms the task tables, seeded tasks and disabled zero-value reward policy. Authenticated task submission and mining still require a signed-in browser test.
+
+
+## v12 — EIP-191 wallet ownership binding (2026-12-18)
+
+- Added origin-bound, five-minute, single-use wallet challenges to the rewards API.
+- Added server-side EIP-191 signature recovery with pinned ethers v6 dependency.
+- Added atomic challenge consumption, global wallet uniqueness, primary-wallet handling and audit records.
+- Wallet tables and challenges remain service-role-only with forced RLS; browser code never accesses them directly.
+- Wallet connection now requests a signature to prove ownership. It does not submit transactions or token approvals.
+- Production airdrop remains disabled pending the verified mainnet PXS token and distributor addresses, approved allocation policy, immutable snapshot and funded Merkle root.

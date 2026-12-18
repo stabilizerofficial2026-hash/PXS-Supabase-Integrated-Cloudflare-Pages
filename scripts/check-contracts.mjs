@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import assert from "node:assert/strict";
 
 const read = file => readFile(new URL("../" + file, import.meta.url), "utf8");
-const [config, addons, dashboard, api, referralSql, coreSql, walletBindingSql, airdropDoc] = await Promise.all([
+const [config, addons, dashboard, api, referralSql, coreSql, walletBindingSql, walletChallengeSql, airdropDoc] = await Promise.all([
   read("js/pxs-config.js"),
   read("js/pxs-addons.js"),
   read("js/pxs-dashboard.js"),
@@ -10,6 +10,7 @@ const [config, addons, dashboard, api, referralSql, coreSql, walletBindingSql, a
   read("supabase/migrations/202612170003_pxs_admin_referral_status_audit.sql"),
   read("supabase/migrations/202612160001_pxs_hybrid_participation.sql"),
   read("supabase/migrations/202612170006_pxs_wallet_bindings.sql"),
+  read("supabase/migrations/20261218031830_pxs_eip191_wallet_binding.sql"),
   read("docs/PXS-MERKLE-AIRDROP-ARCHITECTURE.md")
 ]);
 
@@ -105,8 +106,10 @@ assert.ok(walletViewStart >= 0 && walletViewEnd > walletViewStart, "wallet view 
 const walletImplementation = addons.slice(walletViewStart, walletViewEnd) + addons.slice(addons.indexOf("function bindEvmWalletEvents"), addons.indexOf("function renderPage"));
 assert.ok(walletImplementation.includes("eth_requestAccounts"), "wallet connection requires explicit account permission");
 assert.ok(walletImplementation.includes("eth_chainId"), "wallet connection reads chain ID");
-assert.ok(walletImplementation.includes("read-only"), "wallet UI explains read-only scope");
-assert.doesNotMatch(walletImplementation, /eth_sendTransaction|personal_sign|eth_signTypedData|wallet_switchEthereumChain/, "wallet integration must not sign, switch chains, or send transactions");
+assert.ok(walletImplementation.includes("EIP-191 VERIFIED") || walletImplementation.includes("EIP-191 signature"), "wallet UI explains signature-based ownership verification");
+assert.ok(dashboard.includes("personal_sign"), "wallet binding requests an EIP-191 personal signature");
+assert.ok(api.includes("verifyMessage") && api.includes("pxs_bind_verified_wallet"), "server recovers and stores the signed wallet owner");
+assert.doesNotMatch(walletImplementation + dashboard, /eth_sendTransaction|eth_signTypedData|wallet_switchEthereumChain/, "wallet integration must not send transactions, typed-data approvals, or switch chains");
 assert.ok(walletImplementation.includes("accountsChanged") && walletImplementation.includes("chainChanged"), "wallet account and chain changes are reflected");
 console.log("wallet safety checks passed: explicit read-only EVM connection; no signing, chain switching, or transactions");
 
@@ -124,3 +127,13 @@ assert.match(airdropDoc, /Sepolia.*testnet-only/i);
 assert.match(airdropDoc, /PXS_CREDIT as an off-chain/i);
 assert.match(airdropDoc, /double hash/i);
 console.log("airdrop foundation checks passed: server-only wallet binding storage and documented Merkle safety requirements");
+
+assert.match(walletChallengeSql, /create table if not exists public\.wallet_binding_challenges/i);
+assert.match(walletChallengeSql, /consumed_at is null and expires_at>v_now/i);
+assert.match(walletChallengeSql, /revoke all on table public\.wallet_binding_challenges from public,anon,authenticated/i);
+assert.match(walletChallengeSql, /grant select,insert,update,delete on table public\.wallet_binding_challenges to service_role/i);
+assert.match(walletChallengeSql, /pg_advisory_xact_lock/i);
+assert.match(api, /Expiration Time/);
+assert.match(api, /challenge\.origin !== origin/);
+assert.match(api, /signature does not authorize token transfers/i);
+console.log("EIP-191 wallet-binding checks passed: origin-bound challenge, server signature recovery, single-use storage and no token transactions");
