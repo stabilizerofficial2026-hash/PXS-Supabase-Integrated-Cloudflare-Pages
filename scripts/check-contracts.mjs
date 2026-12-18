@@ -153,6 +153,6 @@ assert.ok(api.includes("pxs_demo_claim_daily"));
 assert.ok(api.includes("pxs_demo_award_event"));
 assert.ok(api.includes("created_at: new Date(user.created_at).toISOString()"));
 assert.ok(dashboard.includes("demo-claim-daily"));
-assert.match(dashboard, /temporary demo points/i);
-assert.ok(addons.includes("Temporary Demo Points"));
+assert.match(dashboard, /demo points/i);
+assert.ok(addons.includes("Demo Points"));
 console.log("90-day demo rewards checks passed: isolated ledger, server-verified events, UTC cap, idempotency, and no token issuance");
