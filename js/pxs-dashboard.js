@@ -275,7 +275,7 @@
       const credited = result?.credit_status === 'credited' && awarded > 0;
       setText('pxsMiningStatus', credited ? 'Proof verified · credits awarded' : 'Proof verified · session completed');
       setText('pxsProofStatus', 'Server verified SHA-256 proof');
-      setText('pxsMiningHint', `Server verified proof ${String(result.proof_hash || '').slice(0,16)}… ${credited ? `Credited ${fmt(awarded)} PXS_CREDIT.` : 'Credits remain disabled pending reward-policy approval.'} No PXS tokens were issued.`);
+      setText('pxsMiningHint', `Server verified proof ${String(result.proof_hash || '').slice(0,16)}… ${credited ? `Credited ${fmt(awarded)} PXS_CREDIT.` : 'No PXS_CREDIT was issued (policy disabled or session ineligible).'} No PXS tokens were issued.`);
       setText('pxsDemoTime', `${Math.floor(Number(result?.elapsed_seconds || 0) / 60)} min ${Number(result?.elapsed_seconds || 0) % 60} sec`);
       const button = document.getElementById('pxsMiningToggle');
       if (button) { button.dataset.action = 'participation-start'; button.textContent = 'Start mining'; button.disabled = false; }
