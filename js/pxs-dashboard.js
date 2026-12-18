@@ -222,7 +222,7 @@
         powWorker.terminate();
         powWorker = null;
         const button = document.getElementById('pxsMiningToggle');
-        if (button) button.textContent = 'Submit proof & complete';
+        if (button) { button.textContent = 'Submit proof & complete'; button.disabled = false; }
       } else if (message.type === 'error') {
         setText('pxsProofStatus', message.message || 'Proof worker error');
       }
