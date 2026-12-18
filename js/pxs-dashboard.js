@@ -389,8 +389,8 @@
     if (!client()) return;
     if (page === 'mining') {
       await refresh().catch(e => toast(e.message));
-      setText('pxsMiningStatus', activeSessionId ? 'Participation session active' : 'No active session');
-      setText('pxsMiningHint', activeSessionId ? 'An active session was recovered from Supabase. Complete it to close the session.' : 'Start a server-timed participation session. This is not proof-of-work mining.');
+      setText('pxsMiningStatus', activeSessionId ? 'Proof-of-work session active' : 'No active proof-of-work session');
+      setText('pxsMiningHint', activeSessionId ? 'An active browser proof session was recovered from the server. Keep it open for the minimum duration, then submit the proof.' : 'Start a browser SHA-256 proof-of-work participation task. This is not consensus-network mining or transferable PXS token mining.');
       setText('pxsDemoTime', activeSessionId && sessionStartedAt ? `${Math.max(0,Math.floor((Date.now()-sessionStartedAt)/60000))} min elapsed` : '—');
       const button = document.getElementById('pxsMiningToggle');
       if (button) {
