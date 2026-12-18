@@ -240,6 +240,33 @@
     if (!adminAccess) throw new Error('Owner administration access is not available.');
     return rewardsApi('admin_review_task_submission', {submission_id: submissionId, status});
   }
+  async function walletChallenge(walletAddress, chainId) {
+    if (!await requireUser()) throw new Error('Sign in to link a wallet.');
+    return rewardsApi('wallet_challenge', {wallet_address: walletAddress, chain_id: Number(chainId)});
+  }
+  async function verifyWallet(challengeId, signature) {
+    return rewardsApi('wallet_verify', {challenge_id: challengeId, signature});
+  }
+  async function loadWalletBindings() {
+    if (!client()) return [];
+    const response = await rewardsApi('wallet_status');
+    const wallets = response.wallets || [];
+    const address = window.PXSEvmWallet?.account?.toLowerCase();
+    const chainId = Number.parseInt(window.PXSEvmWallet?.chainId || '', 16);
+    const current = wallets.find(item => item.wallet_address === address && Number(item.chain_id) === chainId);
+    window.PXSEvmWalletBound = Boolean(current);
+    window.dispatchEvent(new CustomEvent('pxs-wallet-binding-status', {detail: {wallets, current: current || null}}));
+    return wallets;
+  }
+  async function bindWallet(walletAddress, chainId, provider) {
+    if (!provider || typeof provider.request !== 'function') throw new Error('Wallet provider is unavailable.');
+    const challenge = await walletChallenge(walletAddress, chainId);
+    const messageHex = '0x' + Array.from(new TextEncoder().encode(challenge.message), value => value.toString(16).padStart(2, '0')).join('');
+    const signature = await provider.request({method: 'personal_sign', params: [messageHex, walletAddress]});
+    const result = await verifyWallet(challenge.challenge_id, signature);
+    window.PXSEvmWalletBound = true;
+    return result.wallet;
+  }
   async function initializeAdminAccess() {
     if (!client()) return false;
     try {
@@ -400,6 +427,7 @@
       }
     }
     if (page === 'tasks') await loadTasks();
+    if (page === 'wallet') await loadWalletBindings().catch(error => toast(error.message));
     if (page === 'affiliate' || page === 'wallet' || page === 'rewards' || page === 'nodes' || page === 'analytics') await refresh().catch(e => toast(e.message));
     if (page === 'admin') {
       if (!adminAccess) { toast('Owner administration access required.'); return; }
@@ -421,7 +449,7 @@
     }
     if (action === 'pxs-signout') { event.preventDefault(); await signOut(); }
   }, true);
-  window.PXSApp = {refresh,onPageRender,startParticipation,completeParticipation,claimDaily,copyReferral,showProfile,signOut,adminRefresh,adminSetReferralStatus,adminSetFilter,initializeAdminAccess,loadTasks,submitTask,adminReviewTaskSubmission,isAdmin:()=>adminAccess,get email(){return window.PXSAppEmail || ''}};
+  window.PXSApp = {refresh,onPageRender,startParticipation,completeParticipation,claimDaily,copyReferral,showProfile,signOut,adminRefresh,adminSetReferralStatus,adminSetFilter,initializeAdminAccess,loadTasks,submitTask,adminReviewTaskSubmission,walletChallenge,verifyWallet,loadWalletBindings,bindWallet,isAdmin:()=>adminAccess,get email(){return window.PXSAppEmail || ''}};
   if (!client()) {
     const status = document.querySelector('.footer-note span:last-child');
     if (status) status.textContent = 'Supabase not configured · account actions unavailable';
