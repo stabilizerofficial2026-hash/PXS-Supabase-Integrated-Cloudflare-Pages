@@ -63,6 +63,9 @@
     refreshPromise = (async () => {
       const response = await rewardsApi("dashboard");
       summary = response.data || {};
+      const demo = summary.demo_rewards || {};
+      const demoProgram = demo.program || {};
+      const demoActive = Boolean(demoProgram.active);
 
       const active = summary.active_session || null;
       activeSessionId = active?.id || null;
@@ -77,6 +80,30 @@
       const overviewNote = document.querySelector(".stat-featured .stat-foot .muted");
       if (overviewNote) overviewNote.textContent = "Off-chain participation credits";
       setText("pxsWalletTokens", `${fmt(summary.token_distribution_total)} PXS`);
+      setText("pxsDemoBalance", fmt(demo.balance));
+      setText("pxsDemoToday", fmt(demo.today_points));
+      setText("pxsDemoReferralBalance", fmt(demo.balance));
+      setText("pxsDemoProgramStatus", demoActive ? "Active · demo only" : "Not active");
+      const secondsLeft = Number(demoProgram.seconds_remaining || 0);
+      const daysLeft = Math.floor(secondsLeft / 86400);
+      const hoursLeft = Math.floor((secondsLeft % 86400) / 3600);
+      setText("pxsDemoCountdown", demoActive ? `${daysLeft}d ${hoursLeft}h remaining` : "Not started");
+      const demoClaimButton = document.getElementById("pxsDemoClaimButton");
+      if (demoClaimButton) {
+        demoClaimButton.disabled = !demoActive;
+        demoClaimButton.textContent = demoActive ? "Claim 10 demo points" : "Daily demo claim unavailable";
+      }
+      setText("pxsDemoClaimStatus", demoActive
+        ? `Claim once per UTC day. You have earned ${fmt(demo.today_points)} of the ${fmt(demoProgram.daily_cap_points)} demo points daily cap today.`
+        : "The temporary 90-day demo points program is not active. Real PXS rewards remain disabled.");
+      const demoLedger = document.getElementById("pxsDemoLedger");
+      if (demoLedger) {
+        const entries = demo.ledger || [];
+        demoLedger.innerHTML = entries.length
+          ? `<div class="pxs-data-list pxs-demo-ledger">${entries.map(row => `<div class="pxs-info-row"><span>${escapeHtml(row.description || row.category)}<small>${new Date(row.created_at).toLocaleString()}</small></span><b>+${fmt(row.points)} demo pts</b></div>`).join("")}</div>`
+          : '<div class="empty-state"><div class="empty-symbol">✧</div><b>No demo points yet</b><span>Verified demo activities will appear here when the program is active.</span></div>';
+      }
+      setText("pxsRewardRate", demoActive ? `${fmt(demoProgram.participation_points_per_minute)} demo pt/min` : "Program inactive");
       setText("pxsReferralLink", profile.referral_code
         ? `${location.origin}/login.html?ref=${encodeURIComponent(profile.referral_code)}`
         : "Referral code unavailable");
@@ -111,8 +138,8 @@
       const affiliateStats = document.querySelectorAll("[data-referral-stat] .stat-value");
       if (affiliateStats[0]) affiliateStats[0].textContent = String(referralRows.length);
       if (affiliateStats[1]) affiliateStats[1].textContent = String(qualified);
-      if (affiliateStats[2]) affiliateStats[2].textContent = "0.00";
-      if (affiliateStats[3]) affiliateStats[3].textContent = fmt(summary.credit_balance);
+      if (affiliateStats[2]) affiliateStats[2].textContent = demoActive ? `${fmt(demoProgram.referral_points)} pts` : "Inactive";
+      if (affiliateStats[3]) affiliateStats[3].textContent = fmt(demo.balance);
       const referralActivity = document.getElementById("pxsReferralActivity");
       if (referralActivity) {
         referralActivity.innerHTML = referralRows.length
@@ -214,7 +241,7 @@
           ? '<label class="pxs-task-field"><span>Your answer</span><input id="pxsTaskResponse_' + escapeHtml(task.task_code) + '" class="pxs-input" maxlength="1000" autocomplete="off" placeholder="Type your answer" ' + (done ? 'disabled' : '') + '></label>'
           : '<label class="pxs-task-field"><span>Your feedback</span><textarea id="pxsTaskResponse_' + escapeHtml(task.task_code) + '" class="pxs-input" rows="3" maxlength="1000" placeholder="Describe your suggestion or issue" ' + (done ? 'disabled' : '') + '></textarea></label>';
         const question = task.quiz_question ? '<p class="pxs-task-question">' + escapeHtml(task.quiz_question) + '</p>' : '';
-        return '<article class="panel pxs-task-card"><div class="pxs-task-top"><div><span class="eyebrow">' + (task.task_type === 'quiz' ? 'KNOWLEDGE TASK' : 'COMMUNITY TASK') + '</span><h3>' + escapeHtml(task.title) + '</h3></div><span class="tag tag-muted">' + escapeHtml(statusLabel) + '</span></div><p class="pxs-body-copy">' + escapeHtml(task.description) + '</p><p class="pxs-task-instructions">' + escapeHtml(task.instructions) + '</p>' + question + responseField + '<div class="pxs-task-bottom"><span>Reward: pending policy approval</span>' + (done ? '' : '<button class="primary-btn" type="button" data-action="task-submit" data-task-code="' + escapeHtml(task.task_code) + '">Submit task</button>') + '</div>' + (submission?.review_note ? '<p class="pxs-disclaimer">Review note: ' + escapeHtml(submission.review_note) + '</p>' : '') + '</article>';
+        return '<article class="panel pxs-task-card"><div class="pxs-task-top"><div><span class="eyebrow">' + (task.task_type === 'quiz' ? 'KNOWLEDGE TASK' : 'COMMUNITY TASK') + '</span><h3>' + escapeHtml(task.title) + '</h3></div><span class="tag tag-muted">' + escapeHtml(statusLabel) + '</span></div><p class="pxs-body-copy">' + escapeHtml(task.description) + '</p><p class="pxs-task-instructions">' + escapeHtml(task.instructions) + '</p>' + question + responseField + '<div class="pxs-task-bottom"><span>' + (Number(task.demo_points) > 0 ? Number(task.demo_points) + ' demo points after verification' : 'Demo points inactive') + '</span>' + (done ? '' : '<button class="primary-btn" type="button" data-action="task-submit" data-task-code="' + escapeHtml(task.task_code) + '">Submit task</button>') + '</div>' + (submission?.review_note ? '<p class="pxs-disclaimer">Review note: ' + escapeHtml(submission.review_note) + '</p>' : '') + '<p class="pxs-disclaimer">Demo points have no monetary value and are not PXS tokens.</p></article>';
       }).join('');
     } catch (error) {
       host.innerHTML = '<div class="empty-state"><b>Tasks unavailable</b><span>' + escapeHtml(error.message || 'Could not load tasks.') + '</span><a class="text-btn" href="login.html">Sign in</a></div>';
@@ -229,9 +256,10 @@
       const result = await rewardsApi('task_submit', {task_code: taskCode, response: responseText});
       const status = result?.submission?.submission_status;
       await loadTasks();
+      const demoPoints = Number(result?.demo_reward?.points_awarded || 0);
       toast(status === 'approved'
-        ? 'Knowledge check verified and recorded. Credits remain subject to the PXS reward policy.'
-        : 'Task submitted for administrator review. No token was issued.');
+        ? (demoPoints > 0 ? `Knowledge check verified. ${fmt(demoPoints)} demo points recorded.` : 'Knowledge check verified. Demo points are currently inactive.')
+        : 'Task submitted for administrator review. Demo points are awarded only if approved during the active program. No token was issued.');
     } catch (error) {
       if (button?.isConnected) { button.disabled = false; button.textContent = 'Try again'; }
       toast(error.message || 'Task submission failed.');
@@ -423,8 +451,9 @@
       setText('pxsDemoTime', `${Math.floor(Number(result?.elapsed_seconds || 0) / 60)} min ${Number(result?.elapsed_seconds || 0) % 60} sec`);
       const button = document.getElementById('pxsMiningToggle');
       if (button) { button.dataset.action = 'participation-start'; button.textContent = 'Start mining'; button.disabled = false; }
+      const demoPoints = Number(response?.demo_reward?.points_awarded || 0);
       await refresh();
-      toast(credited ? `Proof verified. ${fmt(awarded)} PXS_CREDIT credited.` : 'Proof verified. Off-chain reward policy is still disabled.');
+      toast(demoPoints > 0 ? `Proof verified. ${fmt(demoPoints)} temporary demo points recorded. No PXS token was issued.` : (credited ? `Proof verified. ${fmt(awarded)} PXS_CREDIT credited.` : 'Proof verified. No demo points were issued because the demo program is inactive or the daily cap was reached.'));
     } catch (e) {
       if (button?.isConnected) {
         const remaining = sessionStartedAt ? Math.max(0, 300 - Math.floor((Date.now() - sessionStartedAt) / 1000)) : 0;
@@ -446,6 +475,25 @@
       await refresh();
       toast(result?.claim_status === 'credited' ? 'Daily credit claim recorded.' : result?.claim_status === 'already_claimed' ? 'Daily credit already claimed today.' : 'Daily claim not available.');
     } catch (e) { toast(e.message || 'Daily claim failed.'); }
+  }
+  async function claimDemoDaily() {
+    try {
+      if (!await requireUser()) return;
+      const response = await rewardsApi('demo_claim_daily');
+      const result = response?.result;
+      if (!result) throw new Error('Demo rewards service did not return a claim result.');
+      const awarded = Number(result.points_awarded || 0);
+      setText('pxsDemoClaimStatus', result.claim_status === 'credited'
+        ? `Claimed ${fmt(awarded)} temporary demo points for today.`
+        : result.claim_status === 'already_claimed'
+          ? 'Your daily demo points have already been claimed today.'
+          : result.claim_status === 'daily_cap_reached'
+            ? 'You have reached the 200-point daily demo cap.'
+            : 'The 90-day demo program is not active.');
+      await refresh();
+      toast(awarded > 0 ? `${fmt(awarded)} demo points added. These are not PXS tokens.` :
+        result.claim_status === 'already_claimed' ? 'Daily demo claim already used today.' : 'Daily demo claim is unavailable.');
+    } catch (error) { toast(error.message || 'Daily demo claim failed.'); }
   }
   async function copyReferral() {
     const value = document.getElementById('pxsReferralLink')?.textContent || '';
@@ -487,6 +535,12 @@
   document.addEventListener('click', async (event) => {
     const target = event.target instanceof Element ? event.target : event.target?.parentElement;
     const action = target?.closest('[data-action]')?.dataset.action;
+    if (action === 'demo-claim-daily') {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      await claimDemoDaily();
+      return;
+    }
     if (action === 'participation-start' || action === 'participation-complete') {
       event.preventDefault();
       event.stopImmediatePropagation();
@@ -496,7 +550,7 @@
     }
     if (action === 'pxs-signout') { event.preventDefault(); await signOut(); }
   }, true);
-  window.PXSApp = {refresh,onPageRender,startParticipation,completeParticipation,claimDaily,copyReferral,showProfile,signOut,adminRefresh,adminSetReferralStatus,adminSetFilter,initializeAdminAccess,loadTasks,submitTask,adminReviewTaskSubmission,walletChallenge,verifyWallet,loadWalletBindings,bindWallet,isAdmin:()=>adminAccess,get email(){return window.PXSAppEmail || ''}};
+  window.PXSApp = {refresh,onPageRender,startParticipation,completeParticipation,claimDaily,claimDemoDaily,copyReferral,showProfile,signOut,adminRefresh,adminSetReferralStatus,adminSetFilter,initializeAdminAccess,loadTasks,submitTask,adminReviewTaskSubmission,walletChallenge,verifyWallet,loadWalletBindings,bindWallet,isAdmin:()=>adminAccess,get email(){return window.PXSAppEmail || ''}};
   if (!client()) {
     const status = document.querySelector('.footer-note span:last-child');
     if (status) status.textContent = 'Supabase not configured · account actions unavailable';

@@ -423,3 +423,7 @@ a:focus-visible {
   .page-heading h1 { font-size: clamp(21px, 6vw, 25px); }
   .outline-btn { flex: 0 0 auto; }
 }
+
+/* 90-day demo points UI */
+.pxs-demo-ledger .pxs-info-row small{display:block;color:#7895af;font-size:9px;margin-top:4px}
+#pxsDemoCountdown{font-variant-numeric:tabular-nums}
