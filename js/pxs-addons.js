@@ -58,6 +58,7 @@
           <div class="pxs-mining-center"><div class="pxs-progress-ring" id="pxsMiningRing"><span id="pxsMiningProgress">PoW</span></div><b id="pxsProofStatus">No active proof</b><small id="pxsMiningHint">Start mining to receive a unique challenge. Keep the session open for at least five minutes.</small></div>
           <div class="pxs-addon-metrics"><div><span>LOCAL HASHRATE</span><b id="pxsHashrate">—</b></div><div><span>SESSION TIME</span><b id="pxsDemoTime">—</b></div><div><span>DEMO RATE</span><b id="pxsRewardRate">Program inactive</b></div></div>
           <button class="primary-btn pxs-addon-full" id="pxsMiningToggle" data-action="participation-start" type="button">Start mining</button>
+          <button class="text-btn" type="button" data-page="rewards">Open Demo Points Faucet →</button>
           <p class="pxs-disclaimer">The browser computes a SHA-256 participation proof that the server verifies. Hashrate is local telemetry, not a consensus-network statistic. Demo Points are separate from PXS_CREDIT and PXS_TOKEN; no real token is issued.</p>
         </article>
         <div class="content-grid">
@@ -94,7 +95,7 @@
           <p class="pxs-disclaimer">Demo points are demo data with no monetary value. They are not PXS_CREDIT or PXS_TOKEN, cannot be transferred or withdrawn, and will not automatically convert at launch. Real token distribution remains disabled.</p>
         </article>
         <article class="panel">
-          ${panelHead('DAILY PARTICIPATION', 'Claim your daily Demo Points', 'ONE CLAIM PER UTC DAY')}
+          ${panelHead('DEMO FAUCET', 'Daily Demo Points Faucet', 'ONE CLAIM PER UTC DAY')}
           <p class="pxs-body-copy" id="pxsDemoClaimStatus">The 90-day demo program is not active yet.</p>
           <button class="primary-btn pxs-addon-full" data-action="demo-claim-daily" type="button" disabled id="pxsDemoClaimButton">Daily demo claim unavailable</button>
         </article>
@@ -517,4 +518,6 @@
   // The original app.js keeps its overview as the default. These additions do not
   // replace or redraw it; they only enable separate destinations when selected.
   syncNavigation('overview');
+  const requestedPage = new URLSearchParams(location.search).get('page');
+  if (requestedPage && pageInfo[requestedPage]) renderPage(requestedPage);
 })();
