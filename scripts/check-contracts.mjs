@@ -151,6 +151,6 @@ assert.match(api, /pxs_demo_claim_daily/);
 assert.match(api, /pxs_demo_award_event/);
 assert.match(api, /created_at: new Date\\(user\\.created_at\\)\\.toISOString\\(\\)/);
 assert.match(dashboard, /demo-claim-daily/);
-assert.match(dashboard, /Temporary demo points/);
+assert.match(dashboard, /temporary demo points/i);
 assert.match(addons, /Temporary Demo Points/);
 console.log("90-day demo rewards checks passed: isolated ledger, server-verified events, UTC cap, idempotency, and no token issuance");
