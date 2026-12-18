@@ -123,3 +123,19 @@ The absence of a recovery mechanism means unclaimed tokens may remain permanentl
 - No wallet transaction, token approval, contract deployment or funding is performed.
 - No mainnet token or distributor address is configured.
 - Sepolia is for testing only.
+
+
+## 2026-12-18 — EIP-191 wallet ownership binding implemented
+
+- Project B now issues one-time wallet challenges bound to the authenticated PXS user, normalized wallet address, chain ID, exact allowed browser origin, random nonce, issued time and five-minute expiry.
+- The user signs the challenge with EIP-191 personal_sign. The rewards Edge Function recovers the signer server-side with ethers v6 and rejects mismatched wallet addresses.
+- A service-role-only RPC atomically consumes the challenge, prevents replay, enforces one PXS account per wallet, sets the user's primary wallet and writes an audit record.
+- Challenge and binding records remain inaccessible to anon/authenticated database roles; only the rewards API service role can read or write them.
+- Frontend wallet linking now requires an explicit signature. It does not request a transaction, gas, token approval or transfer.
+- This proves wallet control only. It does not create an allocation, publish a Merkle proof, confirm an airdrop, or establish a production token/distributor configuration.
+- Rewards API version 12 is active. Wallet binding must still be exercised by the owner with a real wallet signature from the stable production origin.
+
+### Still blocked for a production airdrop
+- No verified mainnet token address or deployed Merkle distributor address is configured in this app.
+- The previously documented Sepolia token is testnet-only and must not be used as a mainnet setting.
+- The allocation policy, snapshot, Merkle root, funded amount, proof API and claim transaction path remain unconfigured.
