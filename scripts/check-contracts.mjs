@@ -172,6 +172,13 @@ assert.ok(pwaWorker.includes('/functions\\/v1\\//i') || pwaWorker.includes('/fun
 assert.ok(pwaClient.includes('beforeinstallprompt') && pwaClient.includes('serviceWorker.register'));
 assert.ok(pwaClient.includes('Add to Home Screen'));
 assert.ok(pwaStyles.includes('.pxs-install-button'));
+assert.ok(addons.includes('Daily Demo Points Faucet'));
+assert.ok(addons.includes("new URLSearchParams(location.search).get('page')"));
+const communityPage = await read("community.html");
+assert.ok(communityPage.includes("dashboard.html?page=mining"));
+assert.ok(communityPage.includes("dashboard.html?page=rewards"));
+const corePaths = [...pwaWorker.matchAll(/"\\/([^"]+)"/g)].map(match => match[1]).filter(path => path !== "_");
+for (const path of corePaths) assert.ok((await read(path)), `PWA precache file exists: ${path}`);
 for (const page of ["index.html", "intro.html", "login.html", "whitepaper.html", "dashboard.html", "community.html"]) {
   const html = await read(page);
   assert.ok(html.includes('rel="manifest"'), `${page} links the PWA manifest`);
