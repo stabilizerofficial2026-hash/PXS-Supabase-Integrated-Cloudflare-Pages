@@ -48,6 +48,21 @@ begin
   end if;
 
   perform pg_advisory_xact_lock(hashtextextended(p_user_id::text, 0));
+
+  -- Release abandoned sessions after the configured maximum session length.
+  update public.participation_sessions
+  set status='cancelled',
+      ended_at=started_at + make_interval(secs => (
+        select max_session_seconds from public.reward_policies where id=1
+      )),
+      elapsed_seconds=(
+        select max_session_seconds from public.reward_policies where id=1
+      )
+  where user_id=p_user_id and status='active'
+    and started_at <= now() - make_interval(secs => (
+      select max_session_seconds from public.reward_policies where id=1
+    ));
+
   if exists (
     select 1 from public.participation_sessions
     where user_id=p_user_id and status='active'
