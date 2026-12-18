@@ -18,7 +18,8 @@
 
   const pageInfo = {
     overview: ['Your innovation hub.', 'A unified view of your PXS participation and account activity.'],
-    mining: ['Mining node.', 'Explore node participation and the pre-launch mining interface.'],
+    mining: ['Mining node.', 'Start a server-verified browser proof session.'],
+    tasks: ['Tasks & earn.', 'Complete verified PXS learning and community tasks.'],
     nodes: ['PXS nodes.', 'Review node information and deployment availability.'],
     rewards: ['Reward center.', 'Review your daily base, participation and referral reward categories.'],
     affiliate: ['Invite & earn.', 'Share your invitation link and review qualified referral activity.'],
@@ -40,6 +41,15 @@
     <div class="empty-state"><div class="empty-symbol">${symbol}</div><b>${title}</b><span>${description}</span></div>`;
 
   const views = {
+    tasks: () => `
+      <section class="pxs-addon-stack">
+        <article class="panel pxs-task-intro">
+          ${panelHead('PXS COMMUNITY PROGRAM', 'Tasks & Earn Center', 'PRE-AIRDROP')}
+          <p class="pxs-body-copy">Complete learning and community tasks while the PXS airdrop is pending. Task records are stored against your account. Off-chain credits are not active until the reward policy is approved; no PXS tokens are issued by task completion.</p>
+          <div class="pxs-task-shortcuts"><button class="outline-btn" type="button" data-page="mining">Open proof-of-work session</button><button class="outline-btn" type="button" data-page="affiliate">Invite friends</button></div>
+        </article>
+        <div id="pxsTasksList" class="pxs-addon-stack"><div class="empty-state"><b>Loading tasks…</b><span>Checking task availability.</span></div></div>
+      </section>`,
     mining: () => `
       <section class="pxs-addon-stack">
         <article class="panel pxs-addon-feature">
@@ -144,6 +154,7 @@
         <div class="pxs-admin-filter"><label for="pxsAdminReferralFilter">Status filter</label><select id="pxsAdminReferralFilter"><option value="all">All referrals</option><option value="registered">Registered</option><option value="qualified">Qualified</option><option value="rejected">Rejected</option></select></div>
         <div id="pxsAdminReferrals">${empty('Loading referrals','The service will return records visible to authorized administrators.','♧')}</div>
       </article>
+      <article class="panel">${panelHead('TASK OPERATIONS', 'Member task submissions', 'MANUAL REVIEW')}<div id="pxsAdminTaskSubmissions">${empty('Loading task submissions','Member feedback and manual tasks will appear here.','▤')}</div></article>
       <article class="panel">${panelHead('ACCOUNTABILITY', 'Recent admin audit', 'LATEST 20')}<div id="pxsAdminAudit">${empty('Loading audit history','Recent administrative decisions will appear here.','▤')}</div></article>
       <p class="pxs-disclaimer">Manual qualification changes referral status only. It does not issue PXS_CREDIT or PXS_TOKEN. Rejected and qualified records cannot be changed again through this panel.</p>
     </section>`;
@@ -264,22 +275,6 @@
     pageHost.hidden = overview;
     pageHost.innerHTML = overview ? '' : (views[selected] ? views[selected]() : '');
     pageHost.dataset.page = selected;
-    // Bind the real mining action directly to the freshly rendered control.
-    // This is a fallback to document-level delegation and prevents unrelated
-    // delegated handlers from swallowing the Start Mining click.
-    if (selected === 'mining') {
-      const miningButton = document.getElementById('pxsMiningToggle');
-      if (miningButton) {
-        miningButton.dataset.action = 'participation-start';
-        miningButton.addEventListener('click', event => {
-          event.preventDefault();
-          event.stopImmediatePropagation();
-          const action = miningButton.dataset.action;
-          if (action === 'participation-complete') window.PXSApp?.completeParticipation();
-          else window.PXSApp?.startParticipation();
-        });
-      }
-    }
     if (selected === 'wallet') updateEvmWalletPanel();
     window.PXSApp?.onPageRender(selected);
     main.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -307,11 +302,24 @@
       case 'swap-direction': if (typeof window.notify === 'function') window.notify('Swap direction preview only — no tokens are connected.'); break;
       case 'connect':
       case 'connect-wallet': connectEvmWallet(actionEl || document.getElementById('pxsConnectWallet')); break;
-      case 'mining-info': informationModal('Mining is pre-launch', 'The mining screen is a local simulation only. No device mining, blockchain work or PXS reward accrual occurs.'); break;
-      case 'mining-demo-start': startMiningDemo(); break;
-      case 'mining-demo-pause': pauseMiningDemo(); break;
+      case 'mining-info': informationModal('PXS proof-of-work participation', 'The browser solves a server-issued SHA-256 challenge. This is a participation task, not consensus-network mining or transferable token issuance.'); break;
       case 'participation-start': window.PXSApp?.startParticipation(); break;
       case 'participation-complete': window.PXSApp?.completeParticipation(); break;
+      case 'task-submit': window.PXSApp?.submitTask(actionEl?.dataset.taskCode, actionEl); break;
+      case 'admin-task-review': {
+        const id = actionEl?.dataset.submissionId;
+        const status = actionEl?.dataset.reviewStatus;
+        if (!id || !['approved','rejected'].includes(status) || !window.PXSApp?.isAdmin?.()) break;
+        actionEl.disabled = true; actionEl.textContent = 'Saving…';
+        window.PXSApp.adminReviewTaskSubmission(id, status).then(async () => {
+          await window.PXSApp.adminRefresh();
+          window.notify?.(status === 'approved' ? 'Task approved. Credits remain subject to policy.' : 'Task rejected and recorded.');
+        }).catch(error => {
+          if (actionEl?.isConnected) { actionEl.disabled = false; actionEl.textContent = status === 'approved' ? 'Approve' : 'Reject'; }
+          window.notify?.('Task review failed: ' + (error?.message || 'Rewards service error'));
+        });
+        break;
+      }
       case 'claim-daily': window.PXSApp?.claimDaily(); break;
       case 'pxs-signout': window.PXSApp?.signOut(); break;
       case 'copy-referral': window.PXSApp?.copyReferral(); break;
@@ -398,59 +406,6 @@
     }
   }
 
-
-  let demoMiningTimer = null;
-  let demoMiningSeconds = 0;
-  let demoMiningActive = false;
-  function formatDuration(total) {
-    const h = String(Math.floor(total / 3600)).padStart(2, '0');
-    const m = String(Math.floor((total % 3600) / 60)).padStart(2, '0');
-    const sec = String(total % 60).padStart(2, '0');
-    return `${h}:${m}:${sec}`;
-  }
-  function paintMiningDemo() {
-    const elapsed = document.getElementById('pxsDemoTime');
-    const status = document.getElementById('pxsMiningStatus');
-    const hash = document.getElementById('pxsDemoHashrate');
-    const progress = document.getElementById('pxsMiningProgress');
-    const ring = document.getElementById('pxsMiningRing');
-    const button = document.getElementById('pxsMiningToggle');
-    const hint = document.getElementById('pxsMiningHint');
-    if (!elapsed || !status || !hash || !progress || !ring || !button || !hint) return;
-    elapsed.textContent = formatDuration(demoMiningSeconds);
-    const percent = demoMiningActive ? Math.min(99, (demoMiningSeconds % 60) * 100 / 60) : 0;
-    progress.innerHTML = `${Math.floor(percent)}<small>%</small>`;
-    ring.style.background = `radial-gradient(circle at center, #0b2038 58%, transparent 60%), conic-gradient(#21c5ff ${percent * 3.6}deg, #183956 0deg 360deg)`;
-    status.textContent = demoMiningActive ? 'Demo session running' : (demoMiningSeconds ? 'Demo session paused' : 'Ready to simulate');
-    hash.textContent = demoMiningActive ? `${(420 + (demoMiningSeconds % 13) * 7).toLocaleString()} H/s` : '0 H/s';
-    hint.textContent = demoMiningActive ? 'Simulated node activity — not connected to a real network.' : 'Start a local demo session to preview the node interface.';
-    button.textContent = demoMiningActive ? 'Pause demo session' : (demoMiningSeconds ? 'Resume demo session' : 'Start demo session');
-    button.dataset.action = demoMiningActive ? 'mining-demo-pause' : 'mining-demo-start';
-  }
-  function startMiningDemo() {
-    if (demoMiningActive) return;
-    demoMiningActive = true;
-    if (demoMiningTimer) clearInterval(demoMiningTimer);
-    demoMiningTimer = setInterval(() => { demoMiningSeconds += 1; paintMiningDemo(); }, 1000);
-    paintMiningDemo();
-    if (typeof window.notify === 'function') window.notify('Demo mining session started. No real PXS is being mined.');
-  }
-  function pauseMiningDemo() {
-    demoMiningActive = false;
-    if (demoMiningTimer) clearInterval(demoMiningTimer);
-    demoMiningTimer = null;
-    paintMiningDemo();
-    if (typeof window.notify === 'function') window.notify('Demo mining session paused.');
-  }
-  async function copyDemoReferral() {
-    const value = document.getElementById('pxsReferralLink')?.textContent || '';
-    try {
-      await navigator.clipboard.writeText(value);
-      if (typeof window.notify === 'function') window.notify('Demo placeholder copied. It is not a live referral link.');
-    } catch (_) {
-      if (typeof window.notify === 'function') window.notify('Clipboard unavailable. The displayed link is a demo placeholder.');
-    }
-  }
 
   document.addEventListener('click', event => {
     const nav = event.target.closest('[data-page], [data-go]');

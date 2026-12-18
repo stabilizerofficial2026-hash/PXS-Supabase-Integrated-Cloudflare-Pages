@@ -119,3 +119,17 @@ This section supersedes older preview-only and "configuration intentionally blan
 - Email delivery is not production-ready: no verified sending domain/Resend SMTP configuration was present during the latest audit, and Supabase Auth logs showed email rate-limit errors.
 - Wallet connection, transfers, swaps, live node telemetry, actual blockchain mining and token distribution are not active.
 - PR #3 contains backend hardening and setup documentation; it does not change the visible frontend. It remains a draft until authenticated end-to-end testing and review are complete.
+
+
+## v11 — Tasks & Earn and mining interaction hardening (2026-12-18)
+
+- Added the Tasks & Earn Center to desktop, sidebar and mobile navigation.
+- Added a server-checked PXS basics quiz and an administrator-reviewed community feedback task.
+- Added service-role-only task catalogue/submission tables, RLS, idempotent per-user submissions, protected task APIs, admin review actions and audit records.
+- Task reward amounts are zero by default. The global reward policy remains disabled and all rates/caps remain zero; task completion does not issue PXS_CREDIT or PXS_TOKEN at this stage.
+- Removed the old local mining simulation controls from the real mining page. The real participation action uses the server-issued SHA-256 challenge and browser worker. It is proof-of-work participation, not consensus-network mining or ERC-20 token mining.
+- Added immediate loading/error feedback and retry behavior to Start Mining.
+- Reordered dashboard scripts so the authenticated PXS actions initialize before the additive navigation layer.
+- Corrected the mobile navigation to fit the seven destinations.
+- Rewards API deployed to Project B as active version 11. The custom A-issued access-token verification and verify_jwt=false configuration are retained.
+- Live Supabase verification confirms the task tables, seeded tasks and disabled zero-value reward policy. Authenticated task submission and mining still require a signed-in browser test.

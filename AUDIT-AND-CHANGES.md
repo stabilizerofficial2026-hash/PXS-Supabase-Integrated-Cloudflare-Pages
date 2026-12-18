@@ -129,3 +129,20 @@ This is a frontend-only preview. Do not enter real credentials or wallet secrets
 - Excluded v5 localStorage-based PXS balances/mining, its alternate Supabase miner schema, its Cloudflare proxy, and its sample airdrop contract pending security and chain review.
 - Added `V5-REFERENCE-REVIEW.md` with concrete integration decisions and outstanding risks.
 - This is a source-level integration and static validation pass; live Supabase deployment, browser QA, and contract verification have not been performed.
+
+
+## 2026-12-18 — v11 Tasks & Earn and mining reliability
+
+### Delivered
+- Added a Tasks & Earn destination for desktop and mobile.
+- Added a server-verified PXS basics quiz and an administrator-reviewed community feedback task.
+- Added private task tables, idempotent submission functions, protected API actions, admin review, and audit records.
+- Added a task review queue to the owner admin page.
+- Improved Start Mining progress/error feedback, removed the local demo mining timer, and clarified that browser SHA-256 proof is not consensus-network mining or token issuance.
+- Corrected script initialization order and mobile navigation layout.
+
+### Safety state
+- Task reward values remain zero. The global reward policy remains disabled with zero rates and zero daily cap.
+- Task records are not PXS token balances and no transferable PXS is issued.
+- New task tables are RLS-enabled and restricted to the rewards service role; browser access remains blocked.
+- Rewards API is active at version 11. A signed-in end-to-end test is still required to verify mining and task submission from the live browser.
