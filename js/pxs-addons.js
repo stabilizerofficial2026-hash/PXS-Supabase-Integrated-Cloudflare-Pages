@@ -18,7 +18,8 @@
 
   const pageInfo = {
     overview: ['Your innovation hub.', 'A unified view of your PXS participation and account activity.'],
-    mining: ['Mining node.', 'Explore node participation and the pre-launch mining interface.'],
+    mining: ['Mining node.', 'Start a server-verified browser proof session.'],
+    tasks: ['Tasks & earn.', 'Complete verified PXS learning and community tasks.'],
     nodes: ['PXS nodes.', 'Review node information and deployment availability.'],
     rewards: ['Reward center.', 'Review your daily base, participation and referral reward categories.'],
     affiliate: ['Invite & earn.', 'Share your invitation link and review qualified referral activity.'],
@@ -40,6 +41,15 @@
     <div class="empty-state"><div class="empty-symbol">${symbol}</div><b>${title}</b><span>${description}</span></div>`;
 
   const views = {
+    tasks: () => `
+      <section class="pxs-addon-stack">
+        <article class="panel pxs-task-intro">
+          ${panelHead('PXS COMMUNITY PROGRAM', 'Tasks & Earn Center', 'PRE-AIRDROP')}
+          <p class="pxs-body-copy">Complete learning and community tasks while the PXS airdrop is pending. Task records are stored against your account. Off-chain credits are not active until the reward policy is approved; no PXS tokens are issued by task completion.</p>
+          <div class="pxs-task-shortcuts"><button class="outline-btn" type="button" data-page="mining">Open proof-of-work session</button><button class="outline-btn" type="button" data-page="affiliate">Invite friends</button></div>
+        </article>
+        <div id="pxsTasksList" class="pxs-addon-stack"><div class="empty-state"><b>Loading tasks…</b><span>Checking task availability.</span></div></div>
+      </section>`,
     mining: () => `
       <section class="pxs-addon-stack">
         <article class="panel pxs-addon-feature">
@@ -264,22 +274,6 @@
     pageHost.hidden = overview;
     pageHost.innerHTML = overview ? '' : (views[selected] ? views[selected]() : '');
     pageHost.dataset.page = selected;
-    // Bind the real mining action directly to the freshly rendered control.
-    // This is a fallback to document-level delegation and prevents unrelated
-    // delegated handlers from swallowing the Start Mining click.
-    if (selected === 'mining') {
-      const miningButton = document.getElementById('pxsMiningToggle');
-      if (miningButton) {
-        miningButton.dataset.action = 'participation-start';
-        miningButton.addEventListener('click', event => {
-          event.preventDefault();
-          event.stopImmediatePropagation();
-          const action = miningButton.dataset.action;
-          if (action === 'participation-complete') window.PXSApp?.completeParticipation();
-          else window.PXSApp?.startParticipation();
-        });
-      }
-    }
     if (selected === 'wallet') updateEvmWalletPanel();
     window.PXSApp?.onPageRender(selected);
     main.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -312,6 +306,21 @@
       case 'mining-demo-pause': pauseMiningDemo(); break;
       case 'participation-start': window.PXSApp?.startParticipation(); break;
       case 'participation-complete': window.PXSApp?.completeParticipation(); break;
+      case 'task-submit': window.PXSApp?.submitTask(actionEl?.dataset.taskCode, actionEl); break;
+      case 'admin-task-review': {
+        const id = actionEl?.dataset.submissionId;
+        const status = actionEl?.dataset.reviewStatus;
+        if (!id || !['approved','rejected'].includes(status) || !window.PXSApp?.isAdmin?.()) break;
+        actionEl.disabled = true; actionEl.textContent = 'Saving…';
+        window.PXSApp.adminReviewTaskSubmission(id, status).then(async () => {
+          await window.PXSApp.adminRefresh();
+          window.notify?.(status === 'approved' ? 'Task approved. Credits remain subject to policy.' : 'Task rejected and recorded.');
+        }).catch(error => {
+          if (actionEl?.isConnected) { actionEl.disabled = false; actionEl.textContent = status === 'approved' ? 'Approve' : 'Reject'; }
+          window.notify?.('Task review failed: ' + (error?.message || 'Rewards service error'));
+        });
+        break;
+      }
       case 'claim-daily': window.PXSApp?.claimDaily(); break;
       case 'pxs-signout': window.PXSApp?.signOut(); break;
       case 'copy-referral': window.PXSApp?.copyReferral(); break;
