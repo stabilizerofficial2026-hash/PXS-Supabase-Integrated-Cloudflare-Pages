@@ -73,7 +73,7 @@ Deno.serve(async (req: Request) => {
   }
 
   const action = typeof body.action === "string" ? body.action : "";
-  const allowedActions = new Set(["dashboard", "start", "complete", "cancel", "claim_daily", "admin_overview", "admin_list_referrals", "admin_qualify_referral", "admin_reject_referral"]);
+  const allowedActions = new Set(["dashboard", "start", "complete", "cancel", "claim_daily", "tasks_list", "task_submit", "admin_overview", "admin_list_referrals", "admin_qualify_referral", "admin_reject_referral", "admin_list_task_submissions", "admin_review_task_submission"]);
   if (!allowedActions.has(action)) return json({ error: "Unknown action" }, 400, origin);
   if ((action === "admin_qualify_referral" || action === "admin_reject_referral") &&
       (typeof body.referral_id !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(body.referral_id))) {
@@ -81,6 +81,16 @@ Deno.serve(async (req: Request) => {
   }
   if (action === "admin_reject_referral" && (typeof body.reason !== "string" || body.reason.trim().length < 5 || body.reason.trim().length > 500)) {
     return json({ error: "A rejection reason of 5 to 500 characters is required" }, 400, origin);
+  }
+  if (action === "task_submit" &&
+      (typeof body.task_code !== "string" || !/^[a-z0-9_]{3,48}$/.test(body.task_code) ||
+       typeof body.response !== "string" || body.response.trim().length < 1 || body.response.length > 1000)) {
+    return json({ error: "A valid task code and response (1–1000 characters) are required" }, 400, origin);
+  }
+  if (action === "admin_review_task_submission" &&
+      (typeof body.submission_id !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(body.submission_id) ||
+       !["approved", "rejected"].includes(String(body.status)))) {
+    return json({ error: "A valid submission_id and review status are required" }, 400, origin);
   }
   if ((action === "complete" || action === "cancel") &&
       (typeof body.session_id !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(body.session_id))) {
@@ -110,7 +120,11 @@ Deno.serve(async (req: Request) => {
     admin_overview: 30,
     admin_list_referrals: 30,
     admin_qualify_referral: 10,
-    admin_reject_referral: 10
+    admin_reject_referral: 10,
+    tasks_list: 30,
+    task_submit: 5,
+    admin_list_task_submissions: 30,
+    admin_review_task_submission: 10
   };
   const { data: allowed, error: rateLimitError } = await db.rpc("pxs_consume_api_rate_limit", {
     p_user_id: user.id,
@@ -167,6 +181,44 @@ Deno.serve(async (req: Request) => {
           },
           token_distribution_enabled: false
         }, 200, origin);
+      }
+
+      if (action === "admin_list_task_submissions") {
+        const { data: submissions, error: submissionsError } = await db.from("task_submissions")
+          .select("id,user_id,task_id,response,status,submitted_at,review_note,credits_awarded")
+          .order("submitted_at", { ascending: false }).limit(100);
+        if (submissionsError) return json({ error: "Could not load task submissions" }, 500, origin);
+        const rows = submissions ?? [];
+        const taskIds = [...new Set(rows.map((row) => row.task_id))];
+        const userIds = [...new Set(rows.map((row) => row.user_id))];
+        const [taskResult, profileResult] = await Promise.all([
+          taskIds.length ? db.from("earning_tasks").select("id,task_code,title").in("id", taskIds) : Promise.resolve({data:[],error:null}),
+          userIds.length ? db.from("profiles").select("id,display_name").in("id", userIds) : Promise.resolve({data:[],error:null})
+        ]);
+        if (taskResult.error || profileResult.error) return json({ error: "Could not load task review details" }, 500, origin);
+        const taskMap = new Map((taskResult.data ?? []).map((task) => [task.id, task]));
+        const profileMap = new Map((profileResult.data ?? []).map((profile) => [profile.id, profile]));
+        return json({ submissions: rows.map((row) => ({
+          ...row, task: taskMap.get(row.task_id) ?? null,
+          member: profileMap.get(row.user_id) ?? null
+        })) }, 200, origin);
+      }
+
+      if (action === "admin_review_task_submission") {
+        const note = typeof body.note === "string" ? body.note.trim() : null;
+        if (note && note.length > 500) return json({ error: "Review note must be 500 characters or fewer" }, 400, origin);
+        const { data, error } = await db.rpc("pxs_review_task_submission", {
+          p_actor_id: user.id, p_submission_id: body.submission_id,
+          p_status: body.status, p_note: note || null
+        });
+        if (error) {
+          const message = String(error.message || "");
+          if (message.includes("Task submission not found")) return json({ error: "Task submission not found" }, 404, origin);
+          if (message.includes("Only submitted")) return json({ error: "This submission has already been reviewed" }, 409, origin);
+          return json({ error: "Could not save task review" }, 400, origin);
+        }
+        const result = Array.isArray(data) ? data[0] : null;
+        return json({ review: result, token_issued: false }, 200, origin);
       }
 
       if (action === "admin_list_referrals") {
@@ -297,6 +349,32 @@ Deno.serve(async (req: Request) => {
   }
 
   try {
+    if (action === "tasks_list") {
+      const [taskResult, submissionResult] = await Promise.all([
+        db.from("earning_tasks").select("id,task_code,title,description,task_type,instructions,quiz_question,reward_credits")
+          .eq("is_active", true).order("created_at", { ascending: true }),
+        db.from("task_submissions").select("id,task_id,status,credits_awarded,submitted_at,review_note")
+          .eq("user_id", user.id).order("submitted_at", { ascending: false })
+      ]);
+      if (taskResult.error || submissionResult.error) return json({ error: "Could not load tasks" }, 500, origin);
+      const submissionMap = new Map((submissionResult.data ?? []).map((item) => [item.task_id, item]));
+      return json({ tasks: (taskResult.data ?? []).map((task) => ({
+        ...task, submission: submissionMap.get(task.id) ?? null
+      })), rewards_enabled: false, token_issued: false }, 200, origin);
+    }
+    if (action === "task_submit") {
+      const { data, error } = await db.rpc("pxs_submit_task", {
+        p_user_id: user.id, p_task_code: body.task_code, p_response: body.response
+      });
+      if (error) {
+        const message = String(error.message || "");
+        if (message.includes("Incorrect answer")) return json({ error: "Incorrect answer. Review the PXS information and try again." }, 400, origin);
+        if (message.includes("already")) return json({ error: "This task has already been recorded for your account." }, 409, origin);
+        return json({ error: message.includes("characters") ? message : "Could not record this task submission" }, 400, origin);
+      }
+      const result = Array.isArray(data) ? data[0] : null;
+      return json({ submission: result, token_issued: false }, 200, origin);
+    }
     if (action === "dashboard") {
       const { data, error } = await db.rpc("pxs_dashboard", { p_user_id: user.id });
       if (error) return json({ error: "Could not load rewards dashboard" }, 500, origin);
