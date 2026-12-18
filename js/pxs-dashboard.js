@@ -17,6 +17,7 @@
   let powHash = null;
   let powWorker = null;
   let powHashrate = 0;
+  let miningUiTimer = null;
   let refreshPromise = null;
 
   function client() { return auth?.configured ? auth.client : null; }
@@ -287,6 +288,39 @@
     showModal('PXS account', `<div class="pxs-profile-row"><div class="pxs-avatar">${(profile.display_name || 'P').charAt(0)}</div><div><b>${escapeHtml(profile.display_name || 'PXS Member')}</b><small>${escapeHtml(email)}</small></div></div><p>Participation credits: <strong>${fmt(summary?.credit_balance)} PXS_CREDIT</strong></p><p>Verified token distributions: <strong>${fmt(summary?.token_distribution_total)} PXS</strong></p>`, '<button class="primary-btn" type="button" data-action="pxs-signout">Sign out</button>');
   }
   function escapeHtml(value) { return String(value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch])); }
+  function updateMiningReadyState() {
+    if (!activeSessionId || !sessionStartedAt) return;
+    const elapsed = Math.max(0, Math.floor((Date.now() - sessionStartedAt) / 1000));
+    const remaining = Math.max(0, 300 - elapsed);
+    setText('pxsDemoTime', `${Math.floor(elapsed / 60)} min ${elapsed % 60} sec`);
+    if (!powNonce) return;
+    const button = document.getElementById('pxsMiningToggle');
+    if (remaining > 0) {
+      setText('pxsMiningStatus', 'Proof found · minimum time remaining');
+      setText('pxsProofStatus', 'Valid proof found · waiting for session minimum');
+      setText('pxsMiningHint', `Your proof is ready. Keep this page open for ${Math.floor(remaining / 60)} min ${remaining % 60} sec more; the submit button will unlock automatically.`);
+      if (button) {
+        button.dataset.action = 'participation-complete';
+        button.disabled = true;
+        button.textContent = `Proof ready · ${Math.floor(remaining / 60)}:${String(remaining % 60).padStart(2, '0')}`;
+      }
+    } else {
+      setText('pxsMiningStatus', 'Proof ready · session can be completed');
+      setText('pxsProofStatus', 'Proof ready for server verification');
+      setText('pxsMiningHint', 'The five-minute minimum has been reached. Submit your proof to complete this session.');
+      if (button) {
+        button.dataset.action = 'participation-complete';
+        button.disabled = false;
+        button.textContent = 'Submit proof & complete';
+      }
+    }
+  }
+  function startMiningUiTimer() {
+    if (miningUiTimer) clearInterval(miningUiTimer);
+    updateMiningReadyState();
+    miningUiTimer = setInterval(updateMiningReadyState, 1000);
+  }
+
   function startPowWorker(challenge, difficultyBits = 16) {
     if (!challenge || powNonce || (powWorker && powChallenge === challenge)) return;
     if (powWorker) powWorker.terminate();
@@ -308,8 +342,8 @@
         setText('pxsMiningHint', 'Proof-of-work solution found. Keep the session active until the five-minute minimum, then complete it for server verification.');
         powWorker.terminate();
         powWorker = null;
-        const button = document.getElementById('pxsMiningToggle');
-        if (button) { button.textContent = 'Submit proof & complete'; button.disabled = false; }
+        startMiningUiTimer();
+        updateMiningReadyState();
       } else if (message.type === 'error') {
         setText('pxsProofStatus', message.message || 'Proof worker error');
       }
@@ -339,6 +373,7 @@
       activeSessionId = response?.session_id || null;
       if (!activeSessionId || !response?.challenge) throw new Error("Rewards service did not return a proof-of-work challenge.");
       sessionStartedAt = Date.parse(response.started_at) || Date.now();
+      startMiningUiTimer();
       powChallenge = response.challenge;
       powNonce = null;
       powHash = null;
@@ -362,18 +397,23 @@
 
   async function completeParticipation() {
     const button = document.getElementById('pxsMiningToggle');
+    if (!activeSessionId) { toast('No active mining session.'); return; }
+    if (!powNonce) { toast('The proof-of-work worker has not found a solution yet. Keep mining.'); return; }
+    const elapsed = sessionStartedAt ? Math.floor((Date.now() - sessionStartedAt) / 1000) : 0;
+    if (elapsed < 300) {
+      startMiningUiTimer();
+      toast(`Your proof is ready. Keep this session open for ${Math.floor((300 - elapsed) / 60)} min ${(300 - elapsed) % 60} sec more.`);
+      return;
+    }
     if (button) { button.disabled = true; button.textContent = 'Verifying proof…'; }
     try {
-      if (!activeSessionId) { if (button?.isConnected) { button.disabled = false; button.textContent = 'Start mining'; } toast('No active mining session.'); return; }
-      if (!powNonce) { toast('The proof-of-work worker has not found a solution yet. Keep mining.'); return; }
-      const elapsed = sessionStartedAt ? Math.floor((Date.now() - sessionStartedAt) / 1000) : 0;
-      if (elapsed < 300) { toast(`Keep mining for ${Math.ceil((300 - elapsed) / 60)} more minute(s).`); return; }
       const response = await rewardsApi('complete', {session_id:activeSessionId, nonce:powNonce});
       const result = response?.result;
       if (!result || !response.proof_verified) throw new Error("Server did not confirm the proof-of-work result.");
       if (powWorker) powWorker.terminate();
       powWorker = null;
       activeSessionId = null; sessionStartedAt = null;
+      if (miningUiTimer) { clearInterval(miningUiTimer); miningUiTimer = null; }
       powChallenge = null; powNonce = null; powHash = null;
       const awarded = Number(result?.credits_awarded || 0);
       const credited = result?.credit_status === 'credited' && awarded > 0;
@@ -386,7 +426,13 @@
       await refresh();
       toast(credited ? `Proof verified. ${fmt(awarded)} PXS_CREDIT credited.` : 'Proof verified. Off-chain reward policy is still disabled.');
     } catch (e) {
-      if (button?.isConnected) { button.disabled = false; button.dataset.action = 'participation-complete'; button.textContent = 'Retry proof verification'; }
+      if (button?.isConnected) {
+        const remaining = sessionStartedAt ? Math.max(0, 300 - Math.floor((Date.now() - sessionStartedAt) / 1000)) : 0;
+        button.dataset.action = 'participation-complete';
+        button.disabled = remaining > 0;
+        button.textContent = remaining > 0 ? 'Proof ready · waiting' : 'Retry proof verification';
+      }
+      if (sessionStartedAt && powNonce) startMiningUiTimer();
       toast(e.message || 'Could not complete mining session.');
     }
   }
@@ -418,7 +464,8 @@
       await refresh().catch(e => toast(e.message));
       setText('pxsMiningStatus', activeSessionId ? 'Proof-of-work session active' : 'No active proof-of-work session');
       setText('pxsMiningHint', activeSessionId ? 'An active browser proof session was recovered from the server. Keep it open for the minimum duration, then submit the proof.' : 'Start a browser SHA-256 proof-of-work participation task. This is not consensus-network mining or transferable PXS token mining.');
-      setText('pxsDemoTime', activeSessionId && sessionStartedAt ? `${Math.max(0,Math.floor((Date.now()-sessionStartedAt)/60000))} min elapsed` : '—');
+      if (activeSessionId && sessionStartedAt) startMiningUiTimer();
+      else setText('pxsDemoTime', '—');
       const button = document.getElementById('pxsMiningToggle');
       if (button) {
         button.dataset.action = activeSessionId ? 'participation-complete' : 'participation-start';
