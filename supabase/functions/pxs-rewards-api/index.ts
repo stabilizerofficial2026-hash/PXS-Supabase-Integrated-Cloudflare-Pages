@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { verifyMessage } from "npm:ethers@6.13.4";
 
 const AUTH_URL = "https://erwampzcvcsmftfqjwyi.supabase.co";
 const AUTH_PUBLIC_KEY = "sb_publishable_XWUgkual5jHLJGZ9XJQEDA_TJSAbxjs";
@@ -73,7 +74,7 @@ Deno.serve(async (req: Request) => {
   }
 
   const action = typeof body.action === "string" ? body.action : "";
-  const allowedActions = new Set(["dashboard", "start", "complete", "cancel", "claim_daily", "tasks_list", "task_submit", "admin_overview", "admin_list_referrals", "admin_qualify_referral", "admin_reject_referral", "admin_list_task_submissions", "admin_review_task_submission"]);
+  const allowedActions = new Set(["dashboard", "start", "complete", "cancel", "claim_daily", "tasks_list", "task_submit", "wallet_challenge", "wallet_verify", "wallet_status", "admin_overview", "admin_list_referrals", "admin_qualify_referral", "admin_reject_referral", "admin_list_task_submissions", "admin_review_task_submission"]);
   if (!allowedActions.has(action)) return json({ error: "Unknown action" }, 400, origin);
   if ((action === "admin_qualify_referral" || action === "admin_reject_referral") &&
       (typeof body.referral_id !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(body.referral_id))) {
@@ -91,6 +92,16 @@ Deno.serve(async (req: Request) => {
       (typeof body.submission_id !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(body.submission_id) ||
        !["approved", "rejected"].includes(String(body.status)))) {
     return json({ error: "A valid submission_id and review status are required" }, 400, origin);
+  }
+  if (action === "wallet_challenge" &&
+      (typeof body.wallet_address !== "string" || !/^0x[0-9a-fA-F]{40}$/.test(body.wallet_address) ||
+       !Number.isSafeInteger(body.chain_id) || Number(body.chain_id) <= 0 || !origin)) {
+    return json({ error: "A valid EVM wallet, chain ID and browser origin are required" }, 400, origin);
+  }
+  if (action === "wallet_verify" &&
+      (typeof body.challenge_id !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(body.challenge_id) ||
+       typeof body.signature !== "string" || !/^0x[0-9a-fA-F]{130}$/.test(body.signature) || !origin)) {
+    return json({ error: "A valid wallet challenge and 65-byte EIP-191 signature are required" }, 400, origin);
   }
   if ((action === "complete" || action === "cancel") &&
       (typeof body.session_id !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(body.session_id))) {
@@ -124,7 +135,10 @@ Deno.serve(async (req: Request) => {
     tasks_list: 30,
     task_submit: 5,
     admin_list_task_submissions: 30,
-    admin_review_task_submission: 10
+    admin_review_task_submission: 10,
+    wallet_challenge: 5,
+    wallet_verify: 5,
+    wallet_status: 30
   };
   const { data: allowed, error: rateLimitError } = await db.rpc("pxs_consume_api_rate_limit", {
     p_user_id: user.id,
@@ -349,6 +363,66 @@ Deno.serve(async (req: Request) => {
   }
 
   try {
+    if (action === "wallet_status") {
+      const { data, error } = await db.from("wallet_bindings")
+        .select("id,wallet_address,chain_id,verification_method,verified_at,is_primary")
+        .eq("user_id", user.id).order("verified_at", { ascending: false });
+      if (error) return json({ error: "Could not load verified wallet bindings" }, 500, origin);
+      return json({ wallets: data ?? [], token_issued: false }, 200, origin);
+    }
+    if (action === "wallet_challenge") {
+      const walletAddress = String(body.wallet_address).toLowerCase();
+      const chainId = Number(body.chain_id);
+      const nonceBytes = new Uint8Array(32);
+      crypto.getRandomValues(nonceBytes);
+      const nonce = Array.from(nonceBytes, (value) => value.toString(16).padStart(2, "0")).join("");
+      const issuedAt = new Date();
+      const expiresAt = new Date(issuedAt.getTime() + 5 * 60 * 1000);
+      const message = [
+        "PXS Wallet Ownership Verification",
+        `Domain: ${new URL(origin!).host}`,
+        `URI: ${origin}`,
+        `Account: ${user.id}`,
+        `Wallet: ${walletAddress}`,
+        `Chain ID: ${chainId}`,
+        `Nonce: ${nonce}`,
+        `Issued At: ${issuedAt.toISOString()}`,
+        `Expiration Time: ${expiresAt.toISOString()}`,
+        "Purpose: Link this wallet to your PXS account. This signature does not authorize token transfers."
+      ].join("\n");
+      const { data, error } = await db.from("wallet_binding_challenges").insert({
+        user_id: user.id, wallet_address: walletAddress, chain_id: chainId,
+        origin, nonce, message, expires_at: expiresAt.toISOString()
+      }).select("id,expires_at").single();
+      if (error) return json({ error: "Could not create a wallet verification challenge" }, 500, origin);
+      return json({ challenge_id: data.id, message, expires_at: data.expires_at, wallet_address: walletAddress, chain_id: chainId }, 200, origin);
+    }
+    if (action === "wallet_verify") {
+      const { data: challenge, error: challengeError } = await db.from("wallet_binding_challenges")
+        .select("id,user_id,wallet_address,chain_id,origin,nonce,message,expires_at,consumed_at")
+        .eq("id", body.challenge_id).eq("user_id", user.id).maybeSingle();
+      if (challengeError) return json({ error: "Could not load wallet challenge" }, 500, origin);
+      if (!challenge || challenge.consumed_at || Date.parse(challenge.expires_at) <= Date.now() || challenge.origin !== origin) {
+        return json({ error: "Wallet challenge is invalid, expired, or already used. Request a new challenge." }, 409, origin);
+      }
+      let recoveredAddress: string;
+      try { recoveredAddress = verifyMessage(challenge.message, String(body.signature)).toLowerCase(); }
+      catch { return json({ error: "Wallet signature could not be verified" }, 400, origin); }
+      if (recoveredAddress !== challenge.wallet_address) return json({ error: "Signature does not match the requested wallet address" }, 403, origin);
+      const { data, error } = await db.rpc("pxs_bind_verified_wallet", {
+        p_challenge_id: challenge.id, p_user_id: user.id,
+        p_wallet_address: challenge.wallet_address, p_chain_id: challenge.chain_id,
+        p_nonce: challenge.nonce, p_origin: challenge.origin, p_verification_method: "eip191"
+      });
+      if (error) {
+        const message = String(error.message || "");
+        if (message.includes("already linked") || message.includes("Wallet binding conflict")) return json({ error: "This wallet is already linked to another PXS account." }, 409, origin);
+        if (message.includes("invalid, expired, consumed")) return json({ error: "Wallet challenge expired or was already used. Request a new challenge." }, 409, origin);
+        return json({ error: "Could not save verified wallet binding" }, 400, origin);
+      }
+      const binding = Array.isArray(data) ? data[0] : null;
+      return json({ wallet: binding, verified: true, token_issued: false, transaction_sent: false }, 200, origin);
+    }
     if (action === "tasks_list") {
       const [taskResult, submissionResult] = await Promise.all([
         db.from("earning_tasks").select("id,task_code,title,description,task_type,instructions,quiz_question,reward_credits")
