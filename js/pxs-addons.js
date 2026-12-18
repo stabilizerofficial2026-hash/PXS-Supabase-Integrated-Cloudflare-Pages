@@ -92,12 +92,12 @@
       <section class="pxs-addon-stack">
         <article class="panel pxs-wallet-balance"><div><span class="eyebrow">OFF-CHAIN PARTICIPATION CREDITS</span><div class="pxs-wallet-value" id="pxsWalletCredits">0.00 <small>PXS_CREDIT</small></div><p class="pxs-body-copy">Non-transferable database credits · not ERC-20 tokens</p><div class="pxs-info-row"><span>Verified PXS token distributions</span><b id="pxsWalletTokens">0.00 PXS</b></div></div><img src="assets/logos/pxs-cube.webp" alt="PXS cube"></article>
         <article class="panel">
-          ${panelHead('EVM WALLET', 'Wallet connection', 'READ ONLY')}
+          ${panelHead('EVM WALLET', 'Wallet ownership', 'EIP-191 VERIFIED')}
           <div class="pxs-info-row"><span>Connection</span><b id="pxsEvmWalletStatus">Not connected</b></div>
           <div class="pxs-info-row"><span>Account</span><b id="pxsEvmWalletAddress">—</b></div>
           <div class="pxs-info-row"><span>Detected chain</span><b id="pxsEvmWalletChain">—</b></div>
           <button class="primary-btn pxs-addon-full" data-action="connect-wallet" id="pxsConnectWallet" type="button">Connect EVM wallet</button>
-          <p class="pxs-disclaimer">Read-only connection: requests your account address and chain ID only. No signatures, token approvals, transactions or transfers are requested. A detected chain does not confirm the PXS token contract.</p>
+          <p class="pxs-disclaimer">A one-time EIP-191 signature proves control of this address and links it to your signed-in PXS account. The signature is not a transaction: no gas, token approval or transfer is requested. Wallet binding alone does not confirm airdrop eligibility or the production token contract.</p>
         </article>
         <div class="pxs-wallet-actions"><button class="primary-btn" data-action="send" type="button">${icon('send')} Send</button><button class="outline-btn" data-action="receive" type="button">${icon('receive')} Receive</button></div>
         <article class="panel">${panelHead('TOKEN EXCHANGE', 'Swap PXS', 'PREVIEW')}<p class="pxs-body-copy">Review the token exchange interface. No live quote or swap service is connected.</p><button class="text-btn" data-page="swap" type="button">Open swap preview <span>→</span></button></article>
