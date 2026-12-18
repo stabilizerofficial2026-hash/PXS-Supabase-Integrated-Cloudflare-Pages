@@ -189,7 +189,9 @@ begin
     v_category := 'participation';
     v_points := floor(greatest(0,coalesce(v_elapsed,0))::numeric / 60) * v_config.participation_points_per_minute;
   elsif p_event_type='referral' then
-    select r.created_at into v_event_created from public.referrals r
+    select invitee_profile.created_at into v_event_created
+      from public.referrals r
+      join public.profiles invitee_profile on invitee_profile.id = r.invitee_id
       where r.id=p_reference_id and r.inviter_id=p_user_id and r.status='qualified';
     if not found or v_event_created < v_config.starts_at then
       return query select 0::numeric,'event_not_eligible',coalesce((select sum(points) from public.demo_reward_ledger where user_id=p_user_id),0);
