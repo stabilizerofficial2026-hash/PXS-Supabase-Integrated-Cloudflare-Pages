@@ -146,3 +146,16 @@ This is a frontend-only preview. Do not enter real credentials or wallet secrets
 - Task records are not PXS token balances and no transferable PXS is issued.
 - New task tables are RLS-enabled and restricted to the rewards service role; browser access remains blocked.
 - Rewards API is active at version 11. A signed-in end-to-end test is still required to verify mining and task submission from the live browser.
+
+
+## 2026-12-18 — v12 EIP-191 wallet binding
+
+### Delivered
+- Added five-minute, one-time challenges bound to PXS account, wallet, chain ID and exact allowed origin.
+- Added server-side EIP-191 signature verification and atomic wallet binding with replay protection.
+- Added global wallet uniqueness, primary-wallet handling and admin audit records.
+- Replaced the previous read-only wallet status with signature-verified ownership status; no transaction, gas or token approval is requested.
+
+### Airdrop readiness remains gated
+- Wallet ownership can now be proven, but no production mainnet token or distributor address is configured.
+- The documented Sepolia token is testnet-only. No production allocation snapshot, Merkle root, proof API or funded claim contract is enabled.
