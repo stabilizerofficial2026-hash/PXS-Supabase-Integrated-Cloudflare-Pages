@@ -237,7 +237,7 @@ Deno.serve(async (req: Request) => {
         }
         const result = Array.isArray(data) ? data[0] : null;
         let demoReward = null;
-        if (body.status === "approved" && result?.changed) {
+        if (body.status === "approved") {
           const { data: awardRows, error: awardError } = await db.rpc("pxs_demo_award_event", {
             p_user_id: submissionOwner.user_id, p_event_type: "task", p_reference_id: body.submission_id
           });
@@ -302,7 +302,7 @@ Deno.serve(async (req: Request) => {
       const statusResult = Array.isArray(statusRows) ? statusRows[0] : null;
       if (!statusResult) return json({ error: "Referral status update returned no record" }, 500, origin);
       let demoReward = null;
-      if (targetStatus === "qualified" && statusResult.changed) {
+      if (targetStatus === "qualified" && statusResult.status === "qualified") {
         const { data: awardRows, error: awardError } = await db.rpc("pxs_demo_award_event", {
           p_user_id: statusResult.inviter_id, p_event_type: "referral", p_reference_id: referralId
         });
