@@ -358,7 +358,10 @@ Deno.serve(async (req: Request) => {
       id: user.id,
       display_name: displayName,
       referral_code: authProfile.referral_code,
-      referred_by: referredBy
+      referred_by: referredBy,
+      ...(user.created_at && !Number.isNaN(Date.parse(user.created_at))
+        ? { created_at: new Date(user.created_at).toISOString() }
+        : {})
     },
     { onConflict: "id" }
   );
