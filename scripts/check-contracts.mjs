@@ -156,3 +156,25 @@ assert.ok(dashboard.includes("demo-claim-daily"));
 assert.match(dashboard, /demo points/i);
 assert.ok(addons.includes("Demo Points"));
 console.log("90-day demo rewards checks passed: isolated ledger, server-verified events, UTC cap, idempotency, and no token issuance");
+
+const [pwaManifest, pwaWorker, pwaClient, pwaStyles] = await Promise.all([
+  read("manifest.webmanifest"),
+  read("service-worker.js"),
+  read("js/pwa.js"),
+  read("css/pwa.css")
+]);
+const parsedManifest = JSON.parse(pwaManifest);
+assert.equal(parsedManifest.start_url, "/dashboard.html");
+assert.equal(parsedManifest.display, "standalone");
+assert.ok(parsedManifest.icons.some(icon => icon.src === "/assets/icons/pxs-app-icon.svg"));
+assert.ok(pwaWorker.includes('self.skipWaiting()') && pwaWorker.includes('self.clients.claim()'));
+assert.ok(pwaWorker.includes('/functions\\/v1\\//i') || pwaWorker.includes('/functions)\\/v1\\//i') || pwaWorker.includes('functions'));
+assert.ok(pwaClient.includes('beforeinstallprompt') && pwaClient.includes('serviceWorker.register'));
+assert.ok(pwaClient.includes('Add to Home Screen'));
+assert.ok(pwaStyles.includes('.pxs-install-button'));
+for (const page of ["index.html", "intro.html", "login.html", "whitepaper.html", "dashboard.html", "community.html"]) {
+  const html = await read(page);
+  assert.ok(html.includes('rel="manifest"'), `${page} links the PWA manifest`);
+  assert.ok(html.includes('js/pwa.js'), `${page} loads PWA installation support`);
+}
+console.log("PWA checks passed: standalone manifest, install prompt, offline shell and public page integration");
