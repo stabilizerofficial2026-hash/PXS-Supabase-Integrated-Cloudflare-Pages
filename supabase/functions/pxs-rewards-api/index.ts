@@ -74,7 +74,7 @@ Deno.serve(async (req: Request) => {
   }
 
   const action = typeof body.action === "string" ? body.action : "";
-  const allowedActions = new Set(["dashboard", "start", "complete", "cancel", "claim_daily", "tasks_list", "task_submit", "wallet_challenge", "wallet_verify", "wallet_status", "admin_overview", "admin_list_referrals", "admin_qualify_referral", "admin_reject_referral", "admin_list_task_submissions", "admin_review_task_submission"]);
+  const allowedActions = new Set(["dashboard", "start", "complete", "cancel", "claim_daily", "tasks_list", "task_submit", "wallet_challenge", "wallet_verify", "wallet_status", "admin_overview", "admin_list_referrals", "admin_qualify_referral", "admin_reject_referral", "admin_list_task_submissions", "admin_review_task_submission", "demo_claim_daily"]);
   if (!allowedActions.has(action)) return json({ error: "Unknown action" }, 400, origin);
   if ((action === "admin_qualify_referral" || action === "admin_reject_referral") &&
       (typeof body.referral_id !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(body.referral_id))) {
@@ -138,7 +138,8 @@ Deno.serve(async (req: Request) => {
     admin_review_task_submission: 10,
     wallet_challenge: 5,
     wallet_verify: 5,
-    wallet_status: 30
+    wallet_status: 30,
+    demo_claim_daily: 3
   };
   const { data: allowed, error: rateLimitError } = await db.rpc("pxs_consume_api_rate_limit", {
     p_user_id: user.id,
@@ -221,6 +222,9 @@ Deno.serve(async (req: Request) => {
       if (action === "admin_review_task_submission") {
         const note = typeof body.note === "string" ? body.note.trim() : null;
         if (note && note.length > 500) return json({ error: "Review note must be 500 characters or fewer" }, 400, origin);
+        const { data: submissionOwner, error: ownerError } = await db.from("task_submissions")
+          .select("user_id").eq("id", body.submission_id).maybeSingle();
+        if (ownerError || !submissionOwner) return json({ error: "Could not load task submission owner" }, 404, origin);
         const { data, error } = await db.rpc("pxs_review_task_submission", {
           p_actor_id: user.id, p_submission_id: body.submission_id,
           p_status: body.status, p_note: note || null
@@ -232,7 +236,15 @@ Deno.serve(async (req: Request) => {
           return json({ error: "Could not save task review" }, 400, origin);
         }
         const result = Array.isArray(data) ? data[0] : null;
-        return json({ review: result, token_issued: false }, 200, origin);
+        let demoReward = null;
+        if (body.status === "approved" && result?.changed) {
+          const { data: awardRows, error: awardError } = await db.rpc("pxs_demo_award_event", {
+            p_user_id: submissionOwner.user_id, p_event_type: "task", p_reference_id: body.submission_id
+          });
+          if (awardError) return json({ error: "Task was approved, but demo points could not be recorded. Contact support with this submission ID." }, 503, origin);
+          demoReward = Array.isArray(awardRows) ? awardRows[0] : null;
+        }
+        return json({ review: result, demo_reward: demoReward, token_issued: false }, 200, origin);
       }
 
       if (action === "admin_list_referrals") {
@@ -289,10 +301,19 @@ Deno.serve(async (req: Request) => {
       }
       const statusResult = Array.isArray(statusRows) ? statusRows[0] : null;
       if (!statusResult) return json({ error: "Referral status update returned no record" }, 500, origin);
+      let demoReward = null;
+      if (targetStatus === "qualified" && statusResult.changed) {
+        const { data: awardRows, error: awardError } = await db.rpc("pxs_demo_award_event", {
+          p_user_id: statusResult.inviter_id, p_event_type: "referral", p_reference_id: referralId
+        });
+        if (awardError) return json({ error: "Referral was qualified, but demo points could not be recorded. Contact support with this referral ID." }, 503, origin);
+        demoReward = Array.isArray(awardRows) ? awardRows[0] : null;
+      }
       return json({
         referral: statusResult,
         unchanged: !statusResult.changed,
         credits_issued: 0,
+        demo_reward: demoReward,
         token_issued: false
       }, 200, origin);
     } catch {
@@ -363,6 +384,11 @@ Deno.serve(async (req: Request) => {
   }
 
   try {
+    if (action === "demo_claim_daily") {
+      const { data, error } = await db.rpc("pxs_demo_claim_daily", { p_user_id: user.id });
+      if (error) return json({ error: "Daily demo claim failed" }, 400, origin);
+      return json({ result: Array.isArray(data) ? data[0] : null, asset_type: "DEMO_POINTS", token_issued: false }, 200, origin);
+    }
     if (action === "wallet_status") {
       const { data, error } = await db.from("wallet_bindings")
         .select("id,wallet_address,chain_id,verification_method,verified_at,is_primary")
@@ -424,17 +450,22 @@ Deno.serve(async (req: Request) => {
       return json({ wallet: binding, verified: true, token_issued: false, transaction_sent: false }, 200, origin);
     }
     if (action === "tasks_list") {
-      const [taskResult, submissionResult] = await Promise.all([
+      const [taskResult, submissionResult, demoConfigResult] = await Promise.all([
         db.from("earning_tasks").select("id,task_code,title,description,task_type,instructions,quiz_question,reward_credits")
           .eq("is_active", true).order("created_at", { ascending: true }),
         db.from("task_submissions").select("id,task_id,status,credits_awarded,submitted_at,review_note")
-          .eq("user_id", user.id).order("submitted_at", { ascending: false })
+          .eq("user_id", user.id).order("submitted_at", { ascending: false }),
+        db.from("demo_program_config").select("enabled,starts_at,ends_at,quiz_points,feedback_points").eq("id", 1).maybeSingle()
       ]);
-      if (taskResult.error || submissionResult.error) return json({ error: "Could not load tasks" }, 500, origin);
+      if (taskResult.error || submissionResult.error || demoConfigResult.error) return json({ error: "Could not load tasks" }, 500, origin);
       const submissionMap = new Map((submissionResult.data ?? []).map((item) => [item.task_id, item]));
+      const demoConfig = demoConfigResult.data;
+      const demoActive = Boolean(demoConfig?.enabled && demoConfig.starts_at && demoConfig.ends_at &&
+        Date.parse(demoConfig.starts_at) <= Date.now() && Date.parse(demoConfig.ends_at) > Date.now());
       return json({ tasks: (taskResult.data ?? []).map((task) => ({
-        ...task, submission: submissionMap.get(task.id) ?? null
-      })), rewards_enabled: false, token_issued: false }, 200, origin);
+        ...task, submission: submissionMap.get(task.id) ?? null,
+        demo_points: demoActive ? Number(task.task_type === "quiz" ? demoConfig.quiz_points : demoConfig.feedback_points) : 0
+      })), demo_program_active: demoActive, rewards_enabled: false, token_issued: false }, 200, origin);
     }
     if (action === "task_submit") {
       const { data, error } = await db.rpc("pxs_submit_task", {
@@ -447,11 +478,22 @@ Deno.serve(async (req: Request) => {
         return json({ error: message.includes("characters") ? message : "Could not record this task submission" }, 400, origin);
       }
       const result = Array.isArray(data) ? data[0] : null;
-      return json({ submission: result, token_issued: false }, 200, origin);
+      let demoReward = null;
+      if (result?.submission_status === "approved" && result?.submission_id) {
+        const { data: awardRows, error: awardError } = await db.rpc("pxs_demo_award_event", {
+          p_user_id: user.id, p_event_type: "task", p_reference_id: result.submission_id
+        });
+        if (awardError) return json({ error: "Task was recorded, but demo points could not be recorded. Please refresh and contact support if this persists." }, 503, origin);
+        demoReward = Array.isArray(awardRows) ? awardRows[0] : null;
+      }
+      return json({ submission: result, demo_reward: demoReward, token_issued: false }, 200, origin);
     }
     if (action === "dashboard") {
       const { data, error } = await db.rpc("pxs_dashboard", { p_user_id: user.id });
       if (error) return json({ error: "Could not load rewards dashboard" }, 500, origin);
+      const { data: demoRewards, error: demoError } = await db.rpc("pxs_demo_get_summary", { p_user_id: user.id });
+      if (demoError) return json({ error: "Could not load community demo rewards" }, 500, origin);
+      data.demo_rewards = demoRewards || {};
       const { data: activeSession, error: sessionError } = await db
         .from("participation_sessions")
         .select("id,started_at,pow_required,pow_challenge,pow_difficulty_bits")
@@ -493,9 +535,14 @@ Deno.serve(async (req: Request) => {
         if (message.includes("Invalid proof-of-work nonce")) return json({ error: "The proof was not valid. Start a new session and try again." }, 400, origin);
         return json({ error: "Could not verify and complete the mining session" }, 400, origin);
       }
+      const proofResult = data?.[0] ?? null;
+      const { data: demoRows, error: demoError } = await db.rpc("pxs_demo_award_event", {
+        p_user_id: user.id, p_event_type: "participation", p_reference_id: body.session_id
+      });
+      if (demoError) return json({ error: "Proof verified, but demo points could not be recorded. Contact support with this session ID." }, 503, origin);
       return json({
-        result: data?.[0] ?? null, proof_verified: true,
-        asset_type: "PXS_CREDIT", token_issued: false, mining: true
+        result: proofResult, demo_reward: Array.isArray(demoRows) ? demoRows[0] : null,
+        proof_verified: true, asset_type: "PXS_CREDIT", token_issued: false, mining: true
       }, 200, origin);
     }
     if (action === "cancel") {
