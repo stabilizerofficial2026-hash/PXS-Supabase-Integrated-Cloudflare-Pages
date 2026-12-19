@@ -114,6 +114,7 @@
     } catch (error) { status(error.message,"error"); }
     finally { button.disabled = false; }
   }
+  root.addEventListener("click", event => { if (event.target.closest("#communityRefresh")) loadFeed(); });
   root.addEventListener("submit", event => {
     const postForm = event.target.closest("#communityPostForm");
     const replyForm = event.target.closest(".hub-reply-form");
