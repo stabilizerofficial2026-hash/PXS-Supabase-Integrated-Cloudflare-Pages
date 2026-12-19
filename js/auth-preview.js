@@ -75,7 +75,7 @@
     const code = String(error?.code || error?.error_code || '');
     const messageText = String(error?.message || '');
     if (code === 'over_email_send_rate_limit' || /email rate limit exceeded/i.test(messageText)) {
-      return 'PXS email limit reached. Supabase's built-in email service has a project-wide hourly sending limit. Please stop retrying and wait for the limit to reset, or ask the project owner to configure custom SMTP. This is an email-provider limit, not a problem with your password or referral code.';
+      return 'PXS email limit reached. Supabase\'s built-in email service has a project-wide hourly sending limit. Please stop retrying and wait for the limit to reset, or ask the project owner to configure custom SMTP. This is an email-provider limit, not a problem with your password or referral code.';
     }
     if (code === 'email_address_invalid') {
       return 'This email address was rejected by the email provider. Check the spelling and use a valid email address.';
