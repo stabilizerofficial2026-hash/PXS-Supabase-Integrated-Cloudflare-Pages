@@ -468,7 +468,7 @@ Deno.serve(async (req: Request) => {
       return json({ tasks: (taskResult.data ?? []).map((task) => ({
         ...task, submission: submissionMap.get(task.id) ?? null,
         demo_points: demoActive ? Number(task.task_type === "quiz" ? demoConfig?.quiz_points ?? 0 : demoConfig?.feedback_points ?? 0) : 0
-      })), demo_program_active: demoActive, rewards_enabled: false, token_issued: false }, 200, origin);
+      })), demo_program_active: demoActive, rewards_enabled: demoActive, token_issued: false }, 200, origin);
     }
     if (action === "task_submit") {
       const { data, error } = await db.rpc("pxs_submit_task", {
