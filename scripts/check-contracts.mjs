@@ -83,9 +83,9 @@ assert.ok(dashboard.includes("response.resumed"), "resumed sessions are clearly 
 assert.ok(addons.includes('id="pxsCancelMining"'), "proof-of-work view exposes a cancel-session control");
 assert.ok(dashboard.includes("Proof worker failed. Retry the proof search"), "worker errors give a recoverable UI state");
 assert.ok(powWorker.includes("crypto.subtle.digest") && powWorker.includes("SHA-256"), "worker performs the browser SHA-256 proof");
-const pwaWorker = await read("service-worker.js");
-assert.ok(pwaWorker.includes('"/js/pxs-pow-worker.js"'), "PWA precaches the proof worker script");
-assert.ok(pwaWorker.includes("pxs-shell-v6"), "PWA cache version changes when proof worker behavior changes");
+const serviceWorkerSource = await read("service-worker.js");
+assert.ok(serviceWorkerSource.includes('"/js/pxs-pow-worker.js"'), "PWA precaches the proof worker script");
+assert.ok(serviceWorkerSource.includes("pxs-shell-v6"), "PWA cache version changes when proof worker behavior changes");
 console.log("proof-of-work recovery checks passed: idempotent start, persisted challenge, worker retry, cancellation, and PWA precache");
 
 const settingsViewStart = addons.indexOf("settings: () => {");
