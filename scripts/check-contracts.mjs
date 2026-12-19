@@ -260,3 +260,13 @@ assert.ok(taskMigration.includes("extensions.digest("), "quiz verification calls
 console.log("Task database checks passed: pgcrypto digest is schema-qualified");
 
 // CI revalidation after PWA cache contract update.
+
+
+// Dashboard navigation regression: addons owns page routing and wallet connection.
+const sharedApp = await read("js/app.js");
+assert.ok(sharedApp.includes("window.notify = function notify"), "shared app script exposes the toast helper");
+assert.doesNotMatch(sharedApp, /addEventListener\(['"]click['"].*data-page|querySelectorAll\(['"]\[data-page\]/s, "shared app script must not compete with dashboard navigation");
+assert.doesNotMatch(sharedApp, /connectBtn|frontend preview/i, "shared app script must not replace the real wallet handler with a preview message");
+const dashboardAddons = await read("js/pxs-addons.js");
+assert.ok(dashboardAddons.includes("event.stopImmediatePropagation()"), "dashboard action router owns navigation and action events");
+console.log("dashboard navigation checks passed: one router, no false preview handler");
