@@ -32,7 +32,7 @@
       }
       if (mode === 'forgot') {
         const { error } = await client.auth.resetPasswordForEmail(email, {
-          redirectTo: `${location.origin}${location.pathname.replace(/login\\.html$/, 'login.html')}`
+          redirectTo: `${location.origin}${location.pathname.replace(/login\.html$/, 'login.html')}`
         });
         if (error) throw error;
         return { message: 'If the address is registered, a password reset email has been sent.' };
