@@ -450,7 +450,7 @@
       setText('pxsMiningHint', `Server verified proof ${String(result.proof_hash || '').slice(0,16)}… ${credited ? `Credited ${fmt(awarded)} PXS_CREDIT.` : 'No PXS_CREDIT was issued (policy disabled or session ineligible).'} No PXS tokens were issued.`);
       setText('pxsDemoTime', `${Math.floor(Number(result?.elapsed_seconds || 0) / 60)} min ${Number(result?.elapsed_seconds || 0) % 60} sec`);
       const button = document.getElementById('pxsMiningToggle');
-      if (button) { button.dataset.action = 'participation-start'; button.textContent = 'Start mining'; button.disabled = false; }
+      if (button) { button.dataset.action = 'participation-start'; button.textContent = 'Start participation'; button.disabled = false; }
       const demoPoints = Number(response?.demo_reward?.points_awarded || 0);
       await refresh();
       toast(demoPoints > 0 ? `Proof verified. ${fmt(demoPoints)} points recorded. No PXS token was issued.` : (credited ? `Proof verified. ${fmt(awarded)} PXS_CREDIT credited.` : 'Proof verified. No points were issued because the program is inactive or the daily cap was reached.'));
