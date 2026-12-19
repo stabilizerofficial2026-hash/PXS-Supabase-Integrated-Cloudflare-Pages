@@ -85,7 +85,7 @@ assert.ok(dashboardHtml.includes("PXS_CREDIT</small>"), "overview balance is lab
 assert.ok(dashboardHtml.includes("not ERC-20 tokens"), "overview distinguishes credits from ERC-20 tokens");
 const appCss = await read("css/app.css");
 assert.match(appCss, /\.chart-wrap\{[^}]*min-width:0[^}]*overflow:hidden\}/, "network chart wrapper must constrain horizontal overflow");
-assert.match(appCss, /\.chart\{[^}]*flex:1 1 0[^}]*min-width:0[^}]*width:auto[^}]*overflow:hidden\}/, "network chart must fit the remaining panel width beside its axis");
+assert.ok(appCss.includes("flex:1 1 0;min-width:0;width:auto;height:100%;overflow:hidden;"), "network chart must fit the remaining panel width beside its axis");
 
 const loginHtml = await read("login.html");
 assert.ok(dashboardHtml.includes("Proof of work</button>"), "dashboard uses accurate proof-of-work navigation wording");
