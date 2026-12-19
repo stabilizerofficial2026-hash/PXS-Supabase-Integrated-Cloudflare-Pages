@@ -252,3 +252,9 @@ assert.ok(taskDashboard.includes("submitTask(form.dataset.taskCode, button, form
 assert.ok(taskDashboard.includes("const canResubmit = task.task_type === 'manual' && status === 'rejected'"), "rejected feedback can be revised and resubmitted");
 assert.ok(taskCss.includes(".pxs-task-form .pxs-task-field textarea"), "task feedback field has explicit touch/editable styling");
 console.log("Task form checks passed: editable fields, native submit and feedback revision flow");
+
+
+// The task RPC pins its search_path; pgcrypto must be schema-qualified.
+const taskMigration = await read("supabase/migrations/20261219064200_pxs_task_quiz_digest_schema_fix.sql");
+assert.ok(taskMigration.includes("extensions.digest("), "quiz verification calls pgcrypto through the extensions schema");
+console.log("Task database checks passed: pgcrypto digest is schema-qualified");
