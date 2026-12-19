@@ -18,7 +18,7 @@
 
   const pageInfo = {
     overview: ['Your innovation hub.', 'A unified view of your PXS participation and account activity.'],
-    mining: ['Mining node.', 'Start a server-verified browser proof session.'],
+    mining: ['Proof-of-work participation.', 'Complete a server-verified browser challenge; this does not mine PXS tokens.'],
     tasks: ['Tasks & earn.', 'Complete verified PXS learning and community tasks.'],
     nodes: ['PXS nodes.', 'Review node information and deployment availability.'],
     rewards: ['Reward center.', 'Review your daily base, participation and referral reward categories.'],
@@ -53,11 +53,11 @@
     mining: () => `
       <section class="pxs-addon-stack">
         <article class="panel pxs-addon-feature">
-          ${panelHead('PXS PROOF-OF-WORK', 'Browser mining session', 'SHA-256 · PRE-LAUNCH')}
-          <div class="pxs-mining-status"><div><span class="eyebrow">MINING SESSION STATUS</span><h2 id="pxsMiningStatus">Ready to mine</h2><p>A browser worker solves a server-issued SHA-256 challenge. The server independently verifies the submitted proof.</p></div><span class="status-warn"><i></i> OFF-CHAIN CREDITS</span></div>
-          <div class="pxs-mining-center"><div class="pxs-progress-ring" id="pxsMiningRing"><span id="pxsMiningProgress">PoW</span></div><b id="pxsProofStatus">No active proof</b><small id="pxsMiningHint">Start mining to receive a unique challenge. Keep the session open for at least five minutes.</small></div>
+          ${panelHead('PXS PROOF-OF-WORK', 'Browser proof-of-work session', 'SHA-256 · PRE-LAUNCH')}
+          <div class="pxs-mining-status"><div><span class="eyebrow">PARTICIPATION STATUS</span><h2 id="pxsMiningStatus">Ready to participate</h2><p>A browser worker solves a server-issued SHA-256 challenge. The server independently verifies the submitted proof.</p></div><span class="status-warn"><i></i> OFF-CHAIN CREDITS</span></div>
+          <div class="pxs-mining-center"><div class="pxs-progress-ring" id="pxsMiningRing"><span id="pxsMiningProgress">PoW</span></div><b id="pxsProofStatus">No active proof</b><small id="pxsMiningHint">Start a participation session to receive a unique challenge. Keep the session open for at least five minutes.</small></div>
           <div class="pxs-addon-metrics"><div><span>LOCAL HASHRATE</span><b id="pxsHashrate">—</b></div><div><span>SESSION TIME</span><b id="pxsDemoTime">—</b></div><div><span>POINT RATE</span><b id="pxsRewardRate">Program inactive</b></div></div>
-          <button class="primary-btn pxs-addon-full" id="pxsMiningToggle" data-action="participation-start" type="button">Start mining</button>
+          <button class="primary-btn pxs-addon-full" id="pxsMiningToggle" data-action="participation-start" type="button">Start participation</button>
           <button class="text-btn" type="button" data-page="rewards">Open Community Points →</button>
           <p class="pxs-disclaimer">The browser computes a SHA-256 participation proof that the server verifies. Hashrate is local telemetry, not a consensus-network statistic. Community Points are separate from PXS_CREDIT and PXS_TOKEN; no real token is issued.</p>
         </article>
@@ -159,7 +159,7 @@
           <article class="panel">${panelHead('TOKEN INFORMATION', 'PXS token', 'PREVIEW')}<div class="pxs-info-row"><span>Token balance</span><b>Not connected</b></div><div class="pxs-info-row"><span>Market price</span><b>Unavailable</b></div><div class="pxs-info-row"><span>Market data</span><b>Not connected</b></div></article>
           <article class="panel">${panelHead('NETWORK INFORMATION', 'Network status', 'NOT DEPLOYED')}<p class="pxs-body-copy">Blockchain network details, token contract information and market data have not been connected to this prototype.</p></article>
         </div>
-        <article class="panel">${panelHead('ECOSYSTEM AREAS', 'Explore PXS', 'INTERFACE PREVIEW')}<div class="pxs-ecosystem-grid"><button data-page="mining" type="button">${icon('pickaxe')}<b>Mining</b><small>Node participation</small></button><button data-page="wallet" type="button">${icon('wallet')}<b>Wallet</b><small>Token interface</small></button><button data-page="rewards" type="button">${icon('gift')}<b>Rewards</b><small>Reward history</small></button><button data-page="analytics" type="button">${icon('analytics')}<b>Analytics</b><small>Network metrics</small></button></div></article>
+        <article class="panel">${panelHead('ECOSYSTEM AREAS', 'Explore PXS', 'INTERFACE PREVIEW')}<div class="pxs-ecosystem-grid"><button data-page="mining" type="button">${icon('pickaxe')}<b>Proof of work</b><small>Server-verified participation</small></button><button data-page="wallet" type="button">${icon('wallet')}<b>Wallet</b><small>Token interface</small></button><button data-page="rewards" type="button">${icon('gift')}<b>Rewards</b><small>Reward history</small></button><button data-page="analytics" type="button">${icon('analytics')}<b>Analytics</b><small>Network metrics</small></button></div></article>
         <article class="panel">${panelHead('STRATEGY & RESEARCH', 'PAX SILICA concept paper', 'CONCEPT DOCUMENT')}<p class="pxs-body-copy">Read the supplied proposal covering strategic resources, advanced manufacturing, digital trade, financial infrastructure, governance, and risk.</p><a class="primary-btn pxs-modal-link" href="whitepaper.html">Read ecosystem concept paper <span aria-hidden="true">→</span></a><p class="pxs-disclaimer">The concept paper is a proposal only. It does not imply endorsement or authorization by the international Pax Silica initiative, governments, regulators, or institutions.</p></article>
       </section>`,
 
