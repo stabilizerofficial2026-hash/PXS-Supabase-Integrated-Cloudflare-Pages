@@ -56,6 +56,7 @@
   }
   async function loadFeed(quiet = false) {
     if (busy) return;
+    busy = true;
     if (!quiet) status("Loading community posts…");
     try {
       const data = await api("feed");
@@ -63,7 +64,7 @@
       if (!quiet) status("Community feed updated " + time(data.refreshed_at));
     } catch (error) {
       if (!quiet) status(error.message, "error");
-    }
+    } finally { busy = false; }
   }
   async function loadModeration() {
     const panel = $("#communityModeration");
