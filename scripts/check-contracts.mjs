@@ -85,7 +85,7 @@ assert.ok(dashboard.includes("Proof worker failed. Retry the proof search"), "wo
 assert.ok(powWorker.includes("crypto.subtle.digest") && powWorker.includes("SHA-256"), "worker performs the browser SHA-256 proof");
 const serviceWorkerSource = await read("service-worker.js");
 assert.ok(serviceWorkerSource.includes('"/js/pxs-pow-worker.js"'), "PWA precaches the proof worker script");
-assert.ok(serviceWorkerSource.includes("pxs-shell-v8"), "PWA cache version changes when proof worker behavior changes");
+assert.ok(serviceWorkerSource.includes("pxs-shell-v9"), "PWA cache version changes when proof worker behavior changes");
 console.log("proof-of-work recovery checks passed: idempotent start, persisted challenge, worker retry, cancellation, and PWA precache");
 
 const settingsViewStart = addons.indexOf("settings: () => {");
@@ -270,3 +270,21 @@ assert.doesNotMatch(sharedApp, /connectBtn|frontend preview/i, "shared app scrip
 const dashboardAddons = await read("js/pxs-addons.js");
 assert.ok(dashboardAddons.includes("event.stopImmediatePropagation()"), "dashboard action router owns navigation and action events");
 console.log("dashboard navigation checks passed: one router, no false preview handler");
+
+
+const communityHtml = await read("community.html");
+const communityUi = await read("js/community-hub.js");
+const communityApi = await read("supabase/functions/pxs-community-api/index.ts");
+const communityMigration = await read("supabase/migrations/20261219090000_community_hub_core.sql");
+const communityRateMigration = await read("supabase/migrations/20261219091000_community_rate_limit_actions.sql");
+assert.ok(communityHtml.includes('id="communityHub"') && communityHtml.includes('/js/community-hub.js'), "Community page mounts the authenticated hub");
+assert.ok(communityUi.includes('api("create_post"') && communityUi.includes('api("create_comment"'), "members can publish posts and replies");
+assert.ok(communityUi.includes('api("report_content"') && communityUi.includes('api("admin_moderate_content"'), "reports and moderation controls are wired");
+assert.ok(communityUi.includes("setInterval") && communityUi.includes("20000"), "community feed refreshes automatically");
+assert.ok(communityApi.includes('AUTH_URL+"/auth/v1/user"') && communityApi.includes('Authorization:auth'), "Community API validates the A-issued access token");
+assert.ok(communityApi.includes('Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")'), "service role remains server-only");
+assert.ok(communityApi.includes('["owner","admin"]'), "only owner/admin roles can moderate");
+assert.ok(communityApi.includes('pxs_consume_api_rate_limit'), "Community API enforces server-side rate limits");
+assert.ok(communityMigration.includes("enable row level security") && communityMigration.includes("revoke all on table public.community_posts from anon, authenticated"), "community tables are RLS protected and not directly exposed to members");
+assert.ok(communityRateMigration.includes("community_admin_moderate_content"), "rate limiter permits the bounded Community actions");
+console.log("community hub contract checks passed: authenticated posts/replies, reports, moderation, rate limits, RLS, and server-only service role");
