@@ -3,7 +3,7 @@
 
   // The dashboard navigation and actions are owned by js/pxs-addons.js.
   // Keep this file limited to the shared toast helper so two handlers cannot
-  // race to overwrite page titles or show false "frontend preview" messages.
+  // race to overwrite page titles or display misleading notifications.
   const toast = document.getElementById('toast');
   let toastTimer;
 
