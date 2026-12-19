@@ -44,6 +44,22 @@
       <div class="community-notice"><strong>Pre-launch transparency</strong><span>This is a community pre-launch program. Browser proof-of-work verifies participation; it is not consensus mining or PXS token mining. Community Points are separate from PXS_CREDIT and PXS_TOKEN, have no monetary value, cannot be withdrawn or transferred, and will not automatically convert into tokens.</span></div>
     </section>
 
+    <section class="community-section community-hub-live" id="communityHub">
+      <div class="community-section-heading"><span class="community-kicker">MEMBER COMMUNITY</span><h2>Community Hub</h2><p>Share useful updates, ask questions and help improve PXS. Posts and replies are visible to signed-in community members.</p></div>
+      <div id="communityStatus" class="hub-status" role="status" aria-live="polite">Checking your PXS account…</div>
+      <div id="communitySignIn" class="hub-signin" hidden><b>Sign in to participate</b><span>Your account is required to publish posts, reply and report content.</span><a class="primary-btn" href="login.html">Sign in to PXS ↗</a></div>
+      <div id="communityMemberArea" hidden>
+        <div class="hub-composer">
+          <div class="hub-composer-top"><div class="hub-avatar">P</div><div><b id="communityMemberName">PXS Member</b><small>Posting as your authenticated PXS account</small></div></div>
+          <form id="communityPostForm"><label class="sr-only" for="communityPostBody">Write a community post</label><textarea id="communityPostBody" name="body" rows="4" maxlength="2000" minlength="1" placeholder="Share an update, question, suggestion or useful idea…" required></textarea><div class="hub-compose-foot"><span>1–2,000 characters · Be respectful and constructive.</span><button type="submit">Publish post</button></div></form>
+        </div>
+        <div class="hub-feed-heading"><h3>Community discussion</h3><span>Refreshes automatically</span><button type="button" id="communityRefresh">Refresh</button></div>
+        <div id="communityFeed" class="hub-feed" aria-live="polite"><div class="hub-empty">Loading posts…</div></div>
+        <section id="communityModeration" class="hub-moderation" hidden><div class="hub-feed-heading"><h3>Moderation queue</h3><span>Owner / admin only</span></div><div id="communityReports"></div></section>
+      </div>
+      <div class="hub-safety-note"><b>Community rules</b><span>No spam, impersonation, personal data, threats, harassment, scams or promises of guaranteed financial returns. Posts can be hidden or removed by moderators. Community Points and PXS token balances are not awarded for posting or replying.</span></div>
+    </section>
+
     <section class="community-section">
       <div class="community-section-heading"><span class="community-kicker">HOW TO PARTICIPATE</span><h2>Make your time count.</h2><p>Help test the platform and make the experience better before final launch.</p></div>
       <div class="community-grid">
@@ -91,6 +107,10 @@
     </section>
   </main>
   <footer class="community-footer"><span>PXS INNOVATION TOKEN · PAX SILICA</span><span>Community testing · Not an offer of investment or guaranteed rewards</span></footer>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
+  <script src="/js/pxs-config.js"></script>
+  <script src="/js/pxs-auth.js"></script>
+  <script src="/js/community-hub.js"></script>
   <script src="/js/pwa.js"></script>
 </body>
 </html>

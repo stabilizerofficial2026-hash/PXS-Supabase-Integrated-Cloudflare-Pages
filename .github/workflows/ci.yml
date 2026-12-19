@@ -26,7 +26,7 @@ jobs:
         with:
           deno-version: v2.x
       - name: Type-check Supabase rewards Edge Function
-        run: deno check --node-modules-dir=auto supabase/functions/pxs-rewards-api/index.ts
+        run: deno check --node-modules-dir=auto supabase/functions/pxs-rewards-api/index.ts && deno check --node-modules-dir=auto supabase/functions/pxs-community-api/index.ts
       - name: Build Cloudflare Pages output
         run: npm run build
       - name: Verify build output

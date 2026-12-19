@@ -1,0 +1,192 @@
+(() => {
+  "use strict";
+  const root = document.getElementById("communityHub");
+  if (!root) return;
+  const config = window.PXS_SUPABASE_CONFIG || {};
+  const auth = window.PXSAuth;
+  const $ = (selector, parent = root) => parent.querySelector(selector);
+  const esc = (value) => String(value ?? "").replace(/[&<>"']/g, ch => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[ch]));
+  let session = null;
+  let busy = false;
+  let refreshTimer = null;
+
+  function status(message, kind = "info") {
+    const node = $("#communityStatus");
+    if (node) { node.textContent = message; node.dataset.kind = kind; }
+  }
+  async function api(action, values = {}) {
+    if (!session?.access_token) throw new Error("Sign in to use the Community Hub.");
+    const response = await fetch(config.rewardsUrl + "/functions/v1/pxs-community-api", {
+      method:"POST",
+      headers:{
+        "Content-Type":"application/json",
+        "apikey":config.rewardsKey,
+        "Authorization":"Bearer " + session.access_token
+      },
+      body:JSON.stringify({action,...values})
+    });
+    let data = {};
+    try { data = await response.json(); } catch (_) {}
+    if (!response.ok) throw new Error(data.error || "Community request failed.");
+    return data;
+  }
+  function time(value) {
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? "" : date.toLocaleString([], {dateStyle:"medium",timeStyle:"short"});
+  }
+  function renderFeed(posts) {
+    const feed = $("#communityFeed");
+    if (!feed) return;
+    if (!posts.length) {
+      feed.innerHTML = '<div class="hub-empty"><b>No posts yet</b><span>Start the conversation with a useful update, question or idea.</span></div>';
+      return;
+    }
+    feed.innerHTML = posts.map(post => `
+      <article class="hub-post" data-post-id="${esc(post.id)}">
+        <div class="hub-post-head"><div class="hub-avatar">${esc((post.member_name || "P").trim().charAt(0).toUpperCase())}</div><div class="hub-author"><b>${esc(post.member_name || "PXS Member")}</b><time>${esc(time(post.created_at))}</time></div><button class="hub-report" type="button" data-report-type="post" data-report-id="${esc(post.id)}">Report</button></div>
+        <p class="hub-post-body">${esc(post.body)}</p>
+        <div class="hub-post-foot"><span>${post.comments.length} ${post.comments.length === 1 ? "reply" : "replies"}</span>${post.user_id === session.user.id ? '<button type="button" class="hub-delete" data-delete-post="' + esc(post.id) + '">Remove your post</button>' : ""}</div>
+        <div class="hub-comments">${post.comments.map(comment => `
+          <div class="hub-comment"><div class="hub-comment-head"><b>${esc(comment.member_name || "PXS Member")}</b><time>${esc(time(comment.created_at))}</time><button class="hub-report" type="button" data-report-type="comment" data-report-id="${esc(comment.id)}">Report</button></div><p>${esc(comment.body)}</p></div>
+        `).join("")}</div>
+        <form class="hub-reply-form" data-reply-post="${esc(post.id)}"><label class="sr-only" for="reply-${esc(post.id)}">Write a reply</label><input id="reply-${esc(post.id)}" name="body" maxlength="1000" placeholder="Write a thoughtful reply…" required><button type="submit">Reply</button></form>
+      </article>`).join("");
+  }
+  async function loadFeed(quiet = false) {
+    if (busy) return;
+    busy = true;
+    if (!quiet) status("Loading community posts…");
+    try {
+      const data = await api("feed");
+      renderFeed(data.posts || []);
+      if (!quiet) status("Community feed updated " + time(data.refreshed_at));
+    } catch (error) {
+      if (!quiet) status(error.message, "error");
+    } finally { busy = false; }
+  }
+  async function loadModeration() {
+    const panel = $("#communityModeration");
+    try {
+      const data = await api("admin_reports");
+      panel.hidden = false;
+      const reports = data.reports || [];
+      $("#communityReports").innerHTML = reports.length ? reports.map(report => `
+        <article class="hub-report-card" data-report-card="${esc(report.id)}">
+          <div><b>${esc(report.target_type)} reported by ${esc(report.reporter_name)}</b><time>${esc(time(report.created_at))}</time></div>
+          <p>${esc(report.reason)}</p>
+          <div class="hub-mod-actions">
+            <button type="button" data-mod-hide data-target-type="${esc(report.target_type)}" data-target-id="${esc(report.target_id)}" data-report-id="${esc(report.id)}">Hide content</button>
+            <button type="button" data-mod-remove data-target-type="${esc(report.target_type)}" data-target-id="${esc(report.target_id)}" data-report-id="${esc(report.id)}">Remove content</button>
+            <button type="button" data-mod-dismiss data-report-id="${esc(report.id)}">Dismiss report</button>
+          </div>
+        </article>`).join("") : '<div class="hub-empty"><b>No open reports</b><span>Reported content will appear here for review.</span></div>';
+    } catch (error) {
+      if (!/administrator|access is required/i.test(error.message)) status(error.message, "error");
+    }
+  }
+  async function submitPost(form) {
+    const field = form.elements.body;
+    const body = field.value.trim();
+    if (!body) return;
+    const button = form.querySelector("button[type=submit]");
+    button.disabled = true; button.textContent = "Publishing…";
+    try {
+      await api("create_post",{body});
+      field.value = "";
+      status("Your post has been published.");
+      await loadFeed(true);
+    } catch (error) { status(error.message,"error"); }
+    finally { button.disabled = false; button.textContent = "Publish post"; }
+  }
+  async function submitReply(form) {
+    const postId = form.dataset.replyPost;
+    const field = form.elements.body;
+    const body = field.value.trim();
+    if (!body) return;
+    const button = form.querySelector("button[type=submit]");
+    button.disabled = true;
+    try {
+      await api("create_comment",{post_id:postId,body});
+      field.value = "";
+      status("Your reply has been added.");
+      await loadFeed(true);
+    } catch (error) { status(error.message,"error"); }
+    finally { button.disabled = false; }
+  }
+  root.addEventListener("click", event => { if (event.target.closest("#communityRefresh")) loadFeed(); });
+  root.addEventListener("submit", event => {
+    const postForm = event.target.closest("#communityPostForm");
+    const replyForm = event.target.closest(".hub-reply-form");
+    if (postForm) { event.preventDefault(); submitPost(postForm); }
+    if (replyForm) { event.preventDefault(); submitReply(replyForm); }
+  });
+  root.addEventListener("click", async event => {
+    const report = event.target.closest("[data-report-id][data-report-type]");
+    const remove = event.target.closest("[data-delete-post]");
+    const hide = event.target.closest("[data-mod-hide]");
+    const deleteContent = event.target.closest("[data-mod-remove]");
+    const dismiss = event.target.closest("[data-mod-dismiss]");
+    try {
+      if (report) {
+        const reason = window.prompt("Briefly explain why this content should be reviewed (10–500 characters):");
+        if (reason === null) return;
+        if (reason.trim().length < 10 || reason.trim().length > 500) throw new Error("Report reason must be 10–500 characters.");
+        await api("report_content",{target_type:report.dataset.reportType,target_id:report.dataset.reportId,reason});
+        status("Report submitted to the moderation queue.");
+      } else if (remove) {
+        if (!window.confirm("Remove this post from the community feed?")) return;
+        await api("delete_own_post",{post_id:remove.dataset.deletePost});
+        status("Your post has been removed.");
+        await loadFeed(true);
+      } else if (hide || deleteContent) {
+        const button = hide || deleteContent;
+        const statusValue = hide ? "hidden" : "removed";
+        await api("admin_moderate_content",{target_type:button.dataset.targetType,target_id:button.dataset.targetId,status:statusValue});
+        await api("admin_resolve_report",{report_id:button.dataset.reportId,status:"reviewed"});
+        status("Content moderation decision saved.");
+        await loadModeration(); await loadFeed(true);
+      } else if (dismiss) {
+        await api("admin_resolve_report",{report_id:dismiss.dataset.reportId,status:"dismissed"});
+        status("Report dismissed.");
+        await loadModeration();
+      }
+    } catch (error) { status(error.message,"error"); }
+  });
+
+  async function start() {
+    if (!auth?.configured || !config.rewardsUrl || !config.rewardsKey) {
+      $("#communitySignIn").hidden = false;
+      status("Community service configuration is incomplete.","error");
+      return;
+    }
+    try {
+      const {data,error} = await auth.getSession();
+      if (error) throw error;
+      session = data?.session || null;
+      if (!session) {
+        $("#communitySignIn").hidden = false;
+        status("Sign in to publish posts, reply and report content.");
+        return;
+      }
+      $("#communityMemberArea").hidden = false;
+      $("#communityMemberName").textContent = session.user?.user_metadata?.display_name ||
+        session.user?.user_metadata?.full_name || session.user?.email?.split("@")[0] || "PXS Member";
+      await loadFeed();
+      await loadModeration();
+      refreshTimer = window.setInterval(() => {
+        if (!document.hidden) loadFeed(true);
+      }, 20000);
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden) { loadFeed(true); loadModeration(); }
+      });
+      auth.client.auth.onAuthStateChange((_event,nextSession) => {
+        session = nextSession;
+        if (!session) location.href = "login.html";
+      });
+    } catch (error) { status(error.message || "Could not initialize Community Hub.","error"); }
+  }
+  start();
+  window.addEventListener("pagehide", () => { if (refreshTimer) clearInterval(refreshTimer); });
+})();
