@@ -427,3 +427,7 @@ a:focus-visible {
 /* 90-day demo points UI */
 .pxs-demo-ledger .pxs-info-row small{display:block;color:#7895af;font-size:9px;margin-top:4px}
 #pxsDemoCountdown{font-variant-numeric:tabular-nums}
+
+/* The browser's native hidden rule can be overridden by button display styles. */
+#pxsCancelMining[hidden] { display: none !important; }
+#pxsCancelMining { display: inline-flex; margin: 8px auto 0; color: #ffb6a8; }
