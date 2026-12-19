@@ -27,12 +27,12 @@
         try { sessionStorage.removeItem('pxs_pending_referral'); } catch (_) {}
         return { message: data.session
           ? 'Account created. You are signed in.'
-          : 'Account created. Check your email to confirm your account.' ,
+          : 'If this address can be registered, check your inbox for a confirmation email. If you already have an account, log in or use Forgot password.',
           redirect: Boolean(data.session) };
       }
       if (mode === 'forgot') {
         const { error } = await client.auth.resetPasswordForEmail(email, {
-          redirectTo: `${location.origin}${location.pathname.replace(/login\.html$/, 'login.html')}`
+          redirectTo: `${location.origin}${location.pathname.replace(/login\\.html$/, 'login.html')}`
         });
         if (error) throw error;
         return { message: 'If the address is registered, a password reset email has been sent.' };
