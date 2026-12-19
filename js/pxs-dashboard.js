@@ -254,22 +254,40 @@
       host.innerHTML = tasks.map(task => {
         const submission = task.submission;
         const status = submission?.status || 'available';
-        const done = Boolean(submission);
-        const statusLabel = status === 'approved' ? 'Completed' : status === 'submitted' ? 'Under review' : status === 'rejected' ? 'Reviewed · not approved' : 'Available';
+        const canResubmit = task.task_type === 'manual' && status === 'rejected';
+        const done = Boolean(submission) && !canResubmit;
+        const statusLabel = status === 'approved' ? 'Completed' : status === 'submitted' ? 'Under review' : canResubmit ? 'Revision requested' : 'Available';
+        const taskCode = escapeHtml(task.task_code);
         const responseField = task.task_type === 'quiz'
-          ? '<label class="pxs-task-field"><span>Your answer</span><input id="pxsTaskResponse_' + escapeHtml(task.task_code) + '" class="pxs-input" maxlength="1000" autocomplete="off" placeholder="Type your answer" ' + (done ? 'disabled' : '') + '></label>'
-          : '<label class="pxs-task-field"><span>Your feedback</span><textarea id="pxsTaskResponse_' + escapeHtml(task.task_code) + '" class="pxs-input" rows="3" maxlength="1000" placeholder="Describe your suggestion or issue" ' + (done ? 'disabled' : '') + '></textarea></label>';
+          ? '<label class="pxs-task-field"><span>Your answer</span><input id="pxsTaskResponse_' + taskCode + '" name="response" class="pxs-input" type="text" inputmode="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="1000" required placeholder="Type your answer" ' + (done ? 'disabled' : '') + '></label>'
+          : '<label class="pxs-task-field"><span>Your feedback</span><textarea id="pxsTaskResponse_' + taskCode + '" name="response" class="pxs-input" rows="4" minlength="10" maxlength="1000" required autocomplete="off" autocapitalize="sentences" spellcheck="true" placeholder="Describe your suggestion or issue (at least 10 characters)" ' + (done ? 'disabled' : '') + '></textarea></label>';
         const question = task.quiz_question ? '<p class="pxs-task-question">' + escapeHtml(task.quiz_question) + '</p>' : '';
-        return '<article class="panel pxs-task-card"><div class="pxs-task-top"><div><span class="eyebrow">' + (task.task_type === 'quiz' ? 'KNOWLEDGE TASK' : 'COMMUNITY TASK') + '</span><h3>' + escapeHtml(task.title) + '</h3></div><span class="tag tag-muted">' + escapeHtml(statusLabel) + '</span></div><p class="pxs-body-copy">' + escapeHtml(task.description) + '</p><p class="pxs-task-instructions">' + escapeHtml(task.instructions) + '</p>' + question + responseField + '<div class="pxs-task-bottom"><span>' + (Number(task.demo_points) > 0 ? Number(task.demo_points) + ' points after verification' : 'Points currently unavailable') + '</span>' + (done ? '' : '<button class="primary-btn" type="button" data-action="task-submit" data-task-code="' + escapeHtml(task.task_code) + '">Submit task</button>') + '</div>' + (submission?.review_note ? '<p class="pxs-disclaimer">Review note: ' + escapeHtml(submission.review_note) + '</p>' : '') + '<p class="pxs-disclaimer">Community Points have no monetary value and are not PXS tokens.</p></article>';
+        return '<form class="panel pxs-task-card pxs-task-form" data-task-form data-task-code="' + taskCode + '" data-task-type="' + escapeHtml(task.task_type) + '" novalidate><div class="pxs-task-top"><div><span class="eyebrow">' + (task.task_type === 'quiz' ? 'KNOWLEDGE TASK' : 'COMMUNITY TASK') + '</span><h3>' + escapeHtml(task.title) + '</h3></div><span class="tag tag-muted">' + escapeHtml(statusLabel) + '</span></div><p class="pxs-body-copy">' + escapeHtml(task.description) + '</p><p class="pxs-task-instructions">' + escapeHtml(task.instructions) + '</p>' + question + responseField + '<div class="pxs-task-bottom"><span>' + (Number(task.demo_points) > 0 ? Number(task.demo_points) + ' Community Points after verification' : 'Points currently unavailable') + '</span>' + (done ? '' : '<button class="primary-btn" type="submit">' + (canResubmit ? 'Resubmit feedback' : 'Submit task') + '</button>') + '</div>' + (submission?.review_note ? '<p class="pxs-disclaimer">Review note: ' + escapeHtml(submission.review_note) + '</p>' : '') + '<p class="pxs-disclaimer">Community Points have no monetary value and are not PXS tokens.</p></form>';
       }).join('');
+      host.querySelectorAll('[data-task-form]').forEach(form => {
+        form.addEventListener('submit', event => {
+          event.preventDefault();
+          const button = form.querySelector('button[type="submit"]');
+          submitTask(form.dataset.taskCode, button, form);
+        });
+      });
+      host.querySelectorAll('.pxs-task-field input, .pxs-task-field textarea').forEach(field => {
+        field.addEventListener('input', () => field.setCustomValidity(''));
+      });
     } catch (error) {
       host.innerHTML = '<div class="empty-state"><b>Tasks unavailable</b><span>' + escapeHtml(error.message || 'Could not load tasks.') + '</span><a class="text-btn" href="login.html">Sign in</a></div>';
     }
   }
-  async function submitTask(taskCode, button) {
-    const field = document.getElementById('pxsTaskResponse_' + taskCode);
+  async function submitTask(taskCode, button, form = null) {
+    const field = form?.querySelector('[name="response"]') || document.getElementById('pxsTaskResponse_' + taskCode);
     const responseText = field?.value?.trim() || '';
-    if (!responseText) { toast('Complete the task response before submitting.'); field?.focus(); return; }
+    const minimumLength = form?.dataset.taskType === 'manual' ? 10 : 1;
+    if (!responseText || responseText.length < minimumLength) {
+      toast(minimumLength > 1 ? 'Please enter at least 10 characters of useful feedback.' : 'Enter your answer before submitting.');
+      field?.focus();
+      return;
+    }
+    if (responseText.length > 1000) { toast('Responses must be 1,000 characters or fewer.'); field?.focus(); return; }
     if (button) { button.disabled = true; button.textContent = 'Submitting…'; }
     try {
       const result = await rewardsApi('task_submit', {task_code: taskCode, response: responseText});

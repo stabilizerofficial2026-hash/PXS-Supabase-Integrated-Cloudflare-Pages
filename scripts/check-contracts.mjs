@@ -85,7 +85,7 @@ assert.ok(dashboard.includes("Proof worker failed. Retry the proof search"), "wo
 assert.ok(powWorker.includes("crypto.subtle.digest") && powWorker.includes("SHA-256"), "worker performs the browser SHA-256 proof");
 const serviceWorkerSource = await read("service-worker.js");
 assert.ok(serviceWorkerSource.includes('"/js/pxs-pow-worker.js"'), "PWA precaches the proof worker script");
-assert.ok(serviceWorkerSource.includes("pxs-shell-v6"), "PWA cache version changes when proof worker behavior changes");
+assert.ok(serviceWorkerSource.includes("pxs-shell-v7"), "PWA cache version changes when proof worker behavior changes");
 console.log("proof-of-work recovery checks passed: idempotent start, persisted challenge, worker retry, cancellation, and PWA precache");
 
 const settingsViewStart = addons.indexOf("settings: () => {");
@@ -241,3 +241,22 @@ for (const page of ["index.html", "intro.html", "login.html", "whitepaper.html",
   assert.ok(html.includes('js/pwa.js'), `${page} loads PWA installation support`);
 }
 console.log("PWA checks passed: standalone manifest, install prompt, offline shell and public page integration");
+
+
+// Task form regression coverage: native submit events, editable controls and feedback resubmission.
+const taskDashboard = await read("js/pxs-dashboard.js");
+const taskCss = await read("css/app.css");
+assert.ok(taskDashboard.includes("data-task-form"), "task cards render as native forms");
+assert.ok(taskDashboard.includes("form.addEventListener('submit'"), "task forms own their submit handler");
+assert.ok(taskDashboard.includes("submitTask(form.dataset.taskCode, button, form)"), "task submit reads the form-local response");
+assert.ok(taskDashboard.includes("const canResubmit = task.task_type === 'manual' && status === 'rejected'"), "rejected feedback can be revised and resubmitted");
+assert.ok(taskCss.includes(".pxs-task-form .pxs-task-field textarea"), "task feedback field has explicit touch/editable styling");
+console.log("Task form checks passed: editable fields, native submit and feedback revision flow");
+
+
+// The task RPC pins its search_path; pgcrypto must be schema-qualified.
+const taskMigration = await read("supabase/migrations/20261219064200_pxs_task_quiz_digest_schema_fix.sql");
+assert.ok(taskMigration.includes("extensions.digest("), "quiz verification calls pgcrypto through the extensions schema");
+console.log("Task database checks passed: pgcrypto digest is schema-qualified");
+
+// CI revalidation after PWA cache contract update.
