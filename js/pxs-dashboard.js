@@ -100,7 +100,7 @@
       if (demoLedger) {
         const entries = demo.ledger || [];
         demoLedger.innerHTML = entries.length
-          ? `<div class="pxs-data-list pxs-demo-ledger">${entries.map(row => `<div class="pxs-info-row"><span>${escapeHtml(row.description || row.category)}<small>${new Date(row.created_at).toLocaleString()}</small></span><b>+${fmt(row.points)} points</b></div>`).join("")}</div>`
+          ? `<div class="pxs-data-list pxs-demo-ledger">${entries.map(row => `<div class="pxs-info-row"><span>${escapeHtml(String(row.description || row.category).replace(/\bdemo\b/gi, "").replace(/\s{2,}/g, " ").trim())}<small>${new Date(row.created_at).toLocaleString()}</small></span><b>+${fmt(row.points)} points</b></div>`).join("")}</div>`
           : '<div class="empty-state"><div class="empty-symbol">✧</div><b>No points earned yet</b><span>Verified activities will appear here when the program is active.</span></div>';
       }
       setText("pxsRewardRate", demoActive ? `${fmt(demoProgram.participation_points_per_minute)} points/min` : "Program inactive");
@@ -129,7 +129,7 @@
       const ledgerRows = summary.ledger || [];
       if (document.getElementById("pxsRewardHistory")) {
         setHTML("pxsRewardHistory", ledgerRows.length
-          ? `<div class="pxs-data-list">${ledgerRows.map(row => `<div class="pxs-info-row"><span>${escapeHtml(row.description || row.category)}<small>${new Date(row.created_at).toLocaleString()}</small></span><b>${fmt(row.amount)} ${escapeHtml(row.asset_type)}</b></div>`).join("")}</div>`
+          ? `<div class="pxs-data-list">${ledgerRows.map(row => `<div class="pxs-info-row"><span>${escapeHtml(String(row.description || row.category).replace(/\bdemo\b/gi, "").replace(/\s{2,}/g, " ").trim())}<small>${new Date(row.created_at).toLocaleString()}</small></span><b>${fmt(row.amount)} ${escapeHtml(row.asset_type)}</b></div>`).join("")}</div>`
           : '<div class="empty-state"><div class="empty-symbol">✧</div><b>No reward records yet</b><span>Verified ledger entries will appear here.</span></div>');
       }
 
