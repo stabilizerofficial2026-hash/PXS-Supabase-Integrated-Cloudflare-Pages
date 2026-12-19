@@ -377,7 +377,7 @@
       }
     };
     powWorker.onerror = () => {
-      setText('pxsProofStatus', 'Proof worker failed. Reload the mining page to retry.');
+      setText('pxsProofStatus', 'Proof worker failed. Reload the proof-of-work page to retry.');
       if (powWorker) powWorker.terminate();
       powWorker = null;
     };
@@ -394,7 +394,7 @@
     setText('pxsMiningHint', 'Checking your signed-in account and requesting a secure session.');
     try {
       if (!await requireUser()) {
-        if (button?.isConnected) { button.disabled = false; button.textContent = 'Start mining'; }
+        if (button?.isConnected) { button.disabled = false; button.textContent = 'Start participation'; }
         return;
       }
       const response = await rewardsApi('start');
@@ -415,18 +415,18 @@
       startPowWorker(powChallenge, response.difficulty_bits || 16);
       toast('Proof-of-work session started.');
     } catch (e) {
-      if (button?.isConnected) { button.disabled = false; button.dataset.action = 'participation-start'; button.textContent = 'Try Start Mining Again'; }
-      setText('pxsMiningStatus', 'Mining session not started');
+      if (button?.isConnected) { button.disabled = false; button.dataset.action = 'participation-start'; button.textContent = 'Retry participation'; }
+      setText('pxsMiningStatus', 'Participation session not started');
       setText('pxsProofStatus', 'Server request failed');
       setText('pxsMiningHint', e.message || 'Could not contact the PXS rewards service. Please retry.');
-      toast(e.message || 'Could not start mining.');
+      toast(e.message || 'Could not start participation.');
     }
   }
 
   async function completeParticipation() {
     const button = document.getElementById('pxsMiningToggle');
-    if (!activeSessionId) { toast('No active mining session.'); return; }
-    if (!powNonce) { toast('The proof-of-work worker has not found a solution yet. Keep mining.'); return; }
+    if (!activeSessionId) { toast('No active participation session.'); return; }
+    if (!powNonce) { toast('The proof-of-work worker has not found a solution yet. Keep the session open.'); return; }
     const elapsed = sessionStartedAt ? Math.floor((Date.now() - sessionStartedAt) / 1000) : 0;
     if (elapsed < 300) {
       startMiningUiTimer();
@@ -450,7 +450,7 @@
       setText('pxsMiningHint', `Server verified proof ${String(result.proof_hash || '').slice(0,16)}… ${credited ? `Credited ${fmt(awarded)} PXS_CREDIT.` : 'No PXS_CREDIT was issued (policy disabled or session ineligible).'} No PXS tokens were issued.`);
       setText('pxsDemoTime', `${Math.floor(Number(result?.elapsed_seconds || 0) / 60)} min ${Number(result?.elapsed_seconds || 0) % 60} sec`);
       const button = document.getElementById('pxsMiningToggle');
-      if (button) { button.dataset.action = 'participation-start'; button.textContent = 'Start mining'; button.disabled = false; }
+      if (button) { button.dataset.action = 'participation-start'; button.textContent = 'Start participation'; button.disabled = false; }
       const demoPoints = Number(response?.demo_reward?.points_awarded || 0);
       await refresh();
       toast(demoPoints > 0 ? `Proof verified. ${fmt(demoPoints)} points recorded. No PXS token was issued.` : (credited ? `Proof verified. ${fmt(awarded)} PXS_CREDIT credited.` : 'Proof verified. No points were issued because the program is inactive or the daily cap was reached.'));
@@ -462,7 +462,7 @@
         button.textContent = remaining > 0 ? 'Proof ready · waiting' : 'Retry proof verification';
       }
       if (sessionStartedAt && powNonce) startMiningUiTimer();
-      toast(e.message || 'Could not complete mining session.');
+      toast(e.message || 'Could not complete participation session.');
     }
   }
   async function claimDaily() {
@@ -517,7 +517,7 @@
       const button = document.getElementById('pxsMiningToggle');
       if (button) {
         button.dataset.action = activeSessionId ? 'participation-complete' : 'participation-start';
-        button.textContent = activeSessionId ? (powNonce ? 'Submit proof & complete' : 'Finding proof…') : 'Start mining';
+        button.textContent = activeSessionId ? (powNonce ? 'Submit proof & complete' : 'Finding proof…') : 'Start participation';
         button.disabled = Boolean(activeSessionId && !powNonce);
       }
     }

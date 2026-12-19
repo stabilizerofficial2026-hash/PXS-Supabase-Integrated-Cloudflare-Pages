@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#061426">
-  <meta name="description" content="PXS Innovation Token — Pax Silica frontend concept preview.">
+  <meta name="description" content="PXS Innovation member dashboard for verified participation and Community Points. PXS token transfers are not enabled.">
   <title>PXS Innovation Token | Pax Silica</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -31,7 +31,7 @@
     </a>
     <nav class="desktop-links" aria-label="Main navigation">
       <button class="top-link active" data-page="overview">Overview</button>
-      <button class="top-link" data-page="mining">Mining</button>
+      <button class="top-link" data-page="mining">Proof of work</button>
       <button class="top-link" data-page="tasks">Tasks &amp; Earn</button>
       <button class="top-link" data-page="nodes">Nodes</button>
       <button class="top-link" data-page="rewards">Rewards</button>
@@ -50,7 +50,7 @@
     <aside class="sidebar">
       <div class="side-caption">WORKSPACE</div>
       <button class="side-link selected" data-page="overview"><img src="assets/icons/home.svg" alt="">Overview</button>
-      <button class="side-link" data-page="mining"><img src="assets/icons/pickaxe.svg" alt="">Mining node</button>
+      <button class="side-link" data-page="mining"><img src="assets/icons/pickaxe.svg" alt="">Proof-of-work participation</button>
       <button class="side-link" data-page="tasks"><img src="assets/icons/gift.svg" alt="">Tasks &amp; Earn</button>
       <button class="side-link" data-page="nodes"><img src="assets/icons/nodes.svg" alt="">Nodes</button>
       <button class="side-link" data-page="rewards"><img src="assets/icons/gift.svg" alt="">Rewards</button>
@@ -66,7 +66,7 @@
       <div class="side-caption">PREFERENCES</div>
       <button class="side-link" data-page="settings"><img src="assets/icons/settings.svg" alt="">Settings</button>
       <div class="sidebar-foot">
-        <div class="secure-mark"><img src="assets/icons/shield.svg" alt=""><span>Interface preview<br><b>Frontend concept</b></span></div>
+        <div class="secure-mark"><img src="assets/icons/shield.svg" alt=""><span>Member workspace<br><b>Supabase account</b></span></div>
         <small>© 2026 PXS Innovation Token</small>
       </div>
     </aside>
@@ -102,7 +102,7 @@
 
       <section class="section-head">
         <div><div class="eyebrow">ACCOUNT SNAPSHOT</div><h2>Overview</h2></div>
-        <span class="updated-label"><i></i> Preview data</span>
+        <span class="updated-label"><i></i> Loading account data</span>
       </section>
       <section class="stats-grid">
         <article class="stat-card stat-featured">
@@ -111,7 +111,7 @@
           <div class="stat-foot"><span class="muted">Off-chain credits · not ERC-20 tokens</span><span class="mini-cube">◆</span></div>
         </article>
         <article class="stat-card">
-          <div class="stat-top"><span>MINING STATUS</span><span class="stat-icon">⌁</span></div>
+          <div class="stat-top"><span>PARTICIPATION STATUS</span><span class="stat-icon">⌁</span></div>
           <div class="stat-value compact">Not active</div>
           <div class="stat-foot"><span class="status-warn"><i></i> Awaiting launch</span></div>
         </article>
@@ -128,7 +128,7 @@
       </section>
 
       <section class="quick-actions">
-        <button data-go="mining"><span class="quick-icon">⌁</span><b>Mining</b><small>Server-timed participation</small></button>
+        <button data-go="mining"><span class="quick-icon">⌁</span><b>Proof of work</b><small>Server-timed participation</small></button>
         <button data-go="rewards"><span class="quick-icon">✧</span><b>Rewards</b><small>Reward history</small></button>
         <button data-go="wallet"><span class="quick-icon">▣</span><b>Wallet</b><small>Manage tokens</small></button>
         <button data-go="market"><span class="quick-icon">↗</span><b>Ecosystem</b><small>Explore PXS</small></button>
@@ -152,7 +152,7 @@
         <article class="panel node-panel">
           <div class="panel-head"><div><span class="eyebrow">PXS INFRASTRUCTURE</span><h3>Node core</h3></div><span class="tag tag-muted">CONCEPT</span></div>
           <div class="node-visual"><div class="node-ring"></div><img src="assets/logos/pxs-cube.webp" alt="PXS node cube"></div>
-          <div class="node-meta"><span>NODE IDENTIFIER</span><b>PREVIEW-01</b></div>
+          <div class="node-meta"><span>NODE IDENTIFIER</span><b>Not connected</b></div>
           <div class="node-meta"><span>NETWORK</span><b>Not deployed</b></div>
         </article>
       </section>
@@ -162,12 +162,12 @@
         <div class="table-head"><span>ACTIVITY</span><span>REFERENCE</span><span>AMOUNT</span><span>STATUS</span></div>
         <div class="empty-state"><div class="empty-symbol">↔</div><b>No activity to display</b><span>Your account activity will appear here when available.</span></div>
       </section>
-      <footer class="footer-note"><span> PXS INNOVATION TOKEN · PAX SILICA</span><span>Frontend concept preview · Values are not live token data</span></footer>
+      <footer class="footer-note"><span> PXS INNOVATION TOKEN · PAX SILICA</span><span>Community Points are not tokens · Live blockchain data is not connected</span></footer>
     </main>
   </div>
   <nav class="mobile-nav" aria-label="Mobile navigation">
     <button class="mobile-link active" data-page="overview"><img src="assets/icons/home.svg" alt=""><span>Home</span></button>
-    <button class="mobile-link" data-page="mining"><img src="assets/icons/pickaxe.svg" alt=""><span>Mining</span></button>
+    <button class="mobile-link" data-page="mining"><img src="assets/icons/pickaxe.svg" alt=""><span>Proof of work</span></button>
     <button class="mobile-link" data-page="tasks"><img src="assets/icons/gift.svg" alt=""><span>Tasks</span></button>
     <button class="mobile-link" data-page="rewards"><img src="assets/icons/gift.svg" alt=""><span>Rewards</span></button>
     <button class="mobile-link" data-page="wallet"><img src="assets/icons/wallet.svg" alt=""><span>Wallet</span></button>
