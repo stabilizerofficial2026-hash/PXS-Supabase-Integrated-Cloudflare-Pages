@@ -83,6 +83,16 @@ assert.ok(dashboard.includes("credited."), "positive participation credits use c
 const dashboardHtml = await read("dashboard.html");
 assert.ok(dashboardHtml.includes("PXS_CREDIT</small>"), "overview balance is labelled as off-chain PXS_CREDIT");
 assert.ok(dashboardHtml.includes("not ERC-20 tokens"), "overview distinguishes credits from ERC-20 tokens");
+const loginHtml = await read("login.html");
+assert.ok(dashboardHtml.includes("Proof of work</button>"), "dashboard uses accurate proof-of-work navigation wording");
+assert.ok(dashboardHtml.includes("Community Points are not tokens"), "dashboard discloses that points are not tokens");
+assert.ok(!dashboardHtml.includes("Frontend concept preview"), "connected dashboard must not describe itself as a frontend concept preview");
+assert.ok(addons.includes("Browser proof-of-work session"), "participation page uses accurate proof-of-work wording");
+assert.doesNotMatch(addons, /Browser mining session|>Start mining</i, "participation page must not imply consensus token mining");
+assert.doesNotMatch(dashboard, /Start mining|Try Start Mining Again|No active mining session|Could not start mining/, "participation controls use accurate labels");
+assert.ok(loginHtml.includes("<title>PXS | Account Access</title>"), "working email/password auth is not labelled as a preview");
+assert.doesNotMatch(loginHtml, /Account Access Preview|login and registration interface preview/i, "login page must not be labelled as a preview");
+
 console.log("frontend accuracy checks passed: auth settings, admin count label, off-chain credit balance, and zero-credit completion");
 
 
