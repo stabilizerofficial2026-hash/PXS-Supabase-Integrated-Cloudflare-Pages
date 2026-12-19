@@ -18,6 +18,9 @@ const [config, addons, dashboard, api, referralSql, coreSql, walletBindingSql, w
   read("js/pxs-pow-worker.js")
 ]);
 
+const authSource = await read("js/pxs-auth.js");
+assert.ok(authSource.includes("If this address can be registered, check your inbox for a confirmation email."), "signup confirmation copy must not claim delivery or reveal whether an email is registered");
+assert.ok(authSource.includes("If you already have an account, log in or use Forgot password."), "signup success state gives a safe path for existing accounts");
 assert.match(config, /sb_publishable_/);
 assert.doesNotMatch(config, /service_role|SUPABASE_SERVICE_ROLE_KEY|eyJ[A-Za-z0-9_-]{20,}\./i);
 
