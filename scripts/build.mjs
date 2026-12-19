@@ -1,11 +1,57 @@
-import { cp, mkdir, rm } from "node:fs/promises";
+import { cp, mkdir, rm, stat } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
+
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const out = path.join(root, "dist");
+
 await rm(out, { recursive: true, force: true });
 await mkdir(out, { recursive: true });
-for (const name of ["index.html", "intro.html", "login.html", "dashboard.html", "whitepaper.html", "css", "js", "assets", "components", "_headers", "_redirects"]) {
-  try { await cp(path.join(root, name), path.join(out, name), { recursive: true }); } catch (e) { if (e.code !== "ENOENT") throw e; }
+
+// Keep every public route and PWA entry-point in the Pages artifact.
+// Omitting community.html here caused the Community Hub source to exist in
+// GitHub while the deployed /community.html route returned 404.
+const publicFiles = [
+  "index.html",
+  "intro.html",
+  "login.html",
+  "dashboard.html",
+  "community.html",
+  "whitepaper.html",
+  "manifest.webmanifest",
+  "service-worker.js",
+  "css",
+  "js",
+  "assets",
+  "components",
+  "_headers",
+  "_redirects"
+];
+
+for (const name of publicFiles) {
+  await cp(path.join(root, name), path.join(out, name), { recursive: true });
 }
-console.log("PXS static site built to dist/ for Cloudflare Pages.");
+
+// Fail the Cloudflare build if a critical public route or install asset is
+// accidentally removed from the published artifact in a future change.
+const requiredOutputFiles = [
+  "community.html",
+  "dashboard.html",
+  "login.html",
+  "manifest.webmanifest",
+  "service-worker.js",
+  "js/pwa.js",
+  "css/community-hub.css",
+  "css/pwa.css",
+  "assets/icons/pxs-app-icon.svg"
+];
+
+for (const name of requiredOutputFiles) {
+  const target = path.join(out, name);
+  const info = await stat(target).catch(() => null);
+  if (!info?.isFile()) {
+    throw new Error(`Required Cloudflare Pages output is missing: ${name}`);
+  }
+}
+
+console.log("PXS static site built and verified in dist/ for Cloudflare Pages.");
