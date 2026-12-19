@@ -241,7 +241,7 @@ Deno.serve(async (req: Request) => {
           const { data: awardRows, error: awardError } = await db.rpc("pxs_demo_award_event", {
             p_user_id: submissionOwner.user_id, p_event_type: "task", p_reference_id: body.submission_id
           });
-          if (awardError) return json({ error: "Task was approved, but demo points could not be recorded. Contact support with this submission ID." }, 503, origin);
+          if (awardError) return json({ error: "Task was approved, but points could not be recorded. Contact support with this submission ID." }, 503, origin);
           demoReward = Array.isArray(awardRows) ? awardRows[0] : null;
         }
         return json({ review: result, demo_reward: demoReward, token_issued: false }, 200, origin);
@@ -306,7 +306,7 @@ Deno.serve(async (req: Request) => {
         const { data: awardRows, error: awardError } = await db.rpc("pxs_demo_award_event", {
           p_user_id: statusResult.inviter_id, p_event_type: "referral", p_reference_id: referralId
         });
-        if (awardError) return json({ error: "Referral was qualified, but demo points could not be recorded. Contact support with this referral ID." }, 503, origin);
+        if (awardError) return json({ error: "Referral was qualified, but points could not be recorded. Contact support with this referral ID." }, 503, origin);
         demoReward = Array.isArray(awardRows) ? awardRows[0] : null;
       }
       return json({
@@ -389,7 +389,7 @@ Deno.serve(async (req: Request) => {
   try {
     if (action === "demo_claim_daily") {
       const { data, error } = await db.rpc("pxs_demo_claim_daily", { p_user_id: user.id });
-      if (error) return json({ error: "Daily demo claim failed" }, 400, origin);
+      if (error) return json({ error: "Daily points claim failed" }, 400, origin);
       return json({ result: Array.isArray(data) ? data[0] : null, asset_type: "DEMO_POINTS", token_issued: false }, 200, origin);
     }
     if (action === "wallet_status") {
@@ -486,7 +486,7 @@ Deno.serve(async (req: Request) => {
         const { data: awardRows, error: awardError } = await db.rpc("pxs_demo_award_event", {
           p_user_id: user.id, p_event_type: "task", p_reference_id: result.submission_id
         });
-        if (awardError) return json({ error: "Task was recorded, but demo points could not be recorded. Please refresh and contact support if this persists." }, 503, origin);
+        if (awardError) return json({ error: "Task was recorded, but points could not be recorded. Please refresh and contact support if this persists." }, 503, origin);
         demoReward = Array.isArray(awardRows) ? awardRows[0] : null;
       }
       return json({ submission: result, demo_reward: demoReward, token_issued: false }, 200, origin);
@@ -495,7 +495,7 @@ Deno.serve(async (req: Request) => {
       const { data, error } = await db.rpc("pxs_dashboard", { p_user_id: user.id });
       if (error) return json({ error: "Could not load rewards dashboard" }, 500, origin);
       const { data: demoRewards, error: demoError } = await db.rpc("pxs_demo_get_summary", { p_user_id: user.id });
-      if (demoError) return json({ error: "Could not load community demo rewards" }, 500, origin);
+      if (demoError) return json({ error: "Could not load Community Points" }, 500, origin);
       data.demo_rewards = demoRewards || {};
       const { data: activeSession, error: sessionError } = await db
         .from("participation_sessions")
@@ -542,7 +542,7 @@ Deno.serve(async (req: Request) => {
       const { data: demoRows, error: demoError } = await db.rpc("pxs_demo_award_event", {
         p_user_id: user.id, p_event_type: "participation", p_reference_id: body.session_id
       });
-      if (demoError) return json({ error: "Proof verified, but demo points could not be recorded. Contact support with this session ID." }, 503, origin);
+      if (demoError) return json({ error: "Proof verified, but points could not be recorded. Contact support with this session ID." }, 503, origin);
       return json({
         result: proofResult, demo_reward: Array.isArray(demoRows) ? demoRows[0] : null,
         proof_verified: true, asset_type: "PXS_CREDIT", token_issued: false, mining: true
