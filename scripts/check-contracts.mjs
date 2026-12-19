@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import assert from "node:assert/strict";
 
 const read = file => readFile(new URL("../" + file, import.meta.url), "utf8");
-const [config, addons, dashboard, api, referralSql, coreSql, walletBindingSql, walletChallengeSql, airdropDoc, demoSql] = await Promise.all([
+const [config, addons, dashboard, api, referralSql, coreSql, walletBindingSql, walletChallengeSql, airdropDoc, demoSql, rateLimitSql] = await Promise.all([
   read("js/pxs-config.js"),
   read("js/pxs-addons.js"),
   read("js/pxs-dashboard.js"),
@@ -12,7 +12,8 @@ const [config, addons, dashboard, api, referralSql, coreSql, walletBindingSql, w
   read("supabase/migrations/202612170006_pxs_wallet_bindings.sql"),
   read("supabase/migrations/20261218031830_pxs_eip191_wallet_binding.sql"),
   read("docs/PXS-MERKLE-AIRDROP-ARCHITECTURE.md"),
-  read("supabase/migrations/20261218050000_pxs_90_day_demo_rewards.sql")
+  read("supabase/migrations/20261218050000_pxs_90_day_demo_rewards.sql"),
+  read("supabase/migrations/20261219040000_pxs_rewards_api_action_allowlist.sql")
 ]);
 
 assert.match(config, /sb_publishable_/);
