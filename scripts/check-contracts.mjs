@@ -178,6 +178,10 @@ assert.ok(addons.includes("new URLSearchParams(location.search).get('page')"));
 const communityPage = await read("community.html");
 assert.ok(communityPage.includes("dashboard.html?page=mining"));
 assert.ok(communityPage.includes("dashboard.html?page=rewards"));
+assert.ok(communityPage.includes("Open Community Points"));
+assert.ok(communityPage.includes("COMMUNITY POINTS"));
+assert.ok(communityPage.includes("Daily Community Points cap: 200 points"));
+assert.doesNotMatch(communityPage, /demo points|demo faucet|demo program|demo records|mining simulation/i, "Community Hub must use active Community Points wording and describe proof-of-work accurately");
 const corePaths = [
   "index.html", "intro.html", "dashboard.html", "community.html", "login.html",
   "whitepaper.html", "manifest.webmanifest", "assets/icons/pxs-app-icon.svg",
