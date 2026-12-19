@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import assert from "node:assert/strict";
 
 const read = file => readFile(new URL("../" + file, import.meta.url), "utf8");
-const [config, addons, dashboard, api, referralSql, coreSql, walletBindingSql, walletChallengeSql, airdropDoc, demoSql, rateLimitSql] = await Promise.all([
+const [config, addons, dashboard, api, referralSql, coreSql, walletBindingSql, walletChallengeSql, airdropDoc, demoSql, rateLimitSql, powSql, powWorker] = await Promise.all([
   read("js/pxs-config.js"),
   read("js/pxs-addons.js"),
   read("js/pxs-dashboard.js"),
@@ -13,7 +13,9 @@ const [config, addons, dashboard, api, referralSql, coreSql, walletBindingSql, w
   read("supabase/migrations/20261218031830_pxs_eip191_wallet_binding.sql"),
   read("docs/PXS-MERKLE-AIRDROP-ARCHITECTURE.md"),
   read("supabase/migrations/20261218050000_pxs_90_day_demo_rewards.sql"),
-  read("supabase/migrations/20261219035525_pxs_rewards_api_action_allowlist.sql")
+  read("supabase/migrations/20261219035525_pxs_rewards_api_action_allowlist.sql"),
+  read("supabase/migrations/20261219100000_pxs_pow_session_recovery.sql"),
+  read("js/pxs-pow-worker.js")
 ]);
 
 assert.match(config, /sb_publishable_/);
@@ -69,6 +71,22 @@ assert.match(coreSql, /participation_credits_per_minute numeric\([^)]*\) not nul
 assert.match(coreSql, /referral_credits_per_qualified numeric\([^)]*\) not null default 0/i);
 
 console.log("security contract checks passed: public config, referral UI, API auth, admin authorization, audit, and disabled rewards");
+
+assert.ok(powSql.includes("Resume the newest valid active session"), "PoW start RPC resumes an existing session");
+assert.ok(powSql.includes("pg_advisory_xact_lock"), "PoW start remains serialized per user");
+assert.ok(powSql.includes("Repair any duplicate active rows"), "PoW start repairs duplicate active sessions");
+assert.ok(api.includes('select("id,started_at,pow_challenge,pow_difficulty_bits,pow_required")'), "start API reloads the persisted session challenge");
+assert.ok(api.includes("challenge: session.pow_challenge"), "resumed session returns its original server challenge");
+assert.ok(dashboard.includes("participation-retry-proof"), "proof worker failures can be retried without losing the session");
+assert.ok(dashboard.includes("async function cancelParticipation()"), "members can cancel a stuck active session");
+assert.ok(dashboard.includes("response.resumed"), "resumed sessions are clearly identified");
+assert.ok(addons.includes('id="pxsCancelMining"'), "proof-of-work view exposes a cancel-session control");
+assert.ok(dashboard.includes("Proof worker failed. Retry the proof search"), "worker errors give a recoverable UI state");
+assert.ok(powWorker.includes("crypto.subtle.digest") && powWorker.includes("SHA-256"), "worker performs the browser SHA-256 proof");
+const serviceWorkerSource = await read("service-worker.js");
+assert.ok(serviceWorkerSource.includes('"/js/pxs-pow-worker.js"'), "PWA precaches the proof worker script");
+assert.ok(serviceWorkerSource.includes("pxs-shell-v6"), "PWA cache version changes when proof worker behavior changes");
+console.log("proof-of-work recovery checks passed: idempotent start, persisted challenge, worker retry, cancellation, and PWA precache");
 
 const settingsViewStart = addons.indexOf("settings: () => {");
 const settingsViewEnd = addons.indexOf("views.admin =", settingsViewStart);

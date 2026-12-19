@@ -68,10 +68,29 @@
       const demoActive = Boolean(demoProgram.active);
 
       const active = summary.active_session || null;
-      activeSessionId = active?.id || null;
+      const nextSessionId = active?.id || null;
+      const nextChallenge = active?.pow_challenge || null;
+      if (nextSessionId !== activeSessionId || nextChallenge !== powChallenge) {
+        if (powWorker) { powWorker.terminate(); powWorker = null; }
+        powNonce = null;
+        powHash = null;
+        powHashrate = 0;
+      }
+      activeSessionId = nextSessionId;
       sessionStartedAt = active?.started_at ? Date.parse(active.started_at) : null;
-      powChallenge = active?.pow_challenge || null;
+      powChallenge = nextChallenge;
       if (active?.pow_required && powChallenge) startPowWorker(powChallenge, active.pow_difficulty_bits || 16);
+      if (!activeSessionId) {
+        if (powWorker) { powWorker.terminate(); powWorker = null; }
+        if (miningUiTimer) { clearInterval(miningUiTimer); miningUiTimer = null; }
+        sessionStartedAt = null;
+        powChallenge = null;
+        powNonce = null;
+        powHash = null;
+        powHashrate = 0;
+      }
+      const cancelButton = document.getElementById('pxsCancelMining');
+      if (cancelButton) cancelButton.hidden = !activeSessionId;
 
       const profile = summary.profile || {};
       setText("pxsWalletCredits", `${fmt(summary.credit_balance)} PXS_CREDIT`);
@@ -353,7 +372,16 @@
     if (!challenge || powNonce || (powWorker && powChallenge === challenge)) return;
     if (powWorker) powWorker.terminate();
     powChallenge = challenge;
-    powWorker = new Worker('/js/pxs-pow-worker.js');
+    try {
+      powWorker = new Worker('/js/pxs-pow-worker.js');
+    } catch (_) {
+      setText('pxsProofStatus', 'Browser worker is unavailable. Reload the page or use a supported browser.');
+      const retryButton = document.getElementById('pxsMiningToggle');
+      if (retryButton) { retryButton.dataset.action = 'participation-retry-proof'; retryButton.disabled = false; retryButton.textContent = 'Retry proof search'; }
+      return;
+    }
+    const miningButton = document.getElementById('pxsMiningToggle');
+    if (miningButton) { miningButton.dataset.action = 'participation-retry-proof'; miningButton.disabled = true; miningButton.textContent = 'Finding proof…'; }
     powWorker.onmessage = (event) => {
       const message = event.data || {};
       if (message.type === 'progress') {
@@ -374,12 +402,18 @@
         updateMiningReadyState();
       } else if (message.type === 'error') {
         setText('pxsProofStatus', message.message || 'Proof worker error');
+        if (powWorker) powWorker.terminate();
+        powWorker = null;
+        const retryButton = document.getElementById('pxsMiningToggle');
+        if (retryButton) { retryButton.dataset.action = 'participation-retry-proof'; retryButton.disabled = false; retryButton.textContent = 'Retry proof search'; }
       }
     };
     powWorker.onerror = () => {
-      setText('pxsProofStatus', 'Proof worker failed. Reload the proof-of-work page to retry.');
+      setText('pxsProofStatus', 'Proof worker failed. Retry the proof search or cancel this session.');
       if (powWorker) powWorker.terminate();
       powWorker = null;
+      const retryButton = document.getElementById('pxsMiningToggle');
+      if (retryButton) { retryButton.dataset.action = 'participation-retry-proof'; retryButton.disabled = false; retryButton.textContent = 'Retry proof search'; }
     };
     powWorker.postMessage({challenge, difficultyBits});
     setText('pxsProofStatus', 'Searching for valid proof…');
@@ -406,9 +440,13 @@
       powNonce = null;
       powHash = null;
       powHashrate = 0;
-      setText('pxsMiningStatus', 'Proof-of-work session active');
-      setText('pxsMiningHint', 'Your browser is solving a SHA-256 challenge. Keep this session open for at least five minutes.');
+      setText('pxsMiningStatus', response.resumed ? 'Existing proof-of-work session recovered' : 'Proof-of-work session active');
+      setText('pxsMiningHint', response.resumed
+        ? 'Your previous active session was safely recovered. The browser is continuing its original server-issued challenge; keep this page open for at least five minutes total.'
+        : 'Your browser is solving a SHA-256 challenge. Keep this session open for at least five minutes.');
       setText('pxsDemoTime', 'Running');
+      const cancelButton = document.getElementById('pxsCancelMining');
+      if (cancelButton) cancelButton.hidden = false;
       setText('pxsProofStatus', 'Starting proof worker…');
       const button = document.getElementById('pxsMiningToggle');
       if (button) { button.dataset.action = 'participation-complete'; button.textContent = 'Finding proof…'; button.disabled = true; }
@@ -455,7 +493,13 @@
       await refresh();
       toast(demoPoints > 0 ? `Proof verified. ${fmt(demoPoints)} points recorded. No PXS token was issued.` : (credited ? `Proof verified. ${fmt(awarded)} PXS_CREDIT credited.` : 'Proof verified. No points were issued because the program is inactive or the daily cap was reached.'));
     } catch (e) {
-      if (button?.isConnected) {
+      if (/proof was not valid/i.test(String(e.message || ''))) {
+        powNonce = null;
+        powHash = null;
+        const retryButton = document.getElementById('pxsMiningToggle');
+        if (retryButton) { retryButton.dataset.action = 'participation-retry-proof'; retryButton.disabled = false; retryButton.textContent = 'Retry proof search'; }
+        setText('pxsProofStatus', 'The submitted proof was rejected. Search for a fresh proof.');
+      } else if (button?.isConnected) {
         const remaining = sessionStartedAt ? Math.max(0, 300 - Math.floor((Date.now() - sessionStartedAt) / 1000)) : 0;
         button.dataset.action = 'participation-complete';
         button.disabled = remaining > 0;
@@ -463,6 +507,38 @@
       }
       if (sessionStartedAt && powNonce) startMiningUiTimer();
       toast(e.message || 'Could not complete participation session.');
+    }
+  }
+  async function retryProofSearch() {
+    if (!activeSessionId || !powChallenge) { toast('No recoverable proof-of-work session. Start a new session.'); return; }
+    if (powWorker) { powWorker.terminate(); powWorker = null; }
+    powNonce = null;
+    powHash = null;
+    powHashrate = 0;
+    setText('pxsProofStatus', 'Restarting proof search…');
+    startPowWorker(powChallenge, 16);
+  }
+  async function cancelParticipation() {
+    if (!activeSessionId) { toast('There is no active session to cancel.'); return; }
+    const cancelButton = document.getElementById('pxsCancelMining');
+    if (cancelButton) { cancelButton.disabled = true; cancelButton.textContent = 'Cancelling…'; }
+    try {
+      const response = await rewardsApi('cancel', {session_id: activeSessionId});
+      if (!response.cancelled) throw new Error('The active session could not be cancelled. Refresh and try again.');
+      if (powWorker) { powWorker.terminate(); powWorker = null; }
+      if (miningUiTimer) { clearInterval(miningUiTimer); miningUiTimer = null; }
+      activeSessionId = null; sessionStartedAt = null; powChallenge = null; powNonce = null; powHash = null; powHashrate = 0;
+      const button = document.getElementById('pxsMiningToggle');
+      if (button) { button.dataset.action = 'participation-start'; button.disabled = false; button.textContent = 'Start participation'; }
+      if (cancelButton) { cancelButton.hidden = true; cancelButton.disabled = false; cancelButton.textContent = 'Cancel session'; }
+      setText('pxsMiningStatus', 'Session cancelled');
+      setText('pxsProofStatus', 'No active proof');
+      setText('pxsMiningHint', 'The session was cancelled. Start a new participation session whenever you are ready.');
+      setText('pxsDemoTime', '—');
+      toast('Participation session cancelled. No reward was issued.');
+    } catch (error) {
+      if (cancelButton) { cancelButton.disabled = false; cancelButton.textContent = 'Cancel session'; }
+      toast(error.message || 'Could not cancel the participation session.');
     }
   }
   async function claimDaily() {
@@ -516,10 +592,12 @@
       else setText('pxsDemoTime', '—');
       const button = document.getElementById('pxsMiningToggle');
       if (button) {
-        button.dataset.action = activeSessionId ? 'participation-complete' : 'participation-start';
-        button.textContent = activeSessionId ? (powNonce ? 'Submit proof & complete' : 'Finding proof…') : 'Start participation';
-        button.disabled = Boolean(activeSessionId && !powNonce);
+        button.dataset.action = !activeSessionId ? 'participation-start' : powNonce ? 'participation-complete' : 'participation-retry-proof';
+        button.textContent = !activeSessionId ? 'Start participation' : powNonce ? 'Submit proof & complete' : powWorker ? 'Finding proof…' : 'Retry proof search';
+        button.disabled = Boolean(activeSessionId && !powNonce && powWorker);
       }
+      const cancelButton = document.getElementById('pxsCancelMining');
+      if (cancelButton) cancelButton.hidden = !activeSessionId;
     }
     if (page === 'tasks') await loadTasks();
     if (page === 'wallet') await loadWalletBindings().catch(error => toast(error.message));
@@ -541,16 +619,18 @@
       await claimDemoDaily();
       return;
     }
-    if (action === 'participation-start' || action === 'participation-complete') {
+    if (action === 'participation-start' || action === 'participation-complete' || action === 'participation-retry-proof' || action === 'participation-cancel') {
       event.preventDefault();
       event.stopImmediatePropagation();
       if (action === 'participation-start') await startParticipation();
-      else await completeParticipation();
+      else if (action === 'participation-complete') await completeParticipation();
+      else if (action === 'participation-retry-proof') await retryProofSearch();
+      else await cancelParticipation();
       return;
     }
     if (action === 'pxs-signout') { event.preventDefault(); await signOut(); }
   }, true);
-  window.PXSApp = {refresh,onPageRender,startParticipation,completeParticipation,claimDaily,claimDemoDaily,copyReferral,showProfile,signOut,adminRefresh,adminSetReferralStatus,adminSetFilter,initializeAdminAccess,loadTasks,submitTask,adminReviewTaskSubmission,walletChallenge,verifyWallet,loadWalletBindings,bindWallet,isAdmin:()=>adminAccess,get email(){return window.PXSAppEmail || ''}};
+  window.PXSApp = {refresh,onPageRender,startParticipation,completeParticipation,retryProofSearch,cancelParticipation,claimDaily,claimDemoDaily,copyReferral,showProfile,signOut,adminRefresh,adminSetReferralStatus,adminSetFilter,initializeAdminAccess,loadTasks,submitTask,adminReviewTaskSubmission,walletChallenge,verifyWallet,loadWalletBindings,bindWallet,isAdmin:()=>adminAccess,get email(){return window.PXSAppEmail || ''}};
   if (!client()) {
     const status = document.querySelector('.footer-note span:last-child');
     if (status) status.textContent = 'Supabase not configured · account actions unavailable';

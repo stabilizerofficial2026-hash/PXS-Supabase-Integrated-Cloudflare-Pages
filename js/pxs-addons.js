@@ -58,6 +58,7 @@
           <div class="pxs-mining-center"><div class="pxs-progress-ring" id="pxsMiningRing"><span id="pxsMiningProgress">PoW</span></div><b id="pxsProofStatus">No active proof</b><small id="pxsMiningHint">Start a participation session to receive a unique challenge. Keep the session open for at least five minutes.</small></div>
           <div class="pxs-addon-metrics"><div><span>LOCAL HASHRATE</span><b id="pxsHashrate">—</b></div><div><span>SESSION TIME</span><b id="pxsDemoTime">—</b></div><div><span>POINT RATE</span><b id="pxsRewardRate">Program inactive</b></div></div>
           <button class="primary-btn pxs-addon-full" id="pxsMiningToggle" data-action="participation-start" type="button">Start participation</button>
+          <button class="text-btn pxs-mining-cancel" id="pxsCancelMining" data-action="participation-cancel" type="button" hidden>Cancel session</button>
           <button class="text-btn" type="button" data-page="rewards">Open Community Points →</button>
           <p class="pxs-disclaimer">The browser computes a SHA-256 participation proof that the server verifies. Hashrate is local telemetry, not a consensus-network statistic. Community Points are separate from PXS_CREDIT and PXS_TOKEN; no real token is issued.</p>
         </article>

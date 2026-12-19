@@ -515,12 +515,17 @@ Deno.serve(async (req: Request) => {
       });
       if (error) return json({ error: "Could not start proof-of-work session" }, 400, origin);
       const { data: session, error: sessionError } = await db
-        .from("participation_sessions").select("started_at")
+        .from("participation_sessions")
+        .select("id,started_at,pow_challenge,pow_difficulty_bits,pow_required")
         .eq("id", data).eq("user_id", user.id).single();
-      if (sessionError) return json({ error: "Mining session started but could not load its timestamp" }, 500, origin);
+      if (sessionError || !session?.pow_required || !session.pow_challenge) {
+        return json({ error: "Could not load the active proof-of-work challenge. Cancel the session and retry." }, 500, origin);
+      }
       return json({
-        session_id: data, started_at: session.started_at, challenge,
-        difficulty_bits: difficultyBits, min_session_seconds: 300,
+        session_id: session.id, started_at: session.started_at,
+        challenge: session.pow_challenge,
+        difficulty_bits: session.pow_difficulty_bits || difficultyBits,
+        min_session_seconds: 300, resumed: session.pow_challenge !== challenge,
         status: "active", source: "server_timestamp",
         proof_of_work: true, asset_type: "PXS_CREDIT", token_issued: false
       }, 200, origin);
