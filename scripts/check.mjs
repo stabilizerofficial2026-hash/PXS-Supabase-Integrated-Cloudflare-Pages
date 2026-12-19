@@ -1,7 +1,5 @@
 import { readFile, readdir } from "node:fs/promises";
 import vm from "node:vm";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
 
 const root = new URL("../", import.meta.url);
 const browserScripts = [
