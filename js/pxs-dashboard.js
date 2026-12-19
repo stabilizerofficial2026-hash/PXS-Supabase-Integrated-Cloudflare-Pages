@@ -440,9 +440,13 @@
       powNonce = null;
       powHash = null;
       powHashrate = 0;
-      setText('pxsMiningStatus', 'Proof-of-work session active');
-      setText('pxsMiningHint', 'Your browser is solving a SHA-256 challenge. Keep this session open for at least five minutes.');
+      setText('pxsMiningStatus', response.resumed ? 'Existing proof-of-work session recovered' : 'Proof-of-work session active');
+      setText('pxsMiningHint', response.resumed
+        ? 'Your previous active session was safely recovered. The browser is continuing its original server-issued challenge; keep this page open for at least five minutes total.'
+        : 'Your browser is solving a SHA-256 challenge. Keep this session open for at least five minutes.');
       setText('pxsDemoTime', 'Running');
+      const cancelButton = document.getElementById('pxsCancelMining');
+      if (cancelButton) cancelButton.hidden = false;
       setText('pxsProofStatus', 'Starting proof worker…');
       const button = document.getElementById('pxsMiningToggle');
       if (button) { button.dataset.action = 'participation-complete'; button.textContent = 'Finding proof…'; button.disabled = true; }
