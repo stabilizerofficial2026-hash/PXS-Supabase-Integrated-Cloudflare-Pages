@@ -241,3 +241,14 @@ for (const page of ["index.html", "intro.html", "login.html", "whitepaper.html",
   assert.ok(html.includes('js/pwa.js'), `${page} loads PWA installation support`);
 }
 console.log("PWA checks passed: standalone manifest, install prompt, offline shell and public page integration");
+
+
+// Task form regression coverage: native submit events, editable controls and feedback resubmission.
+const taskDashboard = await read("js/pxs-dashboard.js");
+const taskCss = await read("css/app.css");
+assert.ok(taskDashboard.includes("data-task-form"), "task cards render as native forms");
+assert.ok(taskDashboard.includes("form.addEventListener('submit'"), "task forms own their submit handler");
+assert.ok(taskDashboard.includes("submitTask(form.dataset.taskCode, button, form)"), "task submit reads the form-local response");
+assert.ok(taskDashboard.includes("const canResubmit = task.task_type === 'manual' && status === 'rejected'"), "rejected feedback can be revised and resubmitted");
+assert.ok(taskCss.includes(".pxs-task-form .pxs-task-field textarea"), "task feedback field has explicit touch/editable styling");
+console.log("Task form checks passed: editable fields, native submit and feedback revision flow");

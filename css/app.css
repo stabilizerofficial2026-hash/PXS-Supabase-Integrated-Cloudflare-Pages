@@ -33,3 +33,16 @@ body{font-family:"DM Sans",Inter,sans-serif;overflow-x:hidden}
 
 /* PXS Tasks & Earn */
 .pxs-task-card{display:grid;gap:12px}.pxs-task-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.pxs-task-top h3{font:600 16px "Space Grotesk";margin:5px 0 0}.pxs-task-instructions,.pxs-task-question{font-size:11px;line-height:1.6;color:#a8bfd3}.pxs-task-question{padding:12px;border:1px solid var(--pxs-line);border-radius:10px;color:#e6f4ff}.pxs-task-field{display:grid;gap:7px;color:#91abc3;font-size:10px}.pxs-task-field .pxs-input{width:100%;box-sizing:border-box;background:#07182a;color:#eaf7ff;border:1px solid var(--pxs-line);border-radius:9px;padding:11px;font:inherit}.pxs-task-field textarea{resize:vertical}.pxs-task-bottom,.pxs-task-shortcuts{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.pxs-task-bottom>span{font-size:9px;color:#d7bd82}.pxs-task-intro{border-color:#39bfff55}.pxs-task-shortcuts{margin-top:14px;justify-content:flex-start}
+
+
+/* Task response controls: reliable touch, keyboard and text selection on mobile/desktop. */
+.pxs-task-form { display:grid; gap:12px; }
+.pxs-task-form .pxs-task-field,
+.pxs-task-form .pxs-task-field input,
+.pxs-task-form .pxs-task-field textarea { position:relative; z-index:1; pointer-events:auto; -webkit-user-select:text; user-select:text; touch-action:manipulation; }
+.pxs-task-form .pxs-task-field input,
+.pxs-task-form .pxs-task-field textarea { display:block; width:100%; min-height:48px; opacity:1; color:#eaf7ff; background:#07182a; border:1px solid var(--pxs-line); border-radius:9px; padding:12px; font:16px/1.5 "DM Sans",system-ui,sans-serif; }
+.pxs-task-form .pxs-task-field textarea { min-height:112px; resize:vertical; white-space:pre-wrap; }
+.pxs-task-form .pxs-task-field input:focus,
+.pxs-task-form .pxs-task-field textarea:focus { outline:2px solid #42caff; outline-offset:2px; border-color:#42caff; }
+.pxs-task-form button[type="submit"] { min-height:46px; touch-action:manipulation; }
