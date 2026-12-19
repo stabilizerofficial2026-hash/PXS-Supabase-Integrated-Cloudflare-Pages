@@ -154,9 +154,9 @@ assert.ok(api.includes("pxs_demo_claim_daily"));
 assert.ok(api.includes("pxs_demo_award_event"));
 assert.ok(api.includes("created_at: new Date(user.created_at).toISOString()"));
 assert.ok(dashboard.includes("demo-claim-daily"));
-assert.match(dashboard, /demo points/i);
-assert.ok(addons.includes("Demo Points"));
-console.log("90-day demo rewards checks passed: isolated ledger, server-verified events, UTC cap, idempotency, and no token issuance");
+assert.match(dashboard, /points recorded/i);
+assert.ok(addons.includes("Community Points"));
+console.log("90-day Community Points checks passed: isolated ledger, server-verified events, UTC cap, idempotency, and no token issuance");
 
 const [pwaManifest, pwaWorker, pwaClient, pwaStyles] = await Promise.all([
   read("manifest.webmanifest"),
@@ -173,7 +173,7 @@ assert.ok(pwaWorker.includes('/functions\\/v1\\//i') || pwaWorker.includes('/fun
 assert.ok(pwaClient.includes('beforeinstallprompt') && pwaClient.includes('serviceWorker.register'));
 assert.ok(pwaClient.includes('Add to Home Screen'));
 assert.ok(pwaStyles.includes('.pxs-install-button'));
-assert.ok(addons.includes('Daily Demo Points Faucet'));
+assert.ok(addons.includes('Daily Community Points Claim'));
 assert.ok(addons.includes("new URLSearchParams(location.search).get('page')"));
 const communityPage = await read("community.html");
 assert.ok(communityPage.includes("dashboard.html?page=mining"));
