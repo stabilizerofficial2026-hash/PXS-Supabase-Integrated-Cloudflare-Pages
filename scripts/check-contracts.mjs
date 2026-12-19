@@ -258,3 +258,5 @@ console.log("Task form checks passed: editable fields, native submit and feedbac
 const taskMigration = await read("supabase/migrations/20261219064200_pxs_task_quiz_digest_schema_fix.sql");
 assert.ok(taskMigration.includes("extensions.digest("), "quiz verification calls pgcrypto through the extensions schema");
 console.log("Task database checks passed: pgcrypto digest is schema-qualified");
+
+// CI revalidation after PWA cache contract update.
