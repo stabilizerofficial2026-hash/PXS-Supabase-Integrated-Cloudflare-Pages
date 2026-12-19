@@ -86,6 +86,13 @@ assert.ok(dashboardHtml.includes("not ERC-20 tokens"), "overview distinguishes c
 const appCss = await read("css/app.css");
 assert.match(appCss, /\.chart-wrap\{[^}]*min-width:0[^}]*overflow:hidden\}/, "network chart wrapper must constrain horizontal overflow");
 assert.ok(appCss.includes("flex:1 1 0;min-width:0;width:auto;height:100%;overflow:hidden;"), "network chart must fit the remaining panel width beside its axis");
+const responsiveCss = await read("css/pxs-responsive-fix.css");
+assert.ok(dashboardHtml.includes('href="/css/pxs-responsive-fix.css"'), "dashboard loads the final responsive override stylesheet");
+assert.ok(responsiveCss.includes("@media (max-width: 700px)"), "phone layout has a dedicated responsive breakpoint");
+assert.ok(responsiveCss.includes("@media (min-width: 701px) and (max-width: 1050px)"), "tablet layout has a dedicated responsive breakpoint");
+assert.ok(responsiveCss.includes("@media (min-width: 1201px)"), "wide desktop layout has a dedicated responsive breakpoint");
+assert.ok(responsiveCss.includes("grid-template-columns: repeat(8, minmax(0, 1fr))"), "mobile navigation keeps all eight destinations in equal columns");
+assert.ok(responsiveCss.includes("overflow-x: clip"), "responsive layout prevents horizontal page overflow");
 
 const loginHtml = await read("login.html");
 assert.ok(dashboardHtml.includes("Proof of work</button>"), "dashboard uses accurate proof-of-work navigation wording");
@@ -200,7 +207,7 @@ const corePaths = [
   "index.html", "intro.html", "dashboard.html", "community.html", "login.html",
   "whitepaper.html", "manifest.webmanifest", "assets/icons/pxs-app-icon.svg",
   "css/pwa.css", "css/pxs-cinematic-intro.css", "css/pxs-intro-gallery.css",
-  "css/pxs-design-system.css", "css/app.css", "css/pxs-addons.css",
+  "css/pxs-design-system.css", "css/app.css", "css/pxs-addons.css", "css/pxs-responsive-fix.css",
   "css/community-hub.css", "css/auth-preview.css", "js/pwa.js", "js/app.js",
   "js/pxs-config.js", "js/pxs-auth.js", "js/pxs-dashboard.js",
   "js/pxs-addons.js", "js/auth-preview.js", "js/pxs-cinematic-intro.js",
