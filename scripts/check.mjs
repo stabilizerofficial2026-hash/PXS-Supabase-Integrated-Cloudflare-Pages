@@ -6,6 +6,7 @@ const browserScripts = [
   "js/app.js",
   "js/pxs-addons.js",
   "js/auth-preview.js",
+  "js/member-profile.js",
   "js/pxs-auth.js",
   "js/pxs-config.js",
   "js/pxs-dashboard.js",
