@@ -16,6 +16,7 @@ const browserScripts = [
   "js/pxs-intro-gallery.js",
   "js/pxs-pow-worker.js",
   "js/pxs-ai-assistant.js",
+  "js/pxs-official-news.js",
   "workers/pxs-guide-ai/worker.js"
 ];
 

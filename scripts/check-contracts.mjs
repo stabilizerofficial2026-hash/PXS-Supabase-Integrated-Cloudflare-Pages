@@ -341,3 +341,14 @@ assert.ok(securityHeaders.includes("https://pxs-guide-ai.pxs-innovation-token.wo
 assert.ok(guideKnowledge.includes("separate independent") && guideKnowledge.includes("does not imply endorsement") && guideKnowledge.includes("PAX-S") && guideKnowledge.includes("PAX-ID"), "PXS knowledge clearly separates the international initiative and independent proposal");
 assert.ok(guideKnowledge.includes("https://asean.usmission.gov/pax-silica-initiative/") && guideKnowledge.includes("https://pco.gov.ph/"), "PXS knowledge retains official Pax Silica reference links");
 console.log("PXS Guide AI contract checks passed: Worker bindings, rate limits, request bounds, CORS, CSP, safe data boundary, fallback UI and knowledge separation");
+const officialNews = await read("js/pxs-official-news.js");
+const introHtml = await read("intro.html");
+const serviceWorker = await read("service-worker.js");
+const buildScript = await read("scripts/build.mjs");
+assert.ok(guideWorker.includes("EMPTY_AI_RESPONSE") && guideWorker.includes('console.error("PXS Guide AI request failed"'), "PXS Guide reports empty model responses and logs actionable server-side diagnostics");
+assert.ok(guideUi.includes("panel.hidden=false;launch.setAttribute('aria-expanded','true')") && guideUi.includes("Service status:"), "bot click opens the chat and displays useful fallback status");
+assert.ok(officialNews.includes("https://www.state.gov/pax-silica") && officialNews.includes("setInterval") && officialNews.includes("data-next"), "official Pax Silica news carousel has the official source, auto-advance and manual controls");
+assert.ok(officialNews.includes("20260416_105302-1024x768.jpg") && officialNews.includes("20260416_111340-1024x768.jpg"), "news carousel uses the original Philippine Embassy photo-release thumbnails");
+assert.ok(introHtml.includes("data-pxs-news") && introHtml.includes("/js/pxs-official-news.js"), "intro page displays the official news carousel");
+assert.ok(serviceWorker.includes("/js/pxs-official-news.js") && buildScript.includes("js/pxs-official-news.js"), "news carousel is precached and verified in the Pages build");
+console.log("PXS news and assistant interaction checks passed");
