@@ -158,8 +158,16 @@
       message.classList.add('is-warning');
       return;
     }
+    // Read the token from Turnstile at submit time as well as from its callback.
+    // This avoids a stale local callback state blocking a completed challenge.
+    if (mode !== 'update' && captchaWidgetId !== null && window.turnstile) {
+      try {
+        const liveToken = window.turnstile.getResponse(captchaWidgetId);
+        if (liveToken) captchaToken = liveToken;
+      } catch (_) {}
+    }
     if (mode !== 'update' && (!captchaReady || captchaWidgetId === null || !captchaToken)) {
-      message.textContent = 'Complete the Cloudflare security check before continuing.';
+      message.textContent = 'Cloudflare verification is not ready yet. Complete the checkbox/challenge and wait for the verified checkmark, then try again.';
       message.classList.add('is-warning');
       return;
     }
