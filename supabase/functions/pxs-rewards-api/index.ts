@@ -85,7 +85,7 @@ Deno.serve(async (req: Request) => {
   }
   if (action === "admin_set_member_badge" &&
       (typeof body.member_id !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(body.member_id) ||
-       !["Copper", "Bronze", "Silver", "Gold", "Diamond"].includes(String(body.badge)) ||
+       !["Copper", "Bronze", "Silver", "Gold", "Diamond", "Platinum"].includes(String(body.badge)) ||
        typeof body.reason !== "string" || body.reason.trim().length < 5 || body.reason.trim().length > 500)) {
     return json({ error: "A valid member, badge and reason (5–500 characters) are required" }, 400, origin);
   }
@@ -209,7 +209,7 @@ Deno.serve(async (req: Request) => {
 
       if (action === "admin_list_members") {
         const response = await fetch(
-          `${AUTH_URL}/rest/v1/member_profiles?select=id,nickname,country,uid_number,badge_name,avatar_url,created_at,updated_at&order=created_at.desc&limit=200`,
+          `${AUTH_URL}/rest/v1/member_profiles?select=id,nickname,display_name,country,uid_number,badge_name,avatar_url,created_at,updated_at&order=created_at.desc&limit=200`,
           { headers: { apikey: AUTH_PUBLIC_KEY, Authorization: authHeader, Accept: "application/json" } }
         );
         if (!response.ok) return json({ error: "Could not load canonical member profiles" }, 503, origin);
@@ -232,7 +232,7 @@ Deno.serve(async (req: Request) => {
         const result = await response.json();
         const updatedMember = Array.isArray(result) ? result[0] : result;
         const canonicalResponse = await fetch(
-          `${AUTH_URL}/rest/v1/member_profiles?id=eq.${encodeURIComponent(String(body.member_id))}&select=id,nickname,country,uid_number,badge_name,avatar_url`,
+          `${AUTH_URL}/rest/v1/member_profiles?id=eq.${encodeURIComponent(String(body.member_id))}&select=id,nickname,display_name,country,uid_number,badge_name,avatar_url`,
           { headers: { apikey: AUTH_PUBLIC_KEY, Authorization: authHeader, Accept: "application/json" } }
         );
         if (!canonicalResponse.ok) return json({ error: "Badge was saved, but the community profile mirror could not be refreshed." }, 503, origin);
@@ -240,7 +240,7 @@ Deno.serve(async (req: Request) => {
         const canonical = Array.isArray(canonicalRows) ? canonicalRows[0] : null;
         if (canonical) {
           const { error: mirrorError } = await db.from("profiles").update({
-            display_name: canonical.nickname,
+            display_name: canonical.display_name || canonical.nickname,
             nickname: canonical.nickname,
             country: canonical.country ?? null,
             uid_number: canonical.uid_number,
@@ -379,13 +379,13 @@ Deno.serve(async (req: Request) => {
   // own row through A's RLS-protected REST endpoint; never trust editable metadata
   // for inviter attribution.
   let authProfile: { referral_code?: string; referred_by?: string | null } | undefined;
-  let memberProfile: { nickname?: string; country?: string | null; uid_number?: string; badge_name?: string; avatar_url?: string | null } | undefined;
+  let memberProfile: { nickname?: string; display_name?: string; country?: string | null; uid_number?: string; badge_name?: string; avatar_url?: string | null } | undefined;
   try {
     const [profileResponse, memberResponse] = await Promise.all([
       fetch(`${AUTH_URL}/rest/v1/profiles?id=eq.${encodeURIComponent(user.id)}&select=referral_code,referred_by`, {
         headers: { apikey: AUTH_PUBLIC_KEY, Authorization: authHeader, Accept: "application/json" }
       }),
-      fetch(`${AUTH_URL}/rest/v1/member_profiles?id=eq.${encodeURIComponent(user.id)}&select=nickname,country,uid_number,badge_name,avatar_url`, {
+      fetch(`${AUTH_URL}/rest/v1/member_profiles?id=eq.${encodeURIComponent(user.id)}&select=nickname,display_name,country,uid_number,badge_name,avatar_url`, {
         headers: { apikey: AUTH_PUBLIC_KEY, Authorization: authHeader, Accept: "application/json" }
       })
     ]);
@@ -402,7 +402,7 @@ Deno.serve(async (req: Request) => {
 
   // Project A is authoritative for public identity and referral attribution.
   // Never publish editable auth metadata or an email-derived display name.
-  const displayName = memberProfile.nickname;
+  const displayName = memberProfile.display_name || memberProfile.nickname;
   const referredBy = authProfile.referred_by && authProfile.referred_by !== user.id
     ? authProfile.referred_by : null;
 
