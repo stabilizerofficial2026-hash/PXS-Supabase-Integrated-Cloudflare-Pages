@@ -193,6 +193,10 @@
       </article>
       <section class="stats-grid" id="pxsAdminCounts">${stat('SYNCED PROFILES','—','Loading','◇')}${stat('REFERRALS','—','Loading','♧')}${stat('QUALIFIED','—','Loading','✓')}${stat('TOKEN LEDGER','—','Read-only count','◇')}</section>
       <article class="panel">${panelHead('REWARD POLICY', 'Current server settings', 'READ ONLY')}<div id="pxsAdminPolicy">${empty('Loading policy','Waiting for the protected rewards API.','◷')}</div></article>
+      <article class="panel">${panelHead('MEMBER DIRECTORY', 'Member identity & badges', 'OWNER / ADMIN')}
+        <p class="pxs-body-copy">Search the canonical member directory and manage Copper, Bronze, Silver, Gold and Diamond badges. Every badge change requires a reason and is recorded in the identity project audit log.</p>
+        <div id="pxsAdminMembers">${empty('Loading members', 'The protected service is loading canonical member profiles.', '♙')}</div>
+      </article>
       <article class="panel">${panelHead('REFERRAL REVIEW', 'Registered invitations', 'MANUAL REVIEW')}
         <div class="pxs-admin-filter"><label for="pxsAdminReferralFilter">Status filter</label><select id="pxsAdminReferralFilter"><option value="all">All referrals</option><option value="registered">Registered</option><option value="qualified">Qualified</option><option value="rejected">Rejected</option></select></div>
         <div id="pxsAdminReferrals">${empty('Loading referrals','The service will return records visible to authorized administrators.','♧')}</div>
