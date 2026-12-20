@@ -24,7 +24,7 @@ export default {
    const rate=await env.PXS_CHAT_LIMITER.limit({key:ip});
    if(!rate.success)return new Response(JSON.stringify({error:"You're sending messages too quickly. Please wait a minute and try again.",code:"RATE_LIMITED"}),{status:429,headers:{...headers,"Retry-After":"60"}});
    if(!env.AI?.run)return new Response(JSON.stringify({error:"The AI service is not connected to this Worker yet. Quick answers are still available.",code:"AI_BINDING_MISSING"}),{status:503,headers});
-   const result=await env.AI.run("@cf/zai-org/glm-4.7-flash",{messages:[{role:"system",content:SYSTEM},...messages],max_tokens:500,temperature:0.25});
+   const result=await env.AI.run("@cf/zai-org/glm-4.7-flash",{messages:[{role:"system",content:SYSTEM},...messages],max_tokens:500,temperature:0.25,chat_template_kwargs:{enable_thinking:false}});
    const candidates=[
     result?.response,
     result?.output_text,
