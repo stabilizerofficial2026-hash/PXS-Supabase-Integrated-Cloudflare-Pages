@@ -295,6 +295,11 @@ assert.ok(communityApi.includes('pxs_consume_api_rate_limit'), "Community API en
 assert.ok(communityMigration.includes("enable row level security") && communityMigration.includes("revoke all on table public.community_posts from anon, authenticated"), "community tables are RLS protected and not directly exposed to members");
 assert.ok(communityRateMigration.includes("community_admin_moderate_content"), "rate limiter permits the bounded Community actions");
 console.log("community hub contract checks passed: authenticated posts/replies, reports, moderation, rate limits, RLS, and server-only service role");
+assert.ok(communityApi.includes("/rest/v1/member_profiles") && communityApi.includes("nickname:memberProfile.nickname") && communityApi.includes("uid_number:memberProfile.uid_number"), "Community API mirrors canonical Auth member identity");
+assert.ok(api.includes("/rest/v1/member_profiles") && api.includes("nickname: memberProfile.nickname") && api.includes("uid_number: memberProfile.uid_number"), "Rewards API mirrors canonical Auth member identity");
+const identityMirrorMigration = await read("supabase/migrations/20261220140000_preserve_canonical_member_identity_in_rewards_mirror.sql");
+assert.ok(identityMirrorMigration.includes("if new.nickname is null then") && !identityMirrorMigration.includes("tg_op='INSERT'"), "Rewards profile trigger preserves canonical nickname values");
+
 
 
 const memberProfileHtml = await read("member-profile.html");
