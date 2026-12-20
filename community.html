@@ -80,6 +80,19 @@
 <button type="submit">Publish recognition</button><small>Only publish work that has been reviewed and can be fairly attributed. No points, tokens or financial benefits are attached.</small>
 </form>
 <div id="communityRecognitions" class="community-recognitions-list" aria-live="polite"><div class="hub-empty">Loading contributor recognition…</div></div>
+<div class="community-submissions" aria-labelledby="contributionSubmitTitle">
+ <div class="community-recognitions-heading"><span class="community-polls-kicker">MEMBER CONTRIBUTION REVIEW</span><h3 id="contributionSubmitTitle">Submit work for review.</h3><p>Share a useful PXS contribution. Your submission is private to you and authorized reviewers until a separate decision is made.</p></div>
+ <form id="communityContributionForm" class="community-poll-create">
+  <h4>Submit a contribution</h4>
+  <label>Contribution category <select name="category" required><option value="research">Research</option><option value="documentation">Documentation</option><option value="translation">Translation</option><option value="education">Educational content</option><option value="testing">Product testing</option><option value="community_support">Community support</option></select></label>
+  <label>Contribution title <input name="title" minlength="8" maxlength="120" required placeholder="Example: PXS infrastructure research notes"></label>
+  <label>What did you contribute? <textarea name="contribution_summary" rows="4" minlength="20" maxlength="1500" required placeholder="Describe what you created, tested or helped improve. Do not include passwords, private data or wallet secrets."></textarea></label>
+  <label>Evidence link (optional, HTTPS only) <input name="evidence_url" type="url" maxlength="500" placeholder="https://..."></label>
+  <button type="submit">Send for review</button><small>Submitting does not guarantee approval or public recognition. No points, rewards, tokens or financial benefits are issued.</small>
+ </form>
+ <div class="community-submission-list-wrap"><h4>Your submissions</h4><div id="communityMySubmissions" class="community-submission-list" aria-live="polite"><div class="hub-empty">Loading your submissions…</div></div></div>
+ <div id="communitySubmissionReview" class="community-submission-review" hidden><h4>Administrator review queue</h4><p>Only owner/admin accounts can review pending submissions.</p><div id="communityPendingSubmissions" class="community-submission-list" aria-live="polite"><div class="hub-empty">Loading pending submissions…</div></div></div>
+</div>
 </section>
 </section>
         <section id="communityModeration" class="hub-moderation" hidden><div class="hub-feed-heading"><h3>Moderation queue</h3><span>Owner / admin only</span></div><div id="communityReports"></div></section>
@@ -140,6 +153,7 @@
   <script src="/js/community-hub.js"></script>
   <script src="/js/community-polls.js" defer></script>
   <script src="/js/community-recognitions.js" defer></script>
+  <script src="/js/community-contributions.js" defer></script>
   <script src="/js/pwa.js"></script>
 </body>
 </html>
