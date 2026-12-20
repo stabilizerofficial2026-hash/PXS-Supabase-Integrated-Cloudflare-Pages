@@ -34,6 +34,7 @@ const CORE_FILES = [
   "/js/member-profile.js",
   "/js/community-hub.js",
   "/js/community-polls.js",
+  "/js/community-recognitions.js",
   "/js/pxs-dashboard.js",
   "/js/pxs-pow-worker.js",
   "/js/pxs-addons.js",
