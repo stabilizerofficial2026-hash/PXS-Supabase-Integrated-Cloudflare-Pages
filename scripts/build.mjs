@@ -53,6 +53,7 @@ const requiredOutputFiles = [
   "js/pwa.js",
   "js/pxs-ai-assistant.js",
   "js/community-polls.js",
+  "js/community-recognitions.js",
   "css/community-hub.css",
   "css/pwa.css",
   "assets/icons/pxs-app-icon.svg"

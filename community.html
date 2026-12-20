@@ -68,6 +68,19 @@
 <button type="submit">Publish advisory poll</button><small>Publishing opens the poll immediately. You can close it later. No points or rewards are issued for voting.</small>
 </form>
 <div id="communityPolls" class="community-polls-list" aria-live="polite"><div class="hub-empty">Loading advisory polls…</div></div>
+<section class="community-recognitions" aria-labelledby="communityRecognitionsTitle">
+<div class="community-recognitions-heading"><span class="community-polls-kicker">COMMUNITY CONTRIBUTOR SPOTLIGHT</span><h3 id="communityRecognitionsTitle">Recognizing meaningful contributions.</h3><p>Research, documentation, translations, learning resources, testing and community support. Each spotlight is reviewed and published by a PXS administrator. Recognition is informational only.</p></div>
+<form id="communityRecognitionForm" class="community-poll-create" hidden>
+<h4>Publish contributor recognition · Admin only</h4>
+<label>Member PXS UID <input name="member_uid" minlength="3" maxlength="32" required placeholder="Enter the member's public PXS UID"></label>
+<label>Contribution category <select name="category" required><option value="research">Research</option><option value="documentation">Documentation</option><option value="translation">Translation</option><option value="education">Educational content</option><option value="testing">Product testing</option><option value="community_support">Community support</option></select></label>
+<label>Recognition title <input name="title" minlength="8" maxlength="120" required placeholder="Example: Semiconductor research contribution"></label>
+<label>Contribution summary <textarea name="contribution_summary" rows="3" minlength="20" maxlength="1000" required placeholder="Describe the contribution and what was reviewed. Avoid personal or sensitive information."></textarea></label>
+<label>Evidence link (optional, HTTPS only) <input name="evidence_url" type="url" maxlength="500" placeholder="https://..."></label>
+<button type="submit">Publish recognition</button><small>Only publish work that has been reviewed and can be fairly attributed. No points, tokens or financial benefits are attached.</small>
+</form>
+<div id="communityRecognitions" class="community-recognitions-list" aria-live="polite"><div class="hub-empty">Loading contributor recognition…</div></div>
+</section>
 </section>
         <section id="communityModeration" class="hub-moderation" hidden><div class="hub-feed-heading"><h3>Moderation queue</h3><span>Owner / admin only</span></div><div id="communityReports"></div></section>
       </div>
@@ -126,6 +139,7 @@
   <script src="/js/pxs-auth.js"></script>
   <script src="/js/community-hub.js"></script>
   <script src="/js/community-polls.js" defer></script>
+  <script src="/js/community-recognitions.js" defer></script>
   <script src="/js/pwa.js"></script>
 </body>
 </html>
