@@ -19,7 +19,7 @@ export default {
    if(messages.some(m=>!m.content||m.content.length>700)||messages.reduce((n,m)=>n+m.content.length,0)>3600)return new Response(JSON.stringify({error:"Please shorten your message or conversation.",code:"MESSAGE_LIMIT"}),{status:400,headers});
    if(messages[messages.length-1].role!=="user")return new Response(JSON.stringify({error:"The latest message must be from you.",code:"LATEST_MESSAGE_NOT_USER"}),{status:400,headers});
    const ip=request.headers.get("CF-Connecting-IP")||"unknown";
-   if(env.PXS_CHAT_LIMITER?.limit){
+   if(env.PXS_CHAT_LIMITER && typeof env.PXS_CHAT_LIMITER.limit==="function"){
     const rate=await env.PXS_CHAT_LIMITER.limit({key:ip});
     if(!rate.success)return new Response(JSON.stringify({error:"You're sending messages too quickly. Please wait a minute and try again.",code:"RATE_LIMITED"}),{status:429,headers:{...headers,"Retry-After":"60"}});
    }
