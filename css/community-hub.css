@@ -43,3 +43,22 @@
 .community-recognitions-heading h3{margin:5px 0;font-size:22px}.community-recognitions-heading p{color:var(--muted,#a9c0d2);font-size:13px;line-height:1.55}
 .community-recognitions-list{display:grid;gap:12px;margin-top:15px}.community-recognition-card{padding:16px;border:1px solid var(--line,#29465b);border-radius:12px;background:#091b2b}.community-recognition-top{display:flex;justify-content:space-between;gap:8px;align-items:center}.community-recognition-category{font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#9be6e9;background:#103b46;border-radius:20px;padding:5px 8px}.community-recognition-date{font-size:11px;color:#9fb8ca}.community-recognition-card h4{margin:12px 0 6px;font-size:17px;color:#e9f5ff}.community-recognition-card p{color:#c3d5e2;font-size:13px;line-height:1.6}.community-recognition-card .community-recognition-member{color:#93b6c9;font-size:12px}.community-recognition-evidence{display:inline-block;margin-top:7px;color:#70d7f5;font-size:12px;text-decoration:none}.community-recognition-hide{display:block;margin-top:12px;border:1px solid #6a4850;background:#38252b;color:#ffd1d6;border-radius:7px;padding:6px 9px;cursor:pointer}
 @media(max-width:520px){.community-recognitions{padding:14px}.community-recognition-top{align-items:flex-start;flex-direction:column}}
+
+/* Private contribution submissions and admin review */
+.community-submissions{margin-top:20px;padding-top:20px;border-top:1px solid var(--line,#29465b)}
+.community-submissions .community-poll-create{margin-top:14px}
+.community-submission-list-wrap,.community-submission-review{margin-top:20px}
+.community-submission-list-wrap h4,.community-submission-review h4{margin:0 0 10px;color:#e9f5ff}
+.community-submission-review>p{color:var(--muted,#a9c0d2);font-size:12px}
+.community-submission-list{display:grid;gap:10px}
+.community-submission-card{padding:14px;border:1px solid var(--line,#29465b);border-radius:12px;background:#091b2b}
+.community-submission-card h5{margin:8px 0;color:#e9f5ff;font-size:15px}
+.community-submission-card p{margin:7px 0;color:#c3d5e2;font-size:13px;line-height:1.55;white-space:pre-wrap}
+.community-submission-meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;color:#9fb8ca;font-size:11px}
+.community-submission-status{padding:4px 8px;border-radius:20px;background:#20394b;color:#cde6f6;font-size:10px;font-weight:800;text-transform:uppercase}
+.community-submission-status.approved{background:#153d35;color:#a8f0d3}.community-submission-status.declined{background:#402b31;color:#ffc4ca}
+.community-submission-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.community-submission-actions button{border:1px solid #3a6478;border-radius:8px;padding:8px 11px;background:#12364a;color:#e8f8ff;font-weight:700;cursor:pointer}
+.community-submission-actions button[data-review="declined"]{border-color:#69454b;background:#39272d;color:#ffd4d9}
+.community-submission-note{font-size:12px;color:#9fc4d5}
+@media(max-width:520px){.community-submissions{padding-top:15px}.community-submission-card{padding:12px}}
