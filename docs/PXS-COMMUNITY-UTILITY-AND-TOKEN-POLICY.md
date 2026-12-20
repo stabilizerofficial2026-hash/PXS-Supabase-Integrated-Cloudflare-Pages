@@ -14,7 +14,7 @@ The previously discussed 1,000,000 PXS-TEST quantity is only an illustrative pos
 
 ## 2. Community utility priorities
 
-1. **Academy achievement badges:** non-transferable recognition of learning activity. Not accreditation, employment qualification, financial eligibility, or a token entitlement.
+1. **Academy achievement badges:** non-transferable, automatically derived recognition of lesson completion and knowledge-check performance. Current criteria: First Steps (1 lesson), Curious Learner (3 lessons), Academy Explorer (5 lessons), and Knowledge Check (best quiz score of at least 4/5). These badges are informational profile markers only—not accreditation, employment qualification, financial eligibility, points, rewards, or token entitlements. They use existing Academy progress records; no separate badge balance or reward ledger is created.
 2. **Advisory polls:** collect member feedback on educational subjects and proposed product features. Polls are not binding governance, shareholder votes, or legal decisions.
 3. **Contributor recognition:** recognize reviewed research, documentation, translations, useful bug reports, and community support using published criteria.
 4. **Early feature testing:** invite volunteers to test prototypes and documentation. Clearly label experiments, minimize personal data, and keep production account records safe.
