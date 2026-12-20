@@ -193,6 +193,11 @@
       </article>
       <section class="stats-grid" id="pxsAdminCounts">${stat('SYNCED PROFILES','—','Loading','◇')}${stat('REFERRALS','—','Loading','♧')}${stat('QUALIFIED','—','Loading','✓')}${stat('TOKEN LEDGER','—','Read-only count','◇')}</section>
       <article class="panel">${panelHead('REWARD POLICY', 'Current server settings', 'READ ONLY')}<div id="pxsAdminPolicy">${empty('Loading policy','Waiting for the protected rewards API.','◷')}</div></article>
+      <article class="panel">${panelHead('MEMBER DIRECTORY', 'Member identity & badges', 'OWNER / ADMIN')}
+        <p class="pxs-body-copy">Search the canonical member directory and manage Copper, Bronze, Silver, Gold and Diamond badges. Every badge change requires a reason and is recorded in the identity project audit log.</p>
+        <label class="pxs-admin-member-search"><span>Search nickname, PXS UID or country</span><input class="pxs-input" id="pxsAdminMemberSearch" type="search" autocomplete="off" placeholder="Find a member…"></label>
+        <div id="pxsAdminMembers">${empty('Loading members', 'The protected service is loading canonical member profiles.', '♙')}</div>
+      </article>
       <article class="panel">${panelHead('REFERRAL REVIEW', 'Registered invitations', 'MANUAL REVIEW')}
         <div class="pxs-admin-filter"><label for="pxsAdminReferralFilter">Status filter</label><select id="pxsAdminReferralFilter"><option value="all">All referrals</option><option value="registered">Registered</option><option value="qualified">Qualified</option><option value="rejected">Rejected</option></select></div>
         <div id="pxsAdminReferrals">${empty('Loading referrals','The service will return records visible to authorized administrators.','♧')}</div>
@@ -366,6 +371,24 @@
       case 'participation-start': window.PXSApp?.startParticipation(); break;
       case 'participation-complete': window.PXSApp?.completeParticipation(); break;
       case 'task-submit': window.PXSApp?.submitTask(actionEl?.dataset.taskCode, actionEl); break;
+      case 'admin-badge-save': {
+        const card = actionEl?.closest('[data-member-id]');
+        const id = actionEl?.dataset.memberId;
+        const badge = card?.querySelector('[data-member-badge]')?.value;
+        const reason = card?.querySelector('[data-member-reason]')?.value?.trim() || '';
+        if (!id || !['Copper','Bronze','Silver','Gold','Diamond'].includes(badge) || !window.PXSApp?.isAdmin?.()) break;
+        if (reason.length < 5 || reason.length > 500) { window.notify?.('Enter a badge decision reason between 5 and 500 characters.'); card?.querySelector('[data-member-reason]')?.focus(); break; }
+        actionEl.disabled = true; actionEl.textContent = 'Saving…';
+        window.PXSApp.adminSetMemberBadge(id, badge, reason).then(async () => {
+          if (card?.querySelector('[data-member-reason]')) card.querySelector('[data-member-reason]').value = '';
+          await window.PXSApp.adminRefresh();
+          window.notify?.('Member badge updated and audit record saved.');
+        }).catch(error => {
+          if (actionEl?.isConnected) { actionEl.disabled = false; actionEl.textContent = 'Save badge'; }
+          window.notify?.('Badge update failed: ' + (error?.message || 'Administration service error'));
+        });
+        break;
+      }
       case 'admin-task-review': {
         const id = actionEl?.dataset.submissionId;
         const status = actionEl?.dataset.reviewStatus;
@@ -502,6 +525,14 @@
       if (typeof window.notify === 'function') window.notify(`${toggle.dataset.toggle} preference ${isOn ? 'enabled' : 'disabled'} locally.`);
     }
   }, true);
+
+  document.addEventListener('input', event => {
+    if (event.target.id !== 'pxsAdminMemberSearch') return;
+    const query = event.target.value.trim().toLowerCase();
+    document.querySelectorAll('#pxsAdminMembers [data-member-id]').forEach(card => {
+      card.hidden = query && !card.textContent.toLowerCase().includes(query);
+    });
+  });
 
   document.addEventListener('change', event => {
     if (event.target.id === 'pxsAdminReferralFilter') {

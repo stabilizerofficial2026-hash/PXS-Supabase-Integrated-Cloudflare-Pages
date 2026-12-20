@@ -74,7 +74,7 @@ Deno.serve(async (req: Request) => {
   }
 
   const action = typeof body.action === "string" ? body.action : "";
-  const allowedActions = new Set(["dashboard", "start", "complete", "cancel", "claim_daily", "tasks_list", "task_submit", "wallet_challenge", "wallet_verify", "wallet_status", "admin_overview", "admin_list_referrals", "admin_qualify_referral", "admin_reject_referral", "admin_list_task_submissions", "admin_review_task_submission", "demo_claim_daily"]);
+  const allowedActions = new Set(["dashboard", "start", "complete", "cancel", "claim_daily", "tasks_list", "task_submit", "wallet_challenge", "wallet_verify", "wallet_status", "admin_overview", "admin_list_referrals", "admin_qualify_referral", "admin_reject_referral", "admin_list_task_submissions", "admin_review_task_submission", "admin_list_members", "admin_set_member_badge", "demo_claim_daily"]);
   if (!allowedActions.has(action)) return json({ error: "Unknown action" }, 400, origin);
   if ((action === "admin_qualify_referral" || action === "admin_reject_referral") &&
       (typeof body.referral_id !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(body.referral_id))) {
@@ -82,6 +82,12 @@ Deno.serve(async (req: Request) => {
   }
   if (action === "admin_reject_referral" && (typeof body.reason !== "string" || body.reason.trim().length < 5 || body.reason.trim().length > 500)) {
     return json({ error: "A rejection reason of 5 to 500 characters is required" }, 400, origin);
+  }
+  if (action === "admin_set_member_badge" &&
+      (typeof body.member_id !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(body.member_id) ||
+       !["Copper", "Bronze", "Silver", "Gold", "Diamond"].includes(String(body.badge)) ||
+       typeof body.reason !== "string" || body.reason.trim().length < 5 || body.reason.trim().length > 500)) {
+    return json({ error: "A valid member, badge and reason (5–500 characters) are required" }, 400, origin);
   }
   if (action === "task_submit" &&
       (typeof body.task_code !== "string" || !/^[a-z0-9_]{3,48}$/.test(body.task_code) ||
@@ -136,6 +142,8 @@ Deno.serve(async (req: Request) => {
     task_submit: 5,
     admin_list_task_submissions: 30,
     admin_review_task_submission: 10,
+    admin_list_members: 20,
+    admin_set_member_badge: 5,
     wallet_challenge: 5,
     wallet_verify: 5,
     wallet_status: 30,
@@ -196,6 +204,51 @@ Deno.serve(async (req: Request) => {
           },
           token_distribution_enabled: false
         }, 200, origin);
+      }
+
+      if (action === "admin_list_members") {
+        const response = await fetch(
+          `${AUTH_URL}/rest/v1/member_profiles?select=id,nickname,country,uid_number,badge_name,avatar_url,created_at,updated_at&order=created_at.desc&limit=200`,
+          { headers: { apikey: AUTH_PUBLIC_KEY, Authorization: authHeader, Accept: "application/json" } }
+        );
+        if (!response.ok) return json({ error: "Could not load canonical member profiles" }, 503, origin);
+        const members = await response.json();
+        return json({ members: Array.isArray(members) ? members : [] }, 200, origin);
+      }
+
+      if (action === "admin_set_member_badge") {
+        const response = await fetch(`${AUTH_URL}/rest/v1/rpc/pxs_admin_set_member_badge`, {
+          method: "POST",
+          headers: { apikey: AUTH_PUBLIC_KEY, Authorization: authHeader, "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify({ p_member_id: body.member_id, p_badge: body.badge, p_reason: String(body.reason).trim() })
+        });
+        if (!response.ok) {
+          const detail = await response.text().catch(() => "");
+          if (response.status === 403 || detail.includes("Administrator access required")) return json({ error: "Administrator access required" }, 403, origin);
+          if (response.status === 404 || detail.includes("Member profile not found")) return json({ error: "Member profile not found" }, 404, origin);
+          return json({ error: "Could not save member badge. Please verify the member and try again." }, 400, origin);
+        }
+        const result = await response.json();
+        const updatedMember = Array.isArray(result) ? result[0] : result;
+        const canonicalResponse = await fetch(
+          `${AUTH_URL}/rest/v1/member_profiles?id=eq.${encodeURIComponent(String(body.member_id))}&select=id,nickname,country,uid_number,badge_name,avatar_url`,
+          { headers: { apikey: AUTH_PUBLIC_KEY, Authorization: authHeader, Accept: "application/json" } }
+        );
+        if (!canonicalResponse.ok) return json({ error: "Badge was saved, but the community profile mirror could not be refreshed." }, 503, origin);
+        const canonicalRows = await canonicalResponse.json();
+        const canonical = Array.isArray(canonicalRows) ? canonicalRows[0] : null;
+        if (canonical) {
+          const { error: mirrorError } = await db.from("profiles").update({
+            display_name: canonical.nickname,
+            nickname: canonical.nickname,
+            country: canonical.country ?? null,
+            uid_number: canonical.uid_number,
+            badge_name: canonical.badge_name,
+            avatar_url: canonical.avatar_url ?? null
+          }).eq("id", canonical.id);
+          if (mirrorError) return json({ error: "Badge was saved, but the community profile mirror could not be refreshed." }, 503, origin);
+        }
+        return json({ member: updatedMember, audit_recorded: true, community_mirror_refreshed: Boolean(canonical) }, 200, origin);
       }
 
       if (action === "admin_list_task_submissions") {
