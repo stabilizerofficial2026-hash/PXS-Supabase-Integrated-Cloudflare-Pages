@@ -397,12 +397,12 @@ console.log("PXS Innovation Wallet checks passed: dedicated navigation, market r
 const walletSourceForMarkets = await read("js/pxs-addons.js");
 const marketWorkerSource = await read("workers/pxs-guide-ai/worker.js");
 assert.ok(walletSourceForMarkets.includes("BTCUSDT") && walletSourceForMarkets.includes("pxs-guide-ai.pxs-innovation-token.workers.dev/market"), "wallet combines live crypto and commodity quote feeds");
-assert.ok(walletSourceForMarkets.includes("cryptoAssets") && marketWorkerSource.includes("data-api.binance.vision") && marketWorkerSource.includes('headers["Access-Control-Allow-Origin"]="*"'), "public market feed is proxied server-side and supports mobile WebViews without cross-origin restrictions");
+assert.ok(walletSourceForMarkets.includes("cryptoAssets") && marketWorkerSource.includes("api.crypto.com/exchange/v1/public/get-tickers") && marketWorkerSource.includes("api.gateio.ws/api/v4/spot/tickers") && marketWorkerSource.includes('headers["Access-Control-Allow-Origin"]="*"'), "public crypto market feed uses two server-side exchange sources and supports mobile WebViews");
 assert.ok(walletStyles.includes(".pxs-wallet-view:not([hidden])") && walletStyles.includes(".pxs-commodity-grid{grid-template-columns:minmax(0,1fr)!important}"), "wallet market panels remain visible and single-column on narrow phone screens");
 assert.ok(walletSourceForMarkets.includes("WTI Crude Oil") && walletSourceForMarkets.includes("Palladium") && walletSourceForMarkets.includes("Rhodium"), "wallet market terminal includes energy and precious-metal references");
-assert.ok(marketWorkerSource.includes('requestUrl.pathname==="/market"') && marketWorkerSource.includes("regularMarketPrice") && marketWorkerSource.includes("chartPreviousClose"), "market Worker returns live quote snapshots and previous-close changes");
-assert.ok(marketWorkerSource.includes("may be delayed") && walletSourceForMarkets.includes("View Kitco spot reference") && walletSourceForMarkets.includes("DEALER QUOTE"), "market UI discloses quote delays and links to a dealer-quoted rhodium reference without inventing a feed");
-console.log("live wallet market checks passed: Binance crypto, Yahoo commodity feed, delay disclosure and no simulated rhodium");
+assert.ok(marketWorkerSource.includes('requestUrl.pathname==="/market"') && marketWorkerSource.includes("regularMarketPrice") && marketWorkerSource.includes("chartPreviousClose") && marketWorkerSource.includes("Crypto.com Exchange") && marketWorkerSource.includes("Gate.io"), "market Worker returns live exchange crypto snapshots and commodity reference changes");
+assert.ok(marketWorkerSource.includes("may be delayed") && walletSourceForMarkets.includes("Open Kitco dealer quote") && walletSourceForMarkets.includes("DEALER QUOTE") && walletSourceForMarkets.includes("$7,950.00") && walletSourceForMarkets.includes("Dec 20, 2026"), "market UI discloses quote delays and displays a dated Kitco dealer bid for rhodium");
+console.log("live wallet market checks passed: Crypto.com/Gate.io crypto, Yahoo commodities, delay disclosure and dated Kitco rhodium bid");
 
 
 
