@@ -1,0 +1,4 @@
+-- Applied to Supabase Pxs-Users (erwampzcvcsmftfqjwyi).
+-- See migration history in Supabase. Public identity data is separate from auth email.
+-- Profile fields: unique nickname, country, stable UID, admin-controlled badge and two total avatar uploads.
+-- Storage bucket member-avatars is public for profile image display; writes are limited to the authenticated user's UID folder.

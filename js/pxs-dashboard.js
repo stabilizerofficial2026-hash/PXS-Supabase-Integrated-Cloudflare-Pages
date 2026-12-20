@@ -92,7 +92,11 @@
       const cancelButton = document.getElementById('pxsCancelMining');
       if (cancelButton) cancelButton.hidden = !activeSessionId;
 
-      const profile = summary.profile || {};
+      let profile = summary.profile || {};
+      try {
+        const identity = await auth.getMemberProfile();
+        profile = {...profile, display_name: identity.nickname, avatar_url: identity.avatar_url, badge_name: identity.badge_name, country: identity.country, uid_number: identity.uid_number};
+      } catch (_) {}
       setText("pxsWalletCredits", `${fmt(summary.credit_balance)} PXS_CREDIT`);
       const overviewBalance = document.querySelector(".stat-featured .stat-value");
       if (overviewBalance) overviewBalance.innerHTML = `${fmt(summary.credit_balance)} <small>PXS_CREDIT</small>`;

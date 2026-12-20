@@ -49,6 +49,53 @@
       if (error) throw error;
       return { message: 'Signed in. Opening your PXS dashboard.', redirect: true };
     },
+    async signInWithProvider(provider) {
+      if (!["google","apple"].includes(provider)) throw new Error("Unsupported sign-in provider.");
+      const { data, error } = await client.auth.signInWithOAuth({
+        provider,
+        options: { redirectTo: location.origin + "/dashboard.html" }
+      });
+      if (error) throw error;
+      return data;
+    },
+    async getPublicMemberProfiles(ids) {
+      const uniqueIds = [...new Set((ids || []).filter(id => typeof id === "string"))];
+      if (!uniqueIds.length) return [];
+      const { data, error } = await client.from("member_profiles").select("id,nickname,country,uid_number,badge_name,avatar_url").in("id", uniqueIds);
+      if (error) throw error;
+      return data || [];
+    },
+    async getMemberProfile() {
+      const { data: userData, error: userError } = await client.auth.getUser();
+      if (userError || !userData?.user) throw userError || new Error("Sign in to view your profile.");
+      const { data, error } = await client.from("member_profiles").select("id,nickname,country,uid_number,badge_name,avatar_url,avatar_upload_count,created_at").eq("id", userData.user.id).single();
+      if (error) throw error;
+      return data;
+    },
+    async updateMemberProfile({ nickname, country }) {
+      const { data, error } = await client.rpc("pxs_update_my_member_profile", {
+        p_nickname: nickname,
+        p_country: country || null
+      });
+      if (error) throw error;
+      const profile = Array.isArray(data) ? data[0] : data;
+      const { error: metadataError } = await client.auth.updateUser({
+        data: { nickname: profile.nickname, display_name: profile.nickname, country: profile.country || null }
+      });
+      if (metadataError) throw metadataError;
+      return profile;
+    },
+    async uploadMemberAvatar(file) {
+      const { data: userData, error: userError } = await client.auth.getUser();
+      if (userError || !userData?.user) throw userError || new Error("Sign in to upload a profile image.");
+      if (!file || !["image/jpeg","image/png","image/webp"].includes(file.type)) throw new Error("Choose a JPG, PNG or WebP image.");
+      if (file.size > 2 * 1024 * 1024) throw new Error("Profile images must be 2 MB or smaller.");
+      const ext = file.type === "image/jpeg" ? "jpg" : file.type.split("/")[1];
+      const path = userData.user.id + "/" + crypto.randomUUID() + "." + ext;
+      const { error } = await client.storage.from("member-avatars").upload(path, file, { contentType: file.type, upsert: false });
+      if (error) throw error;
+      return await this.getMemberProfile();
+    },
     async signOut() { return client.auth.signOut(); },
     async getSession() { return client.auth.getSession(); },
     async getUser() { return client.auth.getUser(); },

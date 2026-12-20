@@ -295,3 +295,22 @@ assert.ok(communityApi.includes('pxs_consume_api_rate_limit'), "Community API en
 assert.ok(communityMigration.includes("enable row level security") && communityMigration.includes("revoke all on table public.community_posts from anon, authenticated"), "community tables are RLS protected and not directly exposed to members");
 assert.ok(communityRateMigration.includes("community_admin_moderate_content"), "rate limiter permits the bounded Community actions");
 console.log("community hub contract checks passed: authenticated posts/replies, reports, moderation, rate limits, RLS, and server-only service role");
+
+
+const memberProfileHtml = await read("member-profile.html");
+const memberProfileJs = await read("js/member-profile.js");
+const authProfileJs = await read("js/pxs-auth.js");
+assert.ok(memberProfileHtml.includes("Your public profile") && memberProfileHtml.includes("Email is not part of the public profile"));
+assert.ok(memberProfileJs.includes("avatar_upload_count") && memberProfileJs.includes("remaining image changes"));
+assert.ok(authProfileJs.includes("signInWithOAuth") && authProfileJs.includes('provider,') );
+assert.ok(authProfileJs.includes("pxs_update_my_member_profile") && authProfileJs.includes("member-avatars"));
+assert.ok(authProfileJs.includes("getPublicMemberProfiles"));
+assert.ok(memberProfileJs.includes("image/jpeg,image/png,image/webp"));
+assert.ok(memberProfileJs.includes("2 MB maximum"));
+assert.ok(!memberProfileHtml.includes("type=\"email\"") && !memberProfileHtml.includes("email_address"), "public profile page must not display or collect an email field");
+const loginProviders = await read("login.html");
+assert.ok(loginProviders.includes('data-oauth-provider="google"') && loginProviders.includes('data-oauth-provider="apple"'));
+assert.ok(!loginProviders.includes('data-oauth-provider="google" disabled') && !loginProviders.includes('data-oauth-provider="apple" disabled'));
+const communityProfiles = await read("js/community-hub.js");
+assert.ok(communityProfiles.includes("getPublicMemberProfiles") && communityProfiles.includes("member_badge"));
+console.log("member identity checks passed: unique-profile client, private email, limited image UI, and OAuth entry points");

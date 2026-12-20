@@ -45,11 +45,11 @@
     }
     feed.innerHTML = posts.map(post => `
       <article class="hub-post" data-post-id="${esc(post.id)}">
-        <div class="hub-post-head"><div class="hub-avatar">${esc((post.member_name || "P").trim().charAt(0).toUpperCase())}</div><div class="hub-author"><b>${esc(post.member_name || "PXS Member")}</b><time>${esc(time(post.created_at))}</time></div><button class="hub-report" type="button" data-report-type="post" data-report-id="${esc(post.id)}">Report</button></div>
+        <div class="hub-post-head"><div class="hub-avatar">${post.member_avatar ? '<img src="' + esc(post.member_avatar) + '" alt="">' : esc((post.member_name || "P").trim().charAt(0).toUpperCase())}</div><div class="hub-author"><b>${esc(post.member_name || "PXS Member")} <span class="hub-member-badge">${esc(post.member_badge || "Copper")}</span></b><small>${esc(post.member_country || "")}${post.member_uid ? " · " + esc(post.member_uid) : ""}</small><time>${esc(time(post.created_at))}</time></div><button class="hub-report" type="button" data-report-type="post" data-report-id="${esc(post.id)}">Report</button></div>
         <p class="hub-post-body">${esc(post.body)}</p>
         <div class="hub-post-foot"><span>${post.comments.length} ${post.comments.length === 1 ? "reply" : "replies"}</span>${post.user_id === session.user.id ? '<button type="button" class="hub-delete" data-delete-post="' + esc(post.id) + '">Remove your post</button>' : ""}</div>
         <div class="hub-comments">${post.comments.map(comment => `
-          <div class="hub-comment"><div class="hub-comment-head"><b>${esc(comment.member_name || "PXS Member")}</b><time>${esc(time(comment.created_at))}</time><button class="hub-report" type="button" data-report-type="comment" data-report-id="${esc(comment.id)}">Report</button></div><p>${esc(comment.body)}</p></div>
+          <div class="hub-comment"><div class="hub-comment-head"><b>${esc(comment.member_name || "PXS Member")} <span class="hub-member-badge">${esc(comment.member_badge || "Copper")}</span></b><time>${esc(time(comment.created_at))}</time><button class="hub-report" type="button" data-report-type="comment" data-report-id="${esc(comment.id)}">Report</button></div><p>${esc(comment.body)}</p></div>
         `).join("")}</div>
         <form class="hub-reply-form" data-reply-post="${esc(post.id)}"><label class="sr-only" for="reply-${esc(post.id)}">Write a reply</label><input id="reply-${esc(post.id)}" name="body" maxlength="1000" placeholder="Write a thoughtful reply…" required><button type="submit">Reply</button></form>
       </article>`).join("");
@@ -60,7 +60,16 @@
     if (!quiet) status("Loading community posts…");
     try {
       const data = await api("feed");
-      renderFeed(data.posts || []);
+      const posts = data.posts || [];
+      const ids = [...new Set(posts.flatMap(post => [post.user_id, ...(post.comments || []).map(comment => comment.user_id)]))];
+      const rows = await auth.getPublicMemberProfiles(ids);
+      const profiles = new Map(rows.map(row => [row.id, row]));
+      const enriched = posts.map(post => {
+        const p = profiles.get(post.user_id) || {};
+        return {...post, member_name:p.nickname || post.member_name, member_badge:p.badge_name || "Copper", member_country:p.country || "", member_uid:p.uid_number || "", member_avatar:p.avatar_url || null,
+          comments:(post.comments || []).map(comment => { const cp=profiles.get(comment.user_id)||{}; return {...comment,member_name:cp.nickname||comment.member_name,member_badge:cp.badge_name||"Copper"}; })};
+      });
+      renderFeed(enriched);
       if (!quiet) status("Community feed updated " + time(data.refreshed_at));
     } catch (error) {
       if (!quiet) status(error.message, "error");
@@ -171,8 +180,12 @@
         return;
       }
       $("#communityMemberArea").hidden = false;
-      $("#communityMemberName").textContent = session.user?.user_metadata?.display_name ||
-        session.user?.user_metadata?.full_name || session.user?.email?.split("@")[0] || "PXS Member";
+      try {
+        const profile = await auth.getMemberProfile();
+        $("#communityMemberName").textContent = profile.nickname || "PXS Member";
+        const composerAvatar = $(".hub-composer-top .hub-avatar");
+        if (composerAvatar && profile.avatar_url) composerAvatar.innerHTML = '<img src="' + esc(profile.avatar_url) + '" alt="">';
+      } catch (_) { $("#communityMemberName").textContent = session.user?.user_metadata?.nickname || "PXS Member"; }
       await loadFeed();
       await loadModeration();
       refreshTimer = window.setInterval(() => {

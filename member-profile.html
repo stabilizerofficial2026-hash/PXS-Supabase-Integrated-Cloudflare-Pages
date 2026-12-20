@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#061426"><title>PXS | Member Profile</title>
+<link rel="stylesheet" href="css/pxs-design-system.css"><link rel="stylesheet" href="css/app.css"><link rel="stylesheet" href="css/member-profile.css">
+<link rel="icon" href="/assets/icons/pxs-app-icon.svg" type="image/svg+xml">
+</head>
+<body class="pxs-member-profile">
+<header class="mp-top"><a href="dashboard.html" class="mp-brand">← PXS INNOVATION</a><a href="community.html">Community</a></header>
+<main class="mp-wrap">
+  <div class="mp-eyebrow">MEMBER IDENTITY</div><h1>Your public profile</h1>
+  <p class="mp-intro">Your nickname, country, UID and earned badge identify you in the PXS community. Your email address stays private.</p>
+  <section class="mp-card">
+    <div class="mp-avatar-wrap"><img id="mpAvatar" alt="Your profile image" src="assets/icons/pxs-app-icon.svg"><div><b>Profile image</b><small id="mpAvatarLimit">Two uploads maximum: your first image and one replacement.</small></div></div>
+    <label class="mp-upload" for="mpAvatarFile">Choose profile image</label>
+    <input id="mpAvatarFile" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+    <p class="mp-hint">JPG, PNG or WebP · 2 MB maximum · one replacement allowed.</p>
+    <div class="mp-divider"></div>
+    <form id="mpProfileForm">
+      <label>Nickname <span>Unique and public</span><input id="mpNickname" name="nickname" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" autocomplete="nickname" required><small>3–24 letters, numbers or underscores. Nicknames are case-insensitive for uniqueness.</small></label>
+      <label>Country <span>Public</span><input id="mpCountry" name="country" maxlength="56" placeholder="Enter your country" autocomplete="country-name"></label>
+      <button class="mp-save" type="submit" id="mpSave">Save profile</button>
+    </form>
+    <p class="mp-status" id="mpStatus" role="status" aria-live="polite">Loading your member profile…</p>
+  </section>
+  <section class="mp-card mp-public">
+    <div class="mp-eyebrow">PUBLIC MEMBER DETAILS</div><h2>How other members see you</h2>
+    <div class="mp-detail"><span>Nickname</span><b id="mpPublicNickname">—</b></div>
+    <div class="mp-detail"><span>Country</span><b id="mpPublicCountry">Not set</b></div>
+    <div class="mp-detail"><span>UID Number</span><b id="mpUid">—</b></div>
+    <div class="mp-detail"><span>Badge</span><b id="mpBadge" class="mp-badge">Copper</b></div>
+    <p class="mp-hint">Email is not part of the public profile. Badge levels are assigned by the PXS team according to published eligibility criteria; members cannot select their own badge.</p>
+  </section>
+  <a class="mp-back" href="dashboard.html">Return to dashboard →</a>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
+<script src="js/pxs-config.js"></script><script src="js/pxs-auth.js"></script><script src="js/member-profile.js"></script>
+</body></html>
