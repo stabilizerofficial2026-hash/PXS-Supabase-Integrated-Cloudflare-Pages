@@ -50,9 +50,10 @@
       <article class="hub-post" data-post-id="${esc(post.id)}">
         <div class="hub-post-head"><div class="hub-avatar">${post.member_avatar ? '<img src="' + esc(post.member_avatar) + '" alt="">' : esc((post.member_name || "P").trim().charAt(0).toUpperCase())}</div><div class="hub-author"><b>${esc(post.member_name || "PXS Member")} <span class="hub-member-badge">${esc(post.member_badge || "Copper")}</span></b><small>${esc(post.member_country || "")}${post.member_uid ? " · " + esc(post.member_uid) : ""}</small><time>${esc(time(post.created_at))}</time></div><button class="hub-report" type="button" data-report-type="post" data-report-id="${esc(post.id)}">Report</button></div>
         <p class="hub-post-body">${esc(post.body)}</p>
-        <div class="hub-post-foot"><span>${post.comments.length} ${post.comments.length === 1 ? "reply" : "replies"}</span>${post.user_id === session.user.id ? '<button type="button" class="hub-delete" data-delete-post="' + esc(post.id) + '">Remove your post</button>' : ""}</div>
+        <div class="hub-post-foot"><span>${post.comments.length} ${post.comments.length === 1 ? "reply" : "replies"}</span>${post.user_id === session.user.id ? '<button type="button" class="hub-delete" data-delete-post="' + esc(post.id) + '">Remove your post</button>' : ""}${post.can_moderate ? '<button type="button" class="hub-delete" data-mod-inline data-target-type="post" data-target-id="' + esc(post.id) + '">Moderator remove</button>' : ""}</div>
+        <div class="hub-like-row"><button type="button" class="hub-like ${post.liked_by_me ? "is-liked" : ""}" data-like-post="${esc(post.id)}" aria-pressed="${post.liked_by_me ? "true" : "false"}">${post.liked_by_me ? "♥ Liked" : "♡ Like"} <span>${Number(post.like_count||0)}</span></button></div>
         <div class="hub-comments">${post.comments.map(comment => `
-          <div class="hub-comment"><div class="hub-comment-head"><b>${esc(comment.member_name || "PXS Member")} <span class="hub-member-badge">${esc(comment.member_badge || "Copper")}</span></b><time>${esc(time(comment.created_at))}</time><button class="hub-report" type="button" data-report-type="comment" data-report-id="${esc(comment.id)}">Report</button></div><p>${esc(comment.body)}</p></div>
+          <div class="hub-comment"><div class="hub-comment-head"><b>${esc(comment.member_name || "PXS Member")} <span class="hub-member-badge">${esc(comment.member_badge || "Copper")}</span></b><time>${esc(time(comment.created_at))}</time><button class="hub-report" type="button" data-report-type="comment" data-report-id="${esc(comment.id)}">Report</button>${comment.user_id === session.user.id ? '<button class="hub-delete" type="button" data-delete-comment="' + esc(comment.id) + '">Delete</button>' : ""}${post.can_moderate ? '<button class="hub-delete" type="button" data-mod-inline data-target-type="comment" data-target-id="' + esc(comment.id) + '">Remove</button>' : ""}</div><p>${esc(comment.body)}</p></div>
         `).join("")}</div>
         <form class="hub-reply-form" data-reply-post="${esc(post.id)}"><label class="sr-only" for="reply-${esc(post.id)}">Write a reply</label><input id="reply-${esc(post.id)}" name="body" maxlength="1000" placeholder="Write a thoughtful reply…" required><button type="submit">Reply</button></form>
       </article>`).join("");
@@ -72,8 +73,8 @@
       const profiles = new Map(rows.map(row => [row.id, row]));
       const enriched = posts.map(post => {
         const p = profiles.get(post.user_id) || {};
-        return {...post, member_name:p.nickname || post.member_name, member_badge:p.badge_name || "Copper", member_country:p.country || "", member_uid:p.uid_number || "", member_avatar:p.avatar_url || null,
-          comments:(post.comments || []).map(comment => { const cp=profiles.get(comment.user_id)||{}; return {...comment,member_name:cp.nickname||comment.member_name,member_badge:cp.badge_name||"Copper"}; })};
+        return {...post, member_name:p.display_name || p.nickname || post.member_name, member_badge:p.badge_name || "Copper", member_country:p.country || "", member_uid:p.uid_number || "", member_avatar:p.avatar_url || null, can_moderate:Boolean(data.can_moderate),
+          comments:(post.comments || []).map(comment => { const cp=profiles.get(comment.user_id)||{}; return {...comment,member_name:cp.display_name || cp.nickname || comment.member_name,member_badge:cp.badge_name||"Copper"}; })};
       });
       if (generation !== identityGeneration) return;
       renderFeed(enriched);
@@ -143,11 +144,28 @@
   root.addEventListener("click", async event => {
     const report = event.target.closest("[data-report-id][data-report-type]");
     const remove = event.target.closest("[data-delete-post]");
+    const removeComment = event.target.closest("[data-delete-comment]");
+    const like = event.target.closest("[data-like-post]");
+    const modInline = event.target.closest("[data-mod-inline]");
     const hide = event.target.closest("[data-mod-hide]");
     const deleteContent = event.target.closest("[data-mod-remove]");
     const dismiss = event.target.closest("[data-mod-dismiss]");
     try {
-      if (report) {
+      if (like) {
+        const result = await api("toggle_like",{post_id:like.dataset.likePost});
+        const post = like.closest(".hub-post");
+        like.classList.toggle("is-liked",Boolean(result.liked));
+        like.setAttribute("aria-pressed",result.liked ? "true" : "false");
+        like.innerHTML = (result.liked ? "♥ Liked" : "♡ Like") + " <span>" + Number(result.like_count||0) + "</span>";
+      } else if (removeComment) {
+        if (!window.confirm("Delete your comment?")) return;
+        await api("delete_own_comment",{comment_id:removeComment.dataset.deleteComment});
+        status("Your comment has been deleted."); await loadFeed(true);
+      } else if (modInline) {
+        if (!window.confirm("Remove this community content?")) return;
+        await api("admin_moderate_content",{target_type:modInline.dataset.targetType,target_id:modInline.dataset.targetId,status:"removed"});
+        status("Content removed by moderator."); await loadFeed(true); await loadModeration();
+      } else if (report) {
         const reason = window.prompt("Briefly explain why this content should be reviewed (10–500 characters):");
         if (reason === null) return;
         if (reason.trim().length < 10 || reason.trim().length > 500) throw new Error("Report reason must be 10–500 characters.");
@@ -196,7 +214,7 @@
     try {
       const profile = await auth.getMemberProfile();
       if (generation !== identityGeneration) return;
-      $("#communityMemberName").textContent = profile.nickname || "PXS Member";
+      $("#communityMemberName").textContent = profile.display_name || profile.nickname || "PXS Member";
       if (composerAvatar) {
         composerAvatar.textContent = "P";
         if (profile.avatar_url) composerAvatar.innerHTML = '<img src="' + esc(profile.avatar_url) + '" alt="">';

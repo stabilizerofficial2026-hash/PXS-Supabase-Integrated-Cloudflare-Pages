@@ -71,14 +71,14 @@
     async getPublicMemberProfiles(ids) {
       const uniqueIds = [...new Set((ids || []).filter(id => typeof id === "string"))];
       if (!uniqueIds.length) return [];
-      const { data, error } = await client.from("member_profiles").select("id,nickname,country,uid_number,badge_name,avatar_url").in("id", uniqueIds);
+      const { data, error } = await client.from("member_profiles").select("id,nickname,display_name,country,uid_number,badge_name,avatar_url").in("id", uniqueIds);
       if (error) throw error;
       return data || [];
     },
     async getMemberProfile() {
       const { data: userData, error: userError } = await client.auth.getUser();
       if (userError || !userData?.user) throw userError || new Error("Sign in to view your profile.");
-      const { data, error } = await client.from("member_profiles").select("id,nickname,country,uid_number,badge_name,avatar_url,avatar_upload_count,created_at").eq("id", userData.user.id).single();
+      const { data, error } = await client.from("member_profiles").select("id,nickname,display_name,country,uid_number,badge_name,avatar_url,avatar_upload_count,created_at").eq("id", userData.user.id).single();
       if (error) throw error;
       return data;
     },
