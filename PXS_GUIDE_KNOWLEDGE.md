@@ -140,7 +140,7 @@ Maintain two clearly separated tracks: (A) verified facts about the internationa
 - Public self-paced educational page: `/academy.html`.
 - Five lessons cover Pax Silica foundations, verified international initiative facts, the separate PXS/PS-GDEN proposal, six ecosystem sectors, and responsible roadmap/safeguards.
 - Includes a five-question knowledge check and searchable glossary.
-- Completion progress is stored in browser localStorage only. It is not synchronized to Supabase/member accounts and is not an accredited certificate or official government qualification.
+- Guest progress is stored locally in the browser. Signed-in member progress is synchronized to Supabase Project A under owner-only RLS policies; local progress is isolated by account on shared devices. It is not an accredited certificate or official government qualification.
 - The Academy is educational PXS content, not an official Pax Silica course, investment offer or financial advice.
 
 ## Member learning profiles and synchronized Academy progress
