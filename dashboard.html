@@ -21,6 +21,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <link rel="stylesheet" href="/css/pwa.css">
   <link rel="stylesheet" href="/css/pxs-responsive-fix.css">
+  <link rel="stylesheet" href="/css/pxs-productivity.css">
 <meta name="pxs-assistant" content="cloudflare-workers-ai"><script src="/js/pxs-ai-assistant.js" defer></script>
 </head>
 <body>
@@ -46,7 +47,7 @@
     </nav>
     <div class="top-actions">
       <span class="network-chip"><i></i> PRE-LAUNCH</span>
-      <button class="icon-btn" aria-label="Notifications"><img src="assets/icons/bell.svg" alt=""></button>
+      <button class="icon-btn" aria-label="Notification settings" title="Notification settings"><img src="assets/icons/bell.svg" alt=""></button>
       <a class="profile-btn" href="member-profile.html" aria-label="Open member profile">P</a>
     </div>
   </header>
@@ -90,6 +91,7 @@
         </div>
         <div class="sidebar-group sidebar-preferences">
           <div class="side-caption">PREFERENCES</div>
+          <button class="side-link" data-page="settings"><img src="assets/icons/bell.svg" alt=""><span>Notifications &amp; reminders</span></button>
           <button class="side-link" data-page="settings"><img src="assets/icons/settings.svg" alt=""><span>Settings</span></button>
           <a class="side-link" href="/member-profile.html"><img src="assets/icons/home.svg" alt=""><span>Member profile</span></a>
         </div>
@@ -217,6 +219,7 @@
 <script src="js/pxs-auth.js"></script>
 <script src="js/pxs-dashboard.js"></script>
 <script src="js/pxs-addons.js"></script>
+<script src="/js/pxs-productivity.js" defer></script>
   <script src="/js/pwa.js"></script>
 <script src="/js/pxs-official-news.js" defer></script>
 </body></html>

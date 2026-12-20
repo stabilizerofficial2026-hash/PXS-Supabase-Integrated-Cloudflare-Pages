@@ -381,7 +381,7 @@ console.log("mobile WebView navigation checks passed: complete drawer access, ba
 
 
 const mobileCacheWorker = await read("service-worker.js");
-assert.ok(mobileCacheWorker.includes('const CACHE_NAME = "pxs-shell-v30"') && mobileCacheWorker.includes('"/css/pxs-responsive-fix.css"'), "mobile navigation CSS receives a fresh PWA shell cache version");
+assert.ok(mobileCacheWorker.includes('const CACHE_NAME = "pxs-shell-v31"') && mobileCacheWorker.includes('"/css/pxs-responsive-fix.css"'), "mobile navigation CSS receives a fresh PWA shell cache version");
 console.log("mobile PWA cache check passed: responsive navigation assets refresh for returning devices");
 
 
@@ -390,5 +390,23 @@ const pwaInstallStyles = await read("css/pwa.css");
 const pwaCacheManifest = await read("service-worker.js");
 assert.ok(pwaInstallScript.includes("#pxsSidebar .sidebar-scroll") && pwaInstallScript.includes("pxs-install-nav-button") && pwaInstallScript.includes("Install PXS App"), "PWA install action is placed inside the workspace navigation when available");
 assert.ok(pwaInstallStyles.includes(".sidebar .pxs-install-nav-button") && pwaInstallStyles.includes("#caffb8") && pwaInstallStyles.includes("baff9a"), "PWA install navigation action has a highlighted apple-green treatment");
-assert.ok(pwaCacheManifest.includes('const CACHE_NAME = "pxs-shell-v30"') && pwaCacheManifest.includes('"/js/pwa.js"') && pwaCacheManifest.includes('"/css/pwa.css"'), "PWA install navigation update receives a fresh service-worker cache");
+assert.ok(pwaCacheManifest.includes('const CACHE_NAME = "pxs-shell-v31"') && pwaCacheManifest.includes('"/js/pwa.js"') && pwaCacheManifest.includes('"/css/pwa.css"'), "PWA install navigation update receives a fresh service-worker cache");
 console.log("PWA install navigation checks passed: sidebar placement, apple-green highlight, and cache refresh");
+
+const productivity = await read("js/pxs-productivity.js");
+assert.ok(dashboardHtml.includes("/js/pxs-productivity.js"), "dashboard loads productivity controls");
+assert.ok(dashboardHtml.includes("/css/pxs-productivity.css"), "dashboard loads productivity styles");
+const communityPageHtml = await read("community.html");
+assert.ok(communityPageHtml.includes("/js/pxs-productivity.js"), "community page loads opted-in post notifications");
+assert.ok(productivity.includes("America/New_York"), "live clock uses explicit US Eastern timezone");
+assert.ok(productivity.includes("Notification.permission"), "notification permission is opt-in");
+assert.ok(productivity.includes("localStorage"), "notification preferences persist locally");
+assert.ok(serviceWorkerSource.includes("/js/pxs-productivity.js"), "PWA precaches productivity controls");
+assert.ok(serviceWorkerSource.includes("pxs-shell-v31"), "PWA shell cache is bumped for productivity controls");
+const communityApiSource = await read("supabase/functions/pxs-community-api/index.ts");
+assert.ok(communityApiSource.includes("communityTextIssue"), "community post and reply content is validated server-side");
+assert.ok(communityApiSource.includes("COMMUNITY_CONTENT_POLICY"), "unsafe community content receives a policy response");
+assert.ok(communityApiSource.includes("Links and external addresses are disabled"), "unapproved external links are blocked");
+const communityHub = await read("js/community-hub.js");
+assert.ok(communityHub.includes("PXSNotify"), "new community posts can trigger opted-in notifications");
+console.log("productivity, timezone, notification, PWA and community safety checks passed");

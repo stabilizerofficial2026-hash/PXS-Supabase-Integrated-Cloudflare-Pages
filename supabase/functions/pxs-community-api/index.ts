@@ -9,6 +9,17 @@ const origins=["https://pxs-innovation-frontend-git.pages.dev","https://integrat
 function allowed(o:string|null){if(!o)return true;if(origins.includes(o))return true;try{const u=new URL(o);return u.protocol==="https:"&&(u.hostname==="pxs-innovation-frontend-git.pages.dev"||/^[a-z0-9-]+\.pxs-innovation-frontend-git\.pages\.dev$/.test(u.hostname));}catch{return false;}}
 function cors(o:string|null):HeadersInit{const h:Record<string,string>={"Access-Control-Allow-Headers":"authorization, apikey, content-type, x-client-info","Access-Control-Allow-Methods":"POST, OPTIONS","Vary":"Origin"};if(o&&allowed(o))h["Access-Control-Allow-Origin"]=o;return h;}
 function out(v:unknown,s=200,o:string|null=null){return new Response(JSON.stringify(v),{status:s,headers:{...cors(o),"Content-Type":"application/json","Cache-Control":"no-store"}});}
+const COMMUNITY_BLOCK_PATTERNS:RegExp[]=[
+ /\b(?:porn|porno|pornography|sexual|sexually|xxx|nudes?|onlyfans|blowjob|handjob|dildo|vibrator|orgasm|masturbat(?:e|ion)|sext(?:ing)?)\b/i,
+ /\b(?:fuck(?:er|ing)?|motherfucker|bitch(?:es)?|cunt|whore|slut|bastard|asshole|dickhead|idiot|moron|dumbass|retard(?:ed)?)\b/i,
+ /\b(?:kill you|i will hurt you|i will find you|rape you|beat you up|death threat|go die)\b/i
+];
+function communityTextIssue(value:string):string|null{
+ const text=value.normalize("NFKC").replace(/[\u200B-\u200D\uFEFF]/g,"");
+ if(/(?:https?:\/\/|www\.|\b[a-z0-9-]+(?:\.[a-z0-9-]+)+\b)/i.test(text))return "Links and external addresses are disabled in posts and replies. Share links only through an approved moderator-reviewed channel.";
+ if(COMMUNITY_BLOCK_PATTERNS.some(pattern=>pattern.test(text)))return "This content appears to contain sexual, abusive or threatening language. Please rewrite it respectfully. Repeated violations may be reported to moderators.";
+ return null;
+}
 const isUuid=(v:unknown)=>typeof v==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(v);
 Deno.serve(async(req:Request)=>{
  const origin=req.headers.get("Origin");if(origin&&!allowed(origin))return out({error:"Origin not allowed"},403,origin);
@@ -20,7 +31,9 @@ Deno.serve(async(req:Request)=>{
  const actions=["feed","create_post","create_comment","toggle_like","toggle_comment_like","report_content","delete_own_post","delete_own_comment","polls","cast_poll_vote","admin_reports","admin_moderate_content","admin_resolve_report","admin_create_poll","admin_close_poll","recognitions","admin_publish_recognition","admin_hide_recognition","submit_contribution","my_contributions","admin_contribution_submissions","admin_review_contribution"];
  if(!actions.includes(a))return out({error:"Unknown community action"},400,origin);
  if(a==="create_post"&&(typeof b.body!=="string"||b.body.trim().length<1||b.body.trim().length>2000))return out({error:"Posts must contain 1 to 2,000 characters."},400,origin);
+ if(a==="create_post"&&typeof b.body==="string"){const issue=communityTextIssue(b.body);if(issue)return out({error:issue,code:"COMMUNITY_CONTENT_POLICY"},422,origin);}
  if(a==="create_comment"&&(!isUuid(b.post_id)||typeof b.body!=="string"||b.body.trim().length<1||b.body.trim().length>1000))return out({error:"A valid post and reply of 1 to 1,000 characters are required."},400,origin);
+ if(a==="create_comment"&&typeof b.body==="string"){const issue=communityTextIssue(b.body);if(issue)return out({error:issue,code:"COMMUNITY_CONTENT_POLICY"},422,origin);}
  if(a==="report_content"&&(!["post","comment"].includes(String(b.target_type))||!isUuid(b.target_id)||typeof b.reason!=="string"||b.reason.trim().length<10||b.reason.trim().length>500))return out({error:"A valid content target and report reason of 10 to 500 characters are required."},400,origin);
  if(a==="delete_own_post"&&!isUuid(b.post_id))return out({error:"Valid post_id required."},400,origin);
  if(a==="toggle_like"&&!isUuid(b.post_id))return out({error:"Valid post_id required."},400,origin);

@@ -1,4 +1,4 @@
-const CACHE_NAME = "pxs-shell-v30";
+const CACHE_NAME = "pxs-shell-v31";
 const CORE_FILES = [
   "/index.html",
   "/intro.html",
@@ -24,6 +24,8 @@ const CORE_FILES = [
   "/css/community-hub.css",
   "/css/auth-preview.css",
   "/js/pwa.js",
+  "/js/pxs-productivity.js",
+  "/css/pxs-productivity.css",
   "/js/pxs-ai-assistant.js",
   "/js/pxs-official-news.js",
   "/js/academy-progress.js",

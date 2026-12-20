@@ -483,7 +483,7 @@
           });
         break;
       }
-      case 'notifications': showModal('Notifications', `${empty('No notifications yet', 'System updates and account notifications will appear here when a notification service is connected.', '♧')}`); break;
+      case 'notifications': renderPage('settings'); break;
       case 'profile': if (window.PXSApp?.showProfile) window.PXSApp.showProfile(showModal); else showModal('PXS account', '<p>Checking account connection…</p>', '<a class="primary-btn pxs-modal-link" href="login.html">Sign in</a>'); break;
       case 'close-modal': closeModal(); break;
     }

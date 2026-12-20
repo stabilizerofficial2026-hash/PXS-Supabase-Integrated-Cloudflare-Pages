@@ -13,6 +13,7 @@
   let refreshTimer = null;
   let identityGeneration = 0;
   let activeUserId = null;
+  let previousPostIds = null;
 
   function status(message, kind = "info") {
     const node = $("#communityStatus");
@@ -67,6 +68,12 @@
       const data = await api("feed");
       if (generation !== identityGeneration) return;
       const posts = data.posts || [];
+      const currentPostIds = new Set(posts.map(post => String(post.id)));
+      if (previousPostIds && typeof window.PXSNotify === "function") {
+        const newest = posts.filter(post => !previousPostIds.has(String(post.id)) && post.user_id !== session?.user?.id);
+        if (newest.length) window.PXSNotify("posts", newest.length === 1 ? "A new community post is available." : `${newest.length} new community posts are available.`);
+      }
+      previousPostIds = currentPostIds;
       const ids = [...new Set(posts.flatMap(post => [post.user_id, ...(post.comments || []).map(comment => comment.user_id)]))];
       const rows = await auth.getPublicMemberProfiles(ids);
       if (generation !== identityGeneration) return;
@@ -203,6 +210,7 @@
     session = nextSession || null;
     if (!changed) return;
     activeUserId = nextUserId;
+    previousPostIds = null;
     identityGeneration += 1;
     busy = false;
     if (refreshTimer) { clearInterval(refreshTimer); refreshTimer = null; }
