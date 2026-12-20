@@ -334,7 +334,7 @@ assert.ok(guideWorker.includes('env.AI.run("@cf/zai-org/glm-4.7-flash"'), "PXS G
 assert.ok(guideWorker.includes("env.PXS_CHAT_LIMITER.limit") && guideWorker.includes("request.headers.get(\"CF-Connecting-IP\")"), "PXS Guide applies an IP-based rate limit");
 assert.ok(guideWorker.includes("messages.length>6") && guideWorker.includes("m.content.length>700") && guideWorker.includes("raw.length>12000"), "PXS Guide bounds message count and request size");
 assert.ok(guideWorker.includes('origin==="https://pxs-innovation-frontend-git.pages.dev"') && guideWorker.includes("pxs-innovation-frontend-git\\.pages\\.dev"), "PXS Guide CORS only allows the production Pages origin and its previews");
-assert.doesNotMatch(guideWorker, /SUPABASE_SERVICE_ROLE_KEY|service_role|supabase\\.co\\/rest/i, "PXS Guide must not expose or call private Supabase APIs");
+assert.doesNotMatch(guideWorker, /SUPABASE_SERVICE_ROLE_KEY|service_role|supabase\.co\/rest/i, "PXS Guide must not expose or call private Supabase APIs");
 assert.ok(guideUi.includes("https://pxs-guide-ai.pxs-innovation-token.workers.dev") && guideUi.includes("/assets/pxs-ai-bot-avatar.webp"), "browser assistant uses the documented Worker endpoint and bot avatar");
 assert.ok(guideUi.includes("function localAnswer") && guideUi.includes("localAnswer(q)") && guideUi.includes("pxsBotFloat") && guideUi.includes("prefers-reduced-motion"), "assistant keeps curated fallback answers, floating animation and reduced-motion support");
 assert.ok(securityHeaders.includes("https://pxs-guide-ai.pxs-innovation-token.workers.dev"), "Content Security Policy allows the PXS Guide Worker endpoint");
