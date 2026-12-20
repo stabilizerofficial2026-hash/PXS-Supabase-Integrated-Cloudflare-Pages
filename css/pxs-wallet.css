@@ -484,3 +484,21 @@ a:focus-visible {
 /* Digital-asset and metal icons supplied for the wallet (assets/wallet/*.webp). */
 .pxs-market-row>b,.pxs-commodity-card>div>b{display:grid;place-items:center;flex:0 0 32px;width:32px;height:32px;padding:0;overflow:hidden;background:transparent;border-color:transparent}
 .pxs-market-row>b img,.pxs-commodity-card>div>b img{width:32px;height:32px;object-fit:contain;display:block}
+
+
+/* PXS wallet hero — supplied transparent token artwork */
+.pxs-wallet-hero{position:relative;isolation:isolate;overflow:hidden}
+.pxs-wallet-hero:after{content:"";position:absolute;z-index:-1;right:2%;top:50%;width:46%;height:94%;transform:translateY(-50%);border:0;border-radius:0;background:url("/assets/wallet/pxs-wallet-token.webp") center/contain no-repeat;box-shadow:none;pointer-events:none;opacity:.98}
+.pxs-wallet-brand,.pxs-wallet-hero-copy,.pxs-wallet-hero>footer{position:relative;z-index:1}
+.pxs-wallet-hero-copy{max-width:58%}
+@media(max-width:700px){
+  .pxs-wallet-hero{min-height:260px;padding:18px}
+  .pxs-wallet-hero:after{right:-2%;width:48%;height:78%;opacity:.72}
+  .pxs-wallet-hero-copy{max-width:72%;margin-top:25px}
+  .pxs-wallet-hero-copy h2{font-size:clamp(25px,7vw,34px)}
+  .pxs-wallet-hero-copy p{max-width:100%;font-size:10px}
+}
+@media(max-width:390px){
+  .pxs-wallet-hero:after{right:-7%;width:52%;opacity:.55}
+  .pxs-wallet-hero-copy{max-width:76%}
+}
