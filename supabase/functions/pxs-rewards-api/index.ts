@@ -325,38 +325,42 @@ Deno.serve(async (req: Request) => {
   // own row through A's RLS-protected REST endpoint; never trust editable metadata
   // for inviter attribution.
   let authProfile: { referral_code?: string; referred_by?: string | null } | undefined;
+  let memberProfile: { nickname?: string; country?: string | null; uid_number?: string; badge_name?: string; avatar_url?: string | null } | undefined;
   try {
-    const profileResponse = await fetch(
-      `${AUTH_URL}/rest/v1/profiles?id=eq.${encodeURIComponent(user.id)}&select=referral_code,referred_by`,
-      {
-        headers: {
-          apikey: AUTH_PUBLIC_KEY,
-          Authorization: authHeader,
-          Accept: "application/json"
-        }
-      }
-    );
-    if (!profileResponse.ok) return json({ error: "Could not synchronize account profile" }, 503, origin);
-    const rows = await profileResponse.json();
-    authProfile = Array.isArray(rows) ? rows[0] : undefined;
-    if (!authProfile?.referral_code) return json({ error: "Account profile is not ready" }, 409, origin);
+    const [profileResponse, memberResponse] = await Promise.all([
+      fetch(`${AUTH_URL}/rest/v1/profiles?id=eq.${encodeURIComponent(user.id)}&select=referral_code,referred_by`, {
+        headers: { apikey: AUTH_PUBLIC_KEY, Authorization: authHeader, Accept: "application/json" }
+      }),
+      fetch(`${AUTH_URL}/rest/v1/member_profiles?id=eq.${encodeURIComponent(user.id)}&select=nickname,country,uid_number,badge_name,avatar_url`, {
+        headers: { apikey: AUTH_PUBLIC_KEY, Authorization: authHeader, Accept: "application/json" }
+      })
+    ]);
+    if (!profileResponse.ok || !memberResponse.ok) return json({ error: "Could not synchronize account identity" }, 503, origin);
+    const [profileRows, memberRows] = await Promise.all([profileResponse.json(), memberResponse.json()]);
+    authProfile = Array.isArray(profileRows) ? profileRows[0] : undefined;
+    memberProfile = Array.isArray(memberRows) ? memberRows[0] : undefined;
+    if (!authProfile?.referral_code || !memberProfile?.nickname || !memberProfile?.uid_number) {
+      return json({ error: "Account identity is not ready. Refresh your member profile and try again." }, 409, origin);
+    }
   } catch {
-    return json({ error: "Account profile service unavailable" }, 503, origin);
+    return json({ error: "Account identity service unavailable" }, 503, origin);
   }
 
-  const displayName = String(
-    user.user_metadata?.display_name || user.user_metadata?.full_name ||
-    user.email?.split("@")[0] || "PXS Member"
-  ).slice(0, 80);
+  // Project A is authoritative for public identity and referral attribution.
+  // Never publish editable auth metadata or an email-derived display name.
+  const displayName = memberProfile.nickname;
   const referredBy = authProfile.referred_by && authProfile.referred_by !== user.id
     ? authProfile.referred_by : null;
 
-  // Mirror A's stable referral code and resolved inviter into B. This makes the
-  // referral URL shown by B match the code that A validates at signup.
   const { error: profileError } = await db.from("profiles").upsert(
     {
       id: user.id,
       display_name: displayName,
+      nickname: memberProfile.nickname,
+      country: memberProfile.country ?? null,
+      uid_number: memberProfile.uid_number,
+      badge_name: memberProfile.badge_name || "Copper",
+      avatar_url: memberProfile.avatar_url ?? null,
       referral_code: authProfile.referral_code,
       referred_by: referredBy,
       ...(user.created_at && !Number.isNaN(Date.parse(user.created_at))
