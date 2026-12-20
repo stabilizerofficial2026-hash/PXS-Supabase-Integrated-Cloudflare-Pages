@@ -553,3 +553,61 @@ a:focus-visible {
   .pxs-wallet-hero-coin{position:relative;top:auto;right:auto;transform:none;justify-self:end;margin:-8px 0 0 auto;width:min(46%,180px);height:auto;max-height:170px;opacity:.95}
   .pxs-wallet-hero>footer>span{margin-right:70px;text-align:right}
 }
+
+/* Wallet hero artwork sits behind the copy on narrow screens. */
+@media (max-width: 700px) {
+  .pxs-wallet-hero {
+    display: block;
+    position: relative;
+    min-height: 270px;
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .pxs-wallet-hero::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(90deg, rgba(5, 18, 34, .98) 0%, rgba(5, 18, 34, .91) 46%, rgba(5, 18, 34, .42) 100%);
+  }
+  .pxs-wallet-hero-coin {
+    position: absolute;
+    z-index: 0;
+    top: 54%;
+    right: -3%;
+    left: auto;
+    width: min(68%, 250px);
+    height: auto;
+    max-height: none;
+    margin: 0;
+    transform: translateY(-50%);
+    opacity: .42;
+    filter: drop-shadow(0 12px 24px rgba(0, 0, 0, .45));
+    animation: pxs-wallet-coin-float 8s ease-in-out infinite;
+  }
+  .pxs-wallet-brand,
+  .pxs-wallet-hero-copy,
+  .pxs-wallet-hero > footer {
+    position: relative;
+    z-index: 2;
+  }
+  .pxs-wallet-brand { min-width: 0; }
+  .pxs-wallet-hero-copy {
+    width: 100%;
+    max-width: min(100%, 500px);
+    margin-top: 22px;
+  }
+  .pxs-wallet-hero-copy h2,
+  .pxs-wallet-hero-copy p {
+    max-width: 100%;
+  }
+  .pxs-wallet-hero > footer { margin-top: 18px; }
+}
+@keyframes pxs-wallet-coin-float {
+  0%, 100% { transform: translate3d(0, -50%, 0) rotate(-3deg); }
+  50% { transform: translate3d(0, calc(-50% - 9px), 0) rotate(2deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pxs-wallet-hero-coin { animation: none; }
+}
