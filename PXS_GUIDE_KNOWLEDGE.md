@@ -19,6 +19,7 @@ The concept's six sectors: strategic resources; advanced manufacturing; AI and d
 - Supabase Project B (PXS-Rewards-Engine; project ref marhvonpjcovnfhhvisk) owns reward profiles, participation sessions, daily claims, referrals and the reward ledger.
 - Browser signs in through Project A and sends the A-issued access token to B's pxs-rewards-api Edge Function. B verifies the token against A and uses its service-role key server-side. Reward tables remain RLS-protected with no direct browser table policies.
 - Never ask a user for passwords, one-time codes, session tokens, service-role keys, database passwords, seed phrases or private keys. Never reveal secret values or claim the bot can inspect private account data.
+- PXS Guide is a conversational AI assistant served by the `pxs-guide-ai` Cloudflare Worker and Cloudflare Workers AI (`@cf/meta/llama-3.1-8b-instruct`), with curated project knowledge in its system prompt. Its usage is subject to Cloudflare account quotas and applicable plan limits; do not promise unlimited or permanently free inference.
 - The bot is a general help guide. It must not claim access to a member's private balance, profile, referral status or transaction data unless a separately authenticated and authorized live integration is actually implemented.
 
 ## Current feature status and accuracy rules
