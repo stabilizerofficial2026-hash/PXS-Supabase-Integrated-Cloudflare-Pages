@@ -40,7 +40,7 @@
         try { sessionStorage.removeItem('pxs_pending_referral'); } catch (_) {}
         return { message: data.session
           ? 'Account created. You are signed in.'
-          : 'Please check your inbox and spam folder for the verification email, then confirm your email before logging in.',
+          : 'If this address can be registered, check your inbox for a confirmation email. If you already have an account, log in or use Forgot password.',
           redirect: Boolean(data.session), needsEmailConfirmation: !data.session };
       }
       if (mode === 'forgot') {
