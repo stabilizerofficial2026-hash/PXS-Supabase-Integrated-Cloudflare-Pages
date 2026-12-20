@@ -106,6 +106,26 @@
     }
   });
 
+  document.querySelectorAll('[data-oauth-provider]').forEach(button => {
+    button.addEventListener('click', async () => {
+      const provider = button.dataset.oauthProvider;
+      const original = button.textContent;
+      button.disabled = true;
+      button.textContent = 'Connecting…';
+      try {
+        if (!window.PXSAuth?.configured) throw new Error('Secure sign-in is not configured.');
+        await window.PXSAuth.signInWithProvider(provider);
+      } catch (error) {
+        message.textContent = /provider is not enabled|Unsupported provider/i.test(error.message)
+          ? provider[0].toUpperCase() + provider.slice(1) + ' sign-in is not enabled in Supabase yet. Provider credentials must be configured first.'
+          : (error.message || 'Could not start social sign-in.');
+        message.classList.add('is-warning');
+        button.disabled = false;
+        button.textContent = original;
+      }
+    });
+  });
+
   document.getElementById('togglePassword').addEventListener('click', event => {
     const button = event.currentTarget;
     const reveal = password.type === 'password';
