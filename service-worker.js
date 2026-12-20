@@ -1,4 +1,4 @@
-const CACHE_NAME = "pxs-shell-v13";
+const CACHE_NAME = "pxs-shell-v14";
 const CORE_FILES = [
   "/index.html",
   "/intro.html",
@@ -6,6 +6,7 @@ const CORE_FILES = [
   "/community.html",
   "/login.html",
   "/whitepaper.html",
+  "/knowledge.html",
   "/manifest.webmanifest",
   "/assets/icons/pxs-app-icon.svg",
   "/css/pwa.css",
