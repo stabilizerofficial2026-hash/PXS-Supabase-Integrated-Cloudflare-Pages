@@ -371,12 +371,12 @@
             return '<div class="pxs-market-row"><b>'+asset.mark+'</b><span><strong>'+asset.name+'</strong><small>'+asset.symbol+' · Quote unavailable</small></span><strong>Unavailable</strong><i class="pxs-neutral">NO FEED</i></div>';
           }
           const up=Number.isFinite(change)&&change>=0;
-          return '<div class="pxs-market-row"><b>'+asset.mark+'</b><span><strong>'+asset.name+'</strong><small>'+asset.symbol+' · Binance spot reference</small></span><strong>'+walletMoney(price)+'</strong><i class="'+(up?'pxs-up':'pxs-down')+'">'+(Number.isFinite(change)?(up?'+':'')+change.toFixed(2)+'%':'CHANGE N/A')+'</i></div>';
+          return '<div class="pxs-market-row"><b>'+asset.mark+'</b><span><strong>'+asset.name+'</strong><small>'+asset.symbol+' · '+(quote.source||'Exchange')+' spot reference</small></span><strong>'+walletMoney(price)+'</strong><i class="'+(up?'pxs-up':'pxs-down')+'">'+(Number.isFinite(change)?(up?'+':'')+change.toFixed(2)+'%':'CHANGE N/A')+'</i></div>';
         }).join('');
       }
       const cryptoCount=(payload.cryptoAssets||[]).filter(q=>Number.isFinite(Number(q.price))&&Number(q.price)>0).length;
       const cryptoStatus=document.getElementById('pxsMarketStatus');
-      if(cryptoStatus)cryptoStatus.textContent=cryptoCount===walletMarketAssets.length?'LIVE · BINANCE':'PARTIAL · '+cryptoCount+'/'+walletMarketAssets.length+' QUOTES';
+      if(cryptoStatus)cryptoStatus.textContent=cryptoCount===walletMarketAssets.length?'LIVE · EXCHANGE FEED':'PARTIAL · '+cryptoCount+'/'+walletMarketAssets.length+' QUOTES';
       const cryptoUpdated=document.getElementById('pxsMarketUpdated');
       if(cryptoUpdated)cryptoUpdated.textContent='Checked '+new Date(payload.updatedAt||Date.now()).toLocaleTimeString();
 
