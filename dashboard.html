@@ -51,31 +51,51 @@
   </header>
 
   <div class="workspace">
-    <aside class="sidebar">
-      <div class="side-caption">WORKSPACE</div>
-      <button class="side-link selected" data-page="overview"><img src="assets/icons/home.svg" alt="">Overview</button>
-      <button class="side-link" data-page="mining"><img src="assets/icons/pickaxe.svg" alt="">Proof-of-work participation</button>
-      <button class="side-link" data-page="tasks"><img src="assets/icons/gift.svg" alt="">Tasks &amp; Earn</button>
-      <button class="side-link" data-page="nodes"><img src="assets/icons/nodes.svg" alt="">Nodes</button>
-      <button class="side-link" data-page="rewards"><img src="assets/icons/gift.svg" alt="">Rewards</button>
-      <button class="side-link" data-page="affiliate"><img src="assets/icons/receive.svg" alt="">Invite &amp; earn</button>
-      <button class="side-link" data-page="wallet"><img src="assets/icons/wallet.svg" alt="">PXS wallet</button>
-      <button class="side-link" data-page="swap"><img src="assets/icons/swap.svg" alt="">Swap</button>
-      <button class="side-link" data-page="market"><img src="assets/icons/market.svg" alt="">Ecosystem</button>
-      <a class="side-link" href="/ecosystem.html"><img src="assets/icons/market.svg" alt="">Explore PXS</a>
-      <a class="side-link" href="/knowledge.html"><img src="assets/icons/market.svg" alt="">Knowledge Center</a>
-      <a class="side-link" href="/academy.html"><img src="assets/icons/nodes.svg" alt="">Learning Academy</a>
-      <a class="side-link" href="/whitepaper.html"><img src="assets/icons/market.svg" alt="">Whitepaper</a>
-      <a class="side-link" href="community.html"><img src="assets/icons/nodes.svg" alt="">Community Hub</a>
-      <a class="side-link" href="/community-programs.html"><img src="assets/icons/market.svg" alt="">Community Programs</a>
-      <button class="side-link" data-page="analytics"><img src="assets/icons/analytics.svg" alt="">Hash data</button>
-      <button class="side-link pxs-admin-nav" data-page="admin" hidden><img src="assets/icons/shield.svg" alt="">Owner admin</button>
-      <div class="side-divider"></div>
-      <div class="side-caption">PREFERENCES</div>
-      <button class="side-link" data-page="settings"><img src="assets/icons/settings.svg" alt="">Settings</button>
+    <aside class="sidebar" id="pxsSidebar" aria-label="PXS workspace sidebar">
+      <div class="sidebar-brandline">
+        <span class="sidebar-brand-mark"><img src="assets/logos/pxs-cube.webp" alt=""></span>
+        <span class="sidebar-brand-copy"><b>PXS WORKSPACE</b><small>INNOVATION CONSOLE</small></span>
+        <button class="sidebar-collapse" id="pxsSidebarToggle" type="button" aria-label="Collapse sidebar" aria-expanded="true" title="Collapse sidebar"><span aria-hidden="true">‹</span></button>
+      </div>
+      <label class="sidebar-search-wrap" for="pxsSidebarSearch">
+        <img src="assets/icons/analytics.svg" alt="">
+        <input id="pxsSidebarSearch" type="search" placeholder="Find a destination…" autocomplete="off">
+        <kbd>/</kbd>
+      </label>
+      <div class="sidebar-scroll">
+        <div class="sidebar-group">
+          <div class="side-caption">YOUR WORKSPACE</div>
+          <button class="side-link selected" data-page="overview"><img src="assets/icons/home.svg" alt=""><span>Overview</span><i class="nav-active-dot"></i></button>
+          <button class="side-link" data-page="mining"><img src="assets/icons/pickaxe.svg" alt=""><span>Proof-of-work participation</span></button>
+          <button class="side-link" data-page="tasks"><img src="assets/icons/gift.svg" alt=""><span>Tasks &amp; Earn</span></button>
+          <button class="side-link" data-page="nodes"><img src="assets/icons/nodes.svg" alt=""><span>Nodes</span></button>
+          <button class="side-link" data-page="rewards"><img src="assets/icons/gift.svg" alt=""><span>Rewards</span></button>
+          <button class="side-link" data-page="affiliate"><img src="assets/icons/receive.svg" alt=""><span>Invite &amp; earn</span></button>
+          <button class="side-link" data-page="wallet"><img src="assets/icons/wallet.svg" alt=""><span>PXS wallet</span></button>
+          <button class="side-link" data-page="swap"><img src="assets/icons/swap.svg" alt=""><span>Swap</span></button>
+          <button class="side-link" data-page="market"><img src="assets/icons/market.svg" alt=""><span>Ecosystem</span></button>
+          <button class="side-link" data-page="analytics"><img src="assets/icons/analytics.svg" alt=""><span>Hash data</span></button>
+          <button class="side-link pxs-admin-nav" data-page="admin" hidden><img src="assets/icons/shield.svg" alt=""><span>Owner admin</span></button>
+        </div>
+        <div class="sidebar-group">
+          <div class="side-caption">DISCOVER &amp; LEARN</div>
+          <a class="side-link" href="/ecosystem.html"><img src="assets/icons/market.svg" alt=""><span>Explore PXS</span></a>
+          <a class="side-link" href="/knowledge.html"><img src="assets/icons/analytics.svg" alt=""><span>Knowledge Center</span></a>
+          <a class="side-link" href="/academy.html"><img src="assets/icons/nodes.svg" alt=""><span>Learning Academy</span></a>
+          <a class="side-link" href="/whitepaper.html"><img src="assets/icons/market.svg" alt=""><span>Whitepaper</span></a>
+          <a class="side-link" href="community.html"><img src="assets/icons/nodes.svg" alt=""><span>Community Hub</span></a>
+          <a class="side-link" href="/community-programs.html"><img src="assets/icons/shield.svg" alt=""><span>Community Programs</span></a>
+        </div>
+        <div class="sidebar-group sidebar-preferences">
+          <div class="side-caption">PREFERENCES</div>
+          <button class="side-link" data-page="settings"><img src="assets/icons/settings.svg" alt=""><span>Settings</span></button>
+          <a class="side-link" href="/member-profile.html"><img src="assets/icons/home.svg" alt=""><span>Member profile</span></a>
+        </div>
+        <p class="sidebar-empty" id="pxsSidebarEmpty" hidden>No matching destinations.</p>
+      </div>
       <div class="sidebar-foot">
-        <div class="secure-mark"><img src="assets/icons/shield.svg" alt=""><span>Member workspace<br><b>Supabase account</b></span></div>
-        <small>© 2026 PXS Innovation Token</small>
+        <div class="secure-mark"><img src="assets/icons/shield.svg" alt=""><span>Secure member space<br><b>Supabase account</b></span><span class="secure-check" aria-hidden="true">✓</span></div>
+        <small>© 2026 PXS Innovation</small>
       </div>
     </aside>
 
@@ -189,6 +209,7 @@
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="js/app.js"></script>
+<script src="/js/pxs-sidebar.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
 <script src="js/pxs-config.js"></script>
 <script src="js/pxs-auth.js"></script>
