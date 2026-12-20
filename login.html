@@ -55,7 +55,7 @@
         <button class="pxs-button pxs-button--primary pxs-auth-submit" type="submit" id="authSubmit">Log In</button>
       </form>
       <div class="pxs-auth-or"><span></span>Or continue with<span></span></div>
-      <div class="pxs-auth-providers"><button type="button" data-oauth-provider="google">Continue with Google</button><button type="button" data-oauth-provider="apple">Continue with Apple</button></div>
+      <div class="pxs-auth-providers" aria-label="Other sign-in options"><button type="button" data-oauth-provider="google"><img src="assets/icons/google-g.svg" alt="" aria-hidden="true"><span>Continue with Google</span></button><button type="button" data-oauth-provider="apple"><img src="assets/icons/apple.svg" alt="" aria-hidden="true"><span>Continue with Apple</span></button></div>
       <p class="pxs-auth-switch" id="authSwitchText">Don't have an account? <button type="button" data-auth-mode="register">Register</button></p>
       <dialog class="pxs-email-confirm-dialog" id="emailConfirmDialog" aria-labelledby="emailConfirmTitle"><div class="pxs-email-confirm-content"><div class="pxs-email-confirm-icon" aria-hidden="true">✉</div><h2 id="emailConfirmTitle">Check your email</h2><p>If this email can be registered, a verification link will be sent. Please check your inbox and spam folder, then verify your email before logging in.</p><button class="pxs-button pxs-button--primary" type="button" id="emailConfirmClose">Got it</button></div></dialog>
       <p class="pxs-auth-disclaimer" id="authMessage" role="status" aria-live="polite">Connecting to secure Supabase authentication…</p>
