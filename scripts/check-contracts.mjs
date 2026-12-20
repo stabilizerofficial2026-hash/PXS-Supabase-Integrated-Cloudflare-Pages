@@ -91,7 +91,8 @@ assert.ok(dashboard.includes("Proof worker failed. Retry the proof search"), "wo
 assert.ok(powWorker.includes("crypto.subtle.digest") && powWorker.includes("SHA-256"), "worker performs the browser SHA-256 proof");
 const serviceWorkerSource = await read("service-worker.js");
 assert.ok(serviceWorkerSource.includes('"/js/pxs-pow-worker.js"'), "PWA precaches the proof worker script");
-assert.ok(serviceWorkerSource.includes("pxs-shell-v11"), "PWA cache version changes when proof worker behavior changes");
+const shellCacheVersion = serviceWorkerSource.match(/pxs-shell-v(\d+)/);
+assert.ok(shellCacheVersion && Number(shellCacheVersion[1]) >= 11, "PWA shell cache version is bumped for proof worker behavior changes");
 console.log("proof-of-work recovery checks passed: idempotent start, persisted challenge, worker retry, cancellation, and PWA precache");
 
 const settingsViewStart = addons.indexOf("settings: () => {");
