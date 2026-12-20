@@ -16,7 +16,7 @@ const COMMUNITY_BLOCK_PATTERNS:RegExp[]=[
 ];
 function communityTextIssue(value:string):string|null{
  const text=value.normalize("NFKC").replace(/[\u200B-\u200D\uFEFF]/g,"");
- if(/(?:https?:\/\/|www\.|\b[a-z0-9-]+(?:\.[a-z0-9-]+)+\b)/i.test(text))return "Links and external addresses are disabled in posts and replies. Share links only through an approved moderator-reviewed channel.";
+ if(/(?:https?:\/\/|www\.|\b(?:[a-z0-9-]+\.)+[a-z]{2,}\b)/i.test(text))return "Links and external addresses are disabled in posts and replies. Share links only through an approved moderator-reviewed channel.";
  if(COMMUNITY_BLOCK_PATTERNS.some(pattern=>pattern.test(text)))return "This content appears to contain sexual, abusive or threatening language. Please rewrite it respectfully. Repeated violations may be reported to moderators.";
  return null;
 }
