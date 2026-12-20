@@ -301,7 +301,7 @@ const memberProfileHtml = await read("member-profile.html");
 const memberProfileJs = await read("js/member-profile.js");
 const authProfileJs = await read("js/pxs-auth.js");
 assert.ok(memberProfileHtml.includes("Your public profile") && memberProfileHtml.includes("Email is not part of the public profile"));
-assert.ok(memberProfileJs.includes("avatar_upload_count") && memberProfileJs.includes("remaining image changes"));
+assert.ok(memberProfileJs.includes("avatar_upload_count") && memberProfileJs.includes("No image changes remaining") && memberProfileJs.includes("Remaining image changes:"), "avatar quota UI explains locked and remaining uploads");
 assert.ok(authProfileJs.includes("signInWithOAuth") && authProfileJs.includes('provider,') );
 assert.ok(authProfileJs.includes("pxs_update_my_member_profile") && authProfileJs.includes("member-avatars"));
 assert.ok(authProfileJs.includes("getPublicMemberProfiles"));
