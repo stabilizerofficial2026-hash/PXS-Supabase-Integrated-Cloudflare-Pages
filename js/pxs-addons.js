@@ -195,6 +195,7 @@
       <article class="panel">${panelHead('REWARD POLICY', 'Current server settings', 'READ ONLY')}<div id="pxsAdminPolicy">${empty('Loading policy','Waiting for the protected rewards API.','◷')}</div></article>
       <article class="panel">${panelHead('MEMBER DIRECTORY', 'Member identity & badges', 'OWNER / ADMIN')}
         <p class="pxs-body-copy">Search the canonical member directory and manage Copper, Bronze, Silver, Gold and Diamond badges. Every badge change requires a reason and is recorded in the identity project audit log.</p>
+        <label class="pxs-admin-member-search"><span>Search nickname, PXS UID or country</span><input class="pxs-input" id="pxsAdminMemberSearch" type="search" autocomplete="off" placeholder="Find a member…"></label>
         <div id="pxsAdminMembers">${empty('Loading members', 'The protected service is loading canonical member profiles.', '♙')}</div>
       </article>
       <article class="panel">${panelHead('REFERRAL REVIEW', 'Registered invitations', 'MANUAL REVIEW')}
@@ -524,6 +525,14 @@
       if (typeof window.notify === 'function') window.notify(`${toggle.dataset.toggle} preference ${isOn ? 'enabled' : 'disabled'} locally.`);
     }
   }, true);
+
+  document.addEventListener('input', event => {
+    if (event.target.id !== 'pxsAdminMemberSearch') return;
+    const query = event.target.value.trim().toLowerCase();
+    document.querySelectorAll('#pxsAdminMembers [data-member-id]').forEach(card => {
+      card.hidden = query && !card.textContent.toLowerCase().includes(query);
+    });
+  });
 
   document.addEventListener('change', event => {
     if (event.target.id === 'pxsAdminReferralFilter') {
