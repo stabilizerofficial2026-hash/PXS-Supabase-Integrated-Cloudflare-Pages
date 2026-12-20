@@ -19,6 +19,7 @@ const publicFiles = [
   "community.html",
   "whitepaper.html",
   "knowledge.html",
+  "academy.html",
   "manifest.webmanifest",
   "service-worker.js",
   "css",
@@ -38,6 +39,7 @@ for (const name of publicFiles) {
 const requiredOutputFiles = [
   "community.html",
   "knowledge.html",
+  "academy.html",
   "dashboard.html",
   "login.html",
   "manifest.webmanifest",
