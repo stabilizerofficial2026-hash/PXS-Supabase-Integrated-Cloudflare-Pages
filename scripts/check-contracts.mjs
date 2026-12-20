@@ -319,3 +319,25 @@ assert.ok(!loginProviders.includes('data-oauth-provider="google" disabled') && !
 const communityProfiles = await read("js/community-hub.js");
 assert.ok(communityProfiles.includes("getPublicMemberProfiles") && communityProfiles.includes("member_badge"));
 console.log("member identity checks passed: unique-profile client, private email, limited image UI, and OAuth entry points");
+
+
+// PXS Guide AI contract checks: keep the browser assistant, Worker runtime,
+// rate-limit binding, CSP and project knowledge in sync.
+const guideWorker = await read("workers/pxs-guide-ai/worker.js");
+const guideUi = await read("js/pxs-ai-assistant.js");
+const guideKnowledge = await read("PXS_GUIDE_KNOWLEDGE.md");
+const guideWrangler = await read("wrangler.jsonc");
+const securityHeaders = await read("_headers");
+assert.ok(guideWrangler.includes('"name": "pxs-guide-ai"') && guideWrangler.includes('"binding": "AI"'), "PXS Guide Worker has its expected name and Workers AI binding");
+assert.ok(guideWrangler.includes('"name": "PXS_CHAT_LIMITER"') && guideWrangler.includes('"limit": 8') && guideWrangler.includes('"period": 60'), "PXS Guide rate-limit binding is configured");
+assert.ok(guideWorker.includes('env.AI.run("@cf/zai-org/glm-4.7-flash"'), "PXS Guide calls the configured Workers AI model");
+assert.ok(guideWorker.includes("env.PXS_CHAT_LIMITER.limit") && guideWorker.includes("request.headers.get(\"CF-Connecting-IP\")"), "PXS Guide applies an IP-based rate limit");
+assert.ok(guideWorker.includes("messages.length>6") && guideWorker.includes("m.content.length>700") && guideWorker.includes("raw.length>12000"), "PXS Guide bounds message count and request size");
+assert.ok(guideWorker.includes('origin==="https://pxs-innovation-frontend-git.pages.dev"') && guideWorker.includes("pxs-innovation-frontend-git\\.pages\\.dev"), "PXS Guide CORS only allows the production Pages origin and its previews");
+assert.doesNotMatch(guideWorker, /SUPABASE_SERVICE_ROLE_KEY|service_role|supabase\\.co\\/rest/i, "PXS Guide must not expose or call private Supabase APIs");
+assert.ok(guideUi.includes("https://pxs-guide-ai.pxs-innovation-token.workers.dev") && guideUi.includes("/assets/pxs-ai-bot-avatar.webp"), "browser assistant uses the documented Worker endpoint and bot avatar");
+assert.ok(guideUi.includes("function localAnswer") && guideUi.includes("localAnswer(q)") && guideUi.includes("pxsBotFloat") && guideUi.includes("prefers-reduced-motion"), "assistant keeps curated fallback answers, floating animation and reduced-motion support");
+assert.ok(securityHeaders.includes("https://pxs-guide-ai.pxs-innovation-token.workers.dev"), "Content Security Policy allows the PXS Guide Worker endpoint");
+assert.ok(guideKnowledge.includes("separate independent") && guideKnowledge.includes("does not imply endorsement") && guideKnowledge.includes("PAX-S") && guideKnowledge.includes("PAX-ID"), "PXS knowledge clearly separates the international initiative and independent proposal");
+assert.ok(guideKnowledge.includes("https://asean.usmission.gov/pax-silica-initiative/") && guideKnowledge.includes("https://pco.gov.ph/"), "PXS knowledge retains official Pax Silica reference links");
+console.log("PXS Guide AI contract checks passed: Worker bindings, rate limits, request bounds, CORS, CSP, safe data boundary, fallback UI and knowledge separation");
