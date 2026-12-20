@@ -50,7 +50,7 @@
 
     if (mode === 'register') {
       title.textContent = 'Create your account';
-      description.textContent = 'Join the PXS global digital economic network.';
+      description.textContent = 'Join the PXS global digital economic network. If another account is signed in on this device, it will be signed out first.';
       submit.textContent = 'Create Account';
       switchText.innerHTML = 'Already have an account? <button type="button" data-auth-mode="login">Log In</button>';
     } else if (mode === 'forgot') {
