@@ -154,3 +154,11 @@ Maintain two clearly separated tracks: (A) verified facts about the internationa
 ## Supabase migration
 - Applied to Project A as migration `20261220025848_pxs_academy_member_progress`.
 - Source migration: `supabase/migrations/20261220025848_pxs_academy_member_progress.sql`.
+
+
+## PXS Guide live AI service
+- PXS Guide is served by the Cloudflare Worker `pxs-guide-ai` using the Workers AI binding. The public workers.dev endpoint is enabled for the PXS website.
+- It uses Cloudflare's `@cf/zai-org/glm-4.7-flash` model, documented as available on Workers Free. Workers AI has a shared 10,000-Neuron daily free allocation; when exhausted, live inference pauses until reset.
+- The Worker has an approximate per-IP rate limit of 8 requests per 60 seconds per Cloudflare location, short message/history limits, CORS allowlisting and no access to private member records.
+- The website keeps a curated local FAQ fallback for common questions when the AI quota is exhausted or the service is unavailable. This fallback runs in the visitor's browser and does not use AI inference.
+- No paid Workers plan, prepaid AI credits, external API key or service-role key is required by this configuration.
