@@ -384,7 +384,7 @@ console.log("mobile WebView navigation checks passed: complete drawer access, ba
 
 
 const mobileCacheWorker = await read("service-worker.js");
-assert.ok(mobileCacheWorker.includes('const CACHE_NAME = "pxs-shell-v35"') && mobileCacheWorker.includes('"/css/pxs-responsive-fix.css"'), "mobile navigation CSS receives a fresh PWA shell cache version");
+assert.ok(mobileCacheWorker.includes('const CACHE_NAME = "pxs-shell-v36"') && mobileCacheWorker.includes('"/css/pxs-responsive-fix.css"'), "mobile navigation CSS receives a fresh PWA shell cache version");
 console.log("mobile PWA cache check passed: responsive navigation assets refresh for returning devices");
 
 const walletHtml = await read("dashboard.html");
@@ -397,9 +397,11 @@ console.log("PXS Innovation Wallet checks passed: dedicated navigation, market r
 const walletSourceForMarkets = await read("js/pxs-addons.js");
 const marketWorkerSource = await read("workers/pxs-guide-ai/worker.js");
 assert.ok(walletSourceForMarkets.includes("BTCUSDT") && walletSourceForMarkets.includes("pxs-guide-ai.pxs-innovation-token.workers.dev/market"), "wallet combines live crypto and commodity quote feeds");
+assert.ok(walletSourceForMarkets.includes("cryptoAssets") && marketWorkerSource.includes("data-api.binance.vision") && marketWorkerSource.includes('headers["Access-Control-Allow-Origin"]="*"'), "public market feed is proxied server-side and supports mobile WebViews without cross-origin restrictions");
+assert.ok(walletStyles.includes(".pxs-wallet-view:not([hidden])") && walletStyles.includes(".pxs-commodity-grid{grid-template-columns:minmax(0,1fr)!important}"), "wallet market panels remain visible and single-column on narrow phone screens");
 assert.ok(walletSourceForMarkets.includes("WTI Crude Oil") && walletSourceForMarkets.includes("Palladium") && walletSourceForMarkets.includes("Rhodium"), "wallet market terminal includes energy and precious-metal references");
 assert.ok(marketWorkerSource.includes('requestUrl.pathname==="/market"') && marketWorkerSource.includes("regularMarketPrice") && marketWorkerSource.includes("chartPreviousClose"), "market Worker returns live quote snapshots and previous-close changes");
-assert.ok(marketWorkerSource.includes("exchange delays may apply") && walletSourceForMarkets.includes("Rhodium is not simulated"), "market UI discloses delays and does not simulate unavailable rhodium data");
+assert.ok(marketWorkerSource.includes("may be delayed") && walletSourceForMarkets.includes("View Kitco spot reference") && walletSourceForMarkets.includes("DEALER QUOTE"), "market UI discloses quote delays and links to a dealer-quoted rhodium reference without inventing a feed");
 console.log("live wallet market checks passed: Binance crypto, Yahoo commodity feed, delay disclosure and no simulated rhodium");
 
 
@@ -409,7 +411,7 @@ const pwaInstallStyles = await read("css/pwa.css");
 const pwaCacheManifest = await read("service-worker.js");
 assert.ok(pwaInstallScript.includes("#pxsSidebar .sidebar-scroll") && pwaInstallScript.includes("pxs-install-nav-button") && pwaInstallScript.includes("Install PXS App"), "PWA install action is placed inside the workspace navigation when available");
 assert.ok(pwaInstallStyles.includes(".sidebar .pxs-install-nav-button") && pwaInstallStyles.includes("#caffb8") && pwaInstallStyles.includes("baff9a"), "PWA install navigation action has a highlighted apple-green treatment");
-assert.ok(pwaCacheManifest.includes('const CACHE_NAME = "pxs-shell-v35"') && pwaCacheManifest.includes('"/js/pwa.js"') && pwaCacheManifest.includes('"/css/pwa.css"'), "PWA install navigation update receives a fresh service-worker cache");
+assert.ok(pwaCacheManifest.includes('const CACHE_NAME = "pxs-shell-v36"') && pwaCacheManifest.includes('"/js/pwa.js"') && pwaCacheManifest.includes('"/css/pwa.css"'), "PWA install navigation update receives a fresh service-worker cache");
 console.log("PWA install navigation checks passed: sidebar placement, apple-green highlight, and cache refresh");
 
 const productivity = await read("js/pxs-productivity.js");
@@ -421,7 +423,7 @@ assert.ok(productivity.includes("America/New_York"), "live clock uses explicit U
 assert.ok(productivity.includes("Notification.permission"), "notification permission is opt-in");
 assert.ok(productivity.includes("localStorage"), "notification preferences persist locally");
 assert.ok(serviceWorkerSource.includes("/js/pxs-productivity.js"), "PWA precaches productivity controls");
-assert.ok(serviceWorkerSource.includes("pxs-shell-v35"), "PWA shell cache is bumped for productivity controls");
+assert.ok(serviceWorkerSource.includes("pxs-shell-v36"), "PWA shell cache is bumped for productivity controls");
 const communityApiSource = await read("supabase/functions/pxs-community-api/index.ts");
 assert.ok(communityApiSource.includes("communityTextIssue"), "community post and reply content is validated server-side");
 assert.ok(communityApiSource.includes("COMMUNITY_CONTENT_POLICY"), "unsafe community content receives a policy response");

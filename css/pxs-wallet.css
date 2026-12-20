@@ -464,3 +464,19 @@ a:focus-visible {
 .pxs-commodity-price{color:#e9f7ff;font:600 12px 'Space Grotesk';white-space:nowrap;text-align:right}
 .pxs-commodity-change{grid-column:2;text-align:right;font:normal 8px 'DM Sans';white-space:nowrap}
 @media(max-width:700px){.pxs-commodity-grid{grid-template-columns:1fr}.pxs-commodity-market>header{align-items:flex-start}.pxs-commodity-market>footer{align-items:flex-start;flex-direction:column}.pxs-commodity-card{padding:10px}}
+
+/* Mobile wallet market visibility and overflow guard */
+@media(max-width:700px){
+  .pxs-wallet-view:not([hidden]){display:block!important;width:100%;min-width:0;overflow:visible}
+  .pxs-wallet-view [data-wallet-panel="overview"]{display:block!important;width:100%;min-width:0}
+  .pxs-wallet-market,.pxs-commodity-market{display:block!important;visibility:visible!important;width:100%;max-width:100%;min-width:0;box-sizing:border-box;overflow:visible}
+  .pxs-wallet-market{margin-top:14px}
+  .pxs-commodity-market{margin-top:14px}
+  .pxs-commodity-grid{grid-template-columns:minmax(0,1fr)!important}
+  .pxs-commodity-card{grid-template-columns:minmax(0,1fr) auto;gap:8px}
+  .pxs-commodity-card>div{min-width:0}
+  .pxs-commodity-price{font-size:12px;max-width:42vw;overflow-wrap:anywhere}
+  .pxs-commodity-source{display:inline-block;margin-top:3px;color:#79dafa;font-size:8px;text-decoration:underline}
+  .pxs-wallet-view,.pxs-wallet-app{min-width:0;max-width:100%;overflow:visible}
+}
+@media(max-width:390px){.pxs-market-row{gap:6px}.pxs-market-row>strong{font-size:9px}.pxs-commodity-card{padding:9px}}
