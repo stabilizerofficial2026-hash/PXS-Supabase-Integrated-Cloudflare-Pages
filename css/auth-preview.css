@@ -132,3 +132,9 @@
   .pxs-auth-wrap { padding-left: 12px; padding-right: 12px; }
   .pxs-auth-card { width: 100%; }
 }
+
+
+/* Cloudflare Turnstile CAPTCHA for Supabase Auth. */
+.pxs-turnstile { display:flex; justify-content:center; align-items:center; min-height:65px; margin:12px 0 14px; }
+.pxs-auth-card.is-register .pxs-turnstile { margin:10px 0 12px; }
+.pxs-auth-card.is-forgot .pxs-turnstile { margin-top:16px; }
