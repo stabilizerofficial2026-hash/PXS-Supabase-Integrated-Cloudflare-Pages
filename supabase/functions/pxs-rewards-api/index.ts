@@ -424,6 +424,7 @@ Deno.serve(async (req: Request) => {
     { onConflict: "id" }
   );
   if (profileError) return json({ error: "Could not initialize rewards profile" }, 500, origin);
+  if (action === "sync_profile") return json({ profile_synced: true, nickname: displayName }, 200, origin);
 
   // A's auth trigger has already resolved the invite code to an inviter UUID.
   // Mirror that verified relationship to B exactly once per invitee.
