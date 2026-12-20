@@ -447,3 +447,20 @@ a:focus-visible {
 .pxs-wallet-locked{display:grid;justify-items:center;max-width:680px;min-height:320px;margin:auto;padding:36px 22px;border:1px solid #31536d;border-radius:19px;background:radial-gradient(ellipse at 50% 0%,#12638c35,transparent 58%),linear-gradient(150deg,#10283f,#081727);text-align:center}.pxs-wallet-locked>b{display:grid;place-items:center;width:68px;height:68px;border:1px solid #438eb1;border-radius:20px;background:#0d3550;color:#83ddf7;font:32px 'Space Grotesk';box-shadow:0 0 30px #17b7e51c}.pxs-wallet-locked small{margin-top:18px;color:#72cbe9;font-size:8px;letter-spacing:2px}.pxs-wallet-locked h3{margin:8px 0;color:#f1f9ff;font:600 25px 'Space Grotesk'}.pxs-wallet-locked p{max-width:470px;color:#98b5ca;font-size:11px;line-height:1.8}.pxs-wallet-locked strong{padding:8px 13px;border:1px solid #ad8c5a66;border-radius:20px;color:#e1c38e;font-size:8px;letter-spacing:1.5px}.pxs-wallet-locked button{margin-top:20px;padding:10px 15px;border:1px solid #3987aa;border-radius:9px;background:#0e3550;color:#c4edff;font-size:10px}
 @media(max-width:700px){.pxs-wallet-hero{min-height:235px;padding:17px;border-radius:16px}.pxs-wallet-grid,.pxs-wallet-bottom{grid-template-columns:1fr}.pxs-wallet-market{padding:13px}.pxs-wallet-market header{align-items:flex-start}.pxs-market-row{grid-template-columns:30px minmax(0,1fr) auto;gap:8px;padding:9px 7px}.pxs-market-row>i{grid-column:3;grid-row:2}.pxs-market-row>strong{grid-column:3;grid-row:1}.pxs-market-row>b{grid-row:1/3}.pxs-wallet-nav button{padding-inline:10px;font-size:9px}.pxs-wallet-hero>footer{font-size:6px}}
 @media(max-width:390px){.pxs-wallet-hero{padding:14px}.pxs-wallet-brand b{font-size:9px}.pxs-wallet-brand small{font-size:7px}.pxs-wallet-hero-copy h2{font-size:29px}.pxs-wallet-nav button{padding-inline:8px;gap:4px}.pxs-wallet-market>footer{font-size:7px}}
+
+/* PXS live commodities terminal — native wallet navy/cyan theme */
+.pxs-commodity-market{margin-top:16px;padding-top:15px;border-top:1px solid #ffffff14}
+.pxs-commodity-market>header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.pxs-commodity-market>header small{color:#71cce9;font-size:8px;letter-spacing:1.5px}
+.pxs-commodity-market h3{margin:5px 0;color:#eaf7ff;font:600 16px 'Space Grotesk'}
+.pxs-commodity-market>header>span{color:#9bc9dc;font-size:8px;text-align:right}
+.pxs-commodity-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pxs-commodity-card{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:7px;padding:12px;border:1px solid #24445e;border-radius:12px;background:linear-gradient(140deg,#102a43,#0a1c30);min-width:0}
+.pxs-commodity-card>div{display:flex;align-items:center;gap:9px;min-width:0}
+.pxs-commodity-card>div>b{display:grid;place-items:center;flex:0 0 32px;height:32px;border:1px solid #387d9d66;border-radius:9px;background:#173b55;color:#84ddf6;font:600 12px 'Space Grotesk'}
+.pxs-commodity-card>div>span{display:grid;gap:3px;min-width:0}
+.pxs-commodity-card>div strong{color:#e3f4ff;font-size:10px}
+.pxs-commodity-card>div small{color:#7f9cb2;font-size:8px;line-height:1.35}
+.pxs-commodity-price{color:#e9f7ff;font:600 12px 'Space Grotesk';white-space:nowrap;text-align:right}
+.pxs-commodity-change{grid-column:2;text-align:right;font:normal 8px 'DM Sans';white-space:nowrap}
+@media(max-width:700px){.pxs-commodity-grid{grid-template-columns:1fr}.pxs-commodity-market>header{align-items:flex-start}.pxs-commodity-market>footer{align-items:flex-start;flex-direction:column}.pxs-commodity-card{padding:10px}}
