@@ -352,3 +352,14 @@ assert.ok(officialNews.includes("20260416_105302-1024x768.jpg") && officialNews.
 assert.ok(introHtml.includes("data-pxs-news") && introHtml.includes("/js/pxs-official-news.js"), "intro page displays the official news carousel");
 assert.ok(serviceWorker.includes("/js/pxs-official-news.js") && buildScript.includes("js/pxs-official-news.js"), "news carousel is precached and verified in the Pages build");
 console.log("PXS news and assistant interaction checks passed");
+
+
+const sidebarHtml = await read("dashboard.html");
+const sidebarCss = await read("css/app.css");
+const sidebarJs = await read("js/pxs-sidebar.js");
+assert.ok(sidebarHtml.includes('id="pxsSidebarSearch"') && sidebarHtml.includes('DISCOVER &amp; LEARN'), "dashboard sidebar provides searchable, grouped destinations");
+assert.ok(sidebarHtml.includes('id="pxsSidebarToggle"') && sidebarHtml.includes('aria-label="PXS workspace sidebar"'), "sidebar exposes an accessible collapse control and landmark");
+assert.ok(sidebarJs.includes("pxs-sidebar-collapsed") && sidebarJs.includes("Escape") && sidebarJs.includes("matchMedia"), "sidebar supports collapse, keyboard search reset, and responsive behavior");
+assert.ok(sidebarCss.includes(".sidebar-scroll") && sidebarCss.includes("sidebar-preferences"), "sidebar navigation scrolls independently with a distinct preferences group");
+assert.ok(sidebarHtml.includes('/js/pxs-sidebar.js') && (await read("service-worker.js")).includes('/js/pxs-sidebar.js'), "PWA shell includes the sidebar controller");
+console.log("premium sidebar checks passed: accessible grouping, search, collapse, scroll, and mobile behavior");
