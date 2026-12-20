@@ -144,7 +144,7 @@
 <div class="pxs-market-row"><b>◆</b><span><strong>BNB</strong><small>BNB · Digital asset</small></span><strong>Loading…</strong><i>—</i></div>
 <div class="pxs-market-row"><b>◎</b><span><strong>Solana</strong><small>SOL · Digital asset</small></span><strong>Loading…</strong><i>—</i></div>
 <div class="pxs-market-row"><b>Ξ</b><span><strong>Ethereum</strong><small>ETH · Digital asset</small></span><strong>Loading…</strong><i>—</i></div>
-<div class="pxs-market-row"><b>✦</b><span><strong>Cronos</strong><small>CRO · Digital asset</small></span><strong>Loading…</strong><i>—</i></div></div><footer>USD reference prices · 24-hour change <span id="pxsMarketUpdated">Waiting for first update</span></footer>
+<div class="pxs-market-row"><b>✦</b><span><strong>Cronos</strong><small>CRO · Digital asset</small></span><strong>Loading…</strong><i>—</i></div></div><footer>USD reference prices · 24-hour change <span id="pxsMarketUpdated">Waiting for first update</span></footer></section>
 <section class="pxs-commodity-market" aria-label="Live commodities and precious metals">
 <header><div><small>ENERGY &amp; STRATEGIC MATERIALS</small><h3>Commodities &amp; Precious Metals</h3></div><span id="pxsCommodityStatus">Connecting feed…</span></header>
 <div class="pxs-commodity-grid" id="pxsCommodityAssets">
@@ -154,9 +154,9 @@
 <article class="pxs-commodity-card" data-commodity="SI=F"><div><b>Ag</b><span><strong>Silver</strong><small>USD / troy oz</small></span></div><strong class="pxs-commodity-price">Loading…</strong><i class="pxs-commodity-change">—</i></article>
 <article class="pxs-commodity-card" data-commodity="PL=F"><div><b>Pt</b><span><strong>Platinum</strong><small>USD / troy oz</small></span></div><strong class="pxs-commodity-price">Loading…</strong><i class="pxs-commodity-change">—</i></article>
 <article class="pxs-commodity-card" data-commodity="PA=F"><div><b>Pd</b><span><strong>Palladium</strong><small>USD / troy oz</small></span></div><strong class="pxs-commodity-price">Loading…</strong><i class="pxs-commodity-change">—</i></article>
-<article class="pxs-commodity-card" data-commodity="RH"><div><b>Rh</b><span><strong>Rhodium</strong><small>Indicative spot · no verified free live feed</small></span></div><strong class="pxs-commodity-price">Unavailable</strong><i class="pxs-commodity-change pxs-neutral">SOURCE NEEDED</i></article>
+<article class="pxs-commodity-card" data-commodity="RH"><div><b>Rh</b><span><strong>Rhodium</strong><small>Dealer-quoted spot · not exchange traded</small><a class="pxs-commodity-source" href="https://www.kitco.com/charts/rhodium" target="_blank" rel="noopener noreferrer">View Kitco spot reference ↗</a></span></div><strong class="pxs-commodity-price">See source</strong><i class="pxs-commodity-change pxs-neutral">DEALER QUOTE</i></article>
 </div><footer>Yahoo Finance public chart feed · exchange delays may apply. Rhodium is not simulated. <span id="pxsCommodityUpdated">Waiting for first update</span></footer>
-</section></section>
+</section>
 <div class="pxs-wallet-bottom"><article><small>ASSET SECURITY</small><h3>Ownership &amp; connection</h3><p>Your linked wallet is associated with your signed-in PXS account after signature verification. It does not establish token ownership or airdrop eligibility.</p><div>Detected EVM address <b id="pxsEvmWalletAddressSummary">Not linked</b></div></article><article><small>ACTIVITY</small><h3>Recent transactions</h3><div class="pxs-wallet-empty">◇<b>No transactions yet</b><span>On-chain transaction history is not connected.</span></div></article></div>
 <p class="pxs-wallet-disclaimer">Market prices are public exchange reference data, not balances, offers, investment advice, or executable quotes. USDT is shown at its $1.00 peg reference and may trade above or below that value. PXS_CREDIT is separate from PXS tokens. No transfers, swaps, trades, or staking are currently enabled.</p></div>
 <div class="pxs-wallet-view" data-wallet-panel="send" role="tabpanel" hidden><div class="pxs-wallet-locked"><b>↗</b><small>SECURE TRANSFER PROTOCOL</small><h3>Send assets</h3><p>Send will be enabled after supported networks, verified token contracts, transaction signing, address screening, and secure transfer infrastructure are ready.</p><strong>FEATURE LOCKED</strong><button data-wallet-tab="overview">Return to wallet overview</button></div></div>
@@ -354,61 +354,87 @@
   async function loadWalletMarket(){
     if(walletMarketLoading||!document.querySelector('.pxs-wallet-app'))return;
     walletMarketLoading=true;
+    const endpoint='https://pxs-guide-ai.pxs-innovation-token.workers.dev/market';
     try{
-      const symbols=walletMarketAssets.map(x=>x.pair);
-      const url='https://api.binance.com/api/v3/ticker/24hr?symbols='+encodeURIComponent(JSON.stringify(symbols));
-      const response=await fetch(url,{headers:{Accept:'application/json'},cache:'no-store'});
-      if(!response.ok)throw Error('Crypto market feed unavailable');
-      const rows=await response.json();
-      const map=new Map(rows.map(x=>[x.symbol,x]));
-      const host=document.getElementById('pxsWalletMarketAssets');
-      if(host){
-        const usdt='<div class="pxs-market-row"><b>₮</b><span><strong>Tether</strong><small>USDT · Stablecoin</small></span><strong>$1.00</strong><i class="pxs-neutral">PEG REF.</i></div>';
-        host.innerHTML=usdt+walletMarketAssets.map(x=>{
-          const quote=map.get(x.pair);
-          if(!quote)return '';
-          const change=Number(quote.priceChangePercent);
-          const up=change>=0;
-          return '<div class="pxs-market-row"><b>'+x.mark+'</b><span><strong>'+x.name+'</strong><small>'+x.symbol+' · USDT market</small></span><strong>'+walletMoney(quote.lastPrice)+'</strong><i class="'+(up?'pxs-up':'pxs-down')+'">'+(up?'+':'')+change.toFixed(2)+'%</i></div>';
+      const response=await fetch(endpoint,{headers:{Accept:'application/json'},cache:'no-store'});
+      if(!response.ok)throw new Error('Market service returned '+response.status);
+      const payload=await response.json();
+      const cryptoHost=document.getElementById('pxsWalletMarketAssets');
+      const cryptoQuotes=new Map((payload.cryptoAssets||[]).map(q=>[q.symbol,q]));
+      if(cryptoHost){
+        const tether='<div class="pxs-market-row"><b>₮</b><span><strong>Tether</strong><small>USDT · Stablecoin</small></span><strong>$1.00</strong><i class="pxs-neutral">PEG REF.</i></div>';
+        cryptoHost.innerHTML=tether+walletMarketAssets.map(asset=>{
+          const quote=cryptoQuotes.get(asset.symbol);
+          const price=Number(quote?.price);
+          const change=Number(quote?.changePercent);
+          if(!quote||!Number.isFinite(price)||price<=0){
+            return '<div class="pxs-market-row"><b>'+asset.mark+'</b><span><strong>'+asset.name+'</strong><small>'+asset.symbol+' · Quote unavailable</small></span><strong>Unavailable</strong><i class="pxs-neutral">NO FEED</i></div>';
+          }
+          const up=Number.isFinite(change)&&change>=0;
+          return '<div class="pxs-market-row"><b>'+asset.mark+'</b><span><strong>'+asset.name+'</strong><small>'+asset.symbol+' · Binance spot reference</small></span><strong>'+walletMoney(price)+'</strong><i class="'+(up?'pxs-up':'pxs-down')+'">'+(Number.isFinite(change)?(up?'+':'')+change.toFixed(2)+'%':'CHANGE N/A')+'</i></div>';
         }).join('');
       }
+      const cryptoCount=(payload.cryptoAssets||[]).filter(q=>Number.isFinite(Number(q.price))&&Number(q.price)>0).length;
       const cryptoStatus=document.getElementById('pxsMarketStatus');
-      if(cryptoStatus)cryptoStatus.textContent='LIVE · Binance public ticker';
+      if(cryptoStatus)cryptoStatus.textContent=cryptoCount===walletMarketAssets.length?'LIVE · BINANCE':'PARTIAL · '+cryptoCount+'/'+walletMarketAssets.length+' QUOTES';
       const cryptoUpdated=document.getElementById('pxsMarketUpdated');
-      if(cryptoUpdated)cryptoUpdated.textContent='Updated '+new Date().toLocaleTimeString();
-    }catch(error){
-      const cryptoStatus=document.getElementById('pxsMarketStatus');
-      if(cryptoStatus)cryptoStatus.textContent='Crypto feed unavailable';
-    }
-    try{
-      const response=await fetch('https://pxs-guide-ai.pxs-innovation-token.workers.dev/market',{headers:{Accept:'application/json'},cache:'no-store'});
-      if(!response.ok)throw Error('Commodity market feed unavailable');
-      const payload=await response.json();
-      const quotes=new Map((payload.assets||[]).map(x=>[x.symbol,x]));
+      if(cryptoUpdated)cryptoUpdated.textContent='Checked '+new Date(payload.updatedAt||Date.now()).toLocaleTimeString();
+
+      const commodityQuotes=new Map((payload.assets||[]).map(q=>[q.symbol,q]));
+      let commodityCount=0;
       walletCommodityAssets.forEach(asset=>{
         const card=document.querySelector('[data-commodity="'+asset.symbol+'"]');
-        const quote=quotes.get(asset.symbol);
         if(!card)return;
-        const price=Number(quote&&quote.price);
-        const change=Number(quote&&quote.changePercent);
-        card.querySelector('.pxs-commodity-price').textContent=Number.isFinite(price)?walletMoney(price):'Unavailable';
+        const quote=commodityQuotes.get(asset.symbol);
+        const price=Number(quote?.price);
+        const change=Number(quote?.changePercent);
+        const priceEl=card.querySelector('.pxs-commodity-price');
         const changeEl=card.querySelector('.pxs-commodity-change');
-        if(Number.isFinite(change)){
-          changeEl.textContent=(change>=0?'+':'')+change.toFixed(2)+'%';
-          changeEl.className='pxs-commodity-change '+(change>=0?'pxs-up':'pxs-down');
+        const unitEl=card.querySelector('small');
+        if(quote&&Number.isFinite(price)&&price>0){
+          commodityCount++;
+          priceEl.textContent=walletMoney(price);
+          if(Number.isFinite(change)){
+            changeEl.textContent=(change>=0?'+':'')+change.toFixed(2)+'%';
+            changeEl.className='pxs-commodity-change '+(change>=0?'pxs-up':'pxs-down');
+          }else{
+            changeEl.textContent='CHANGE N/A';
+            changeEl.className='pxs-commodity-change pxs-neutral';
+          }
+          unitEl.textContent=asset.unit+' · '+(quote.exchange||'Yahoo Finance');
+          if(quote.marketTime)card.dataset.marketTime=String(quote.marketTime);
         }else{
-          changeEl.textContent='CHANGE N/A';
+          priceEl.textContent='Unavailable';
+          changeEl.textContent='NO QUOTE';
           changeEl.className='pxs-commodity-change pxs-neutral';
+          unitEl.textContent=asset.unit+' · No verified quote';
         }
-        card.querySelector('small').textContent=asset.unit+' · '+(quote&&quote.exchange||'Yahoo Finance');
       });
       const commodityStatus=document.getElementById('pxsCommodityStatus');
-      if(commodityStatus)commodityStatus.textContent='FEED CONNECTED · MAY BE DELAYED';
+      if(commodityStatus)commodityStatus.textContent=commodityCount===walletCommodityAssets.length?'FEED CONNECTED · MAY BE DELAYED':commodityCount?'PARTIAL FEED · '+commodityCount+'/'+walletCommodityAssets.length:'COMMODITY FEED UNAVAILABLE';
       const commodityUpdated=document.getElementById('pxsCommodityUpdated');
-      if(commodityUpdated)commodityUpdated.textContent='Checked '+new Date().toLocaleTimeString();
+      if(commodityUpdated)commodityUpdated.textContent='Checked '+new Date(payload.updatedAt||Date.now()).toLocaleTimeString();
     }catch(error){
+      const cryptoStatus=document.getElementById('pxsMarketStatus');
+      if(cryptoStatus)cryptoStatus.textContent='MARKET FEED UNAVAILABLE';
       const commodityStatus=document.getElementById('pxsCommodityStatus');
-      if(commodityStatus)commodityStatus.textContent='Commodity feed unavailable';
+      if(commodityStatus)commodityStatus.textContent='MARKET FEED UNAVAILABLE';
+      document.querySelectorAll('#pxsWalletMarketAssets .pxs-market-row:not(:first-child)').forEach(row=>{
+        const price=row.querySelector('strong:last-of-type');
+        const change=row.querySelector('i');
+        if(price)price.textContent='Unavailable';
+        if(change){change.textContent='NO FEED';change.className='pxs-neutral';}
+      });
+      document.querySelectorAll('.pxs-commodity-card:not([data-commodity="RH"])').forEach(card=>{
+        const price=card.querySelector('.pxs-commodity-price');
+        const change=card.querySelector('.pxs-commodity-change');
+        if(price)price.textContent='Unavailable';
+        if(change){change.textContent='NO FEED';change.className='pxs-commodity-change pxs-neutral';}
+      });
+      const cryptoUpdated=document.getElementById('pxsMarketUpdated');
+      if(cryptoUpdated)cryptoUpdated.textContent='Last check failed';
+      const commodityUpdated=document.getElementById('pxsCommodityUpdated');
+      if(commodityUpdated)commodityUpdated.textContent='Last check failed';
     }finally{
       walletMarketLoading=false;
     }
