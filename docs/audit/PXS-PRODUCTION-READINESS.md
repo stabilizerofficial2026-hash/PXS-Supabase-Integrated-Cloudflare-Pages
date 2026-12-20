@@ -1,3 +1,20 @@
+> **Reconciliation addendum — 2026-12-21.** This report was first prepared against an earlier repository snapshot. It has now been checked against GitHub `main` at `739d928ab390f337194a7374b884861269ec0890`. The corrections below supersede any conflicting statements in the historical report body. The original findings are retained for traceability.
+
+## Superseding acceptance status
+
+| Criterion | Updated status | Evidence |
+|---|---|---|
+| GitHub main source | PASS | Current main is `739d928ab390f337194a7374b884861269ec0890`. |
+| GitHub CI | PASS | Frontend checks run #346 and source export run #11 completed successfully. |
+| Cloudflare production deployment | PASS | Deployment `f09b069e-bfd4-4238-ad67-a9b52733b1b5` deployed the exact current main commit successfully. |
+| Google/Apple provider icons | PASS | PR #104 merged at `fc63faf`; icons are in main. |
+| Google/Apple OAuth flows | NOT VERIFIED | Provider configuration and end-to-end login were not tested. |
+| Browser/mobile production smoke tests | NOT RUN | Successful CI and deployment are not substitutes for browser/device tests. |
+
+**Verdict remains: do not declare full production readiness yet.** Runtime auth/OAuth/email, two-user RLS isolation, dashboard/reward behavior, physical Android PWA behavior, and live migration-ledger reconciliation remain open. The prior request for a GitHub access path is obsolete: repository access is now available through the connected GitHub integration.
+
+---
+
 # PXS Production Readiness — 2026-12-21
 
 Verdict: **NOT production-ready to declare.** Core build and deployment are healthy, but several acceptance criteria remain untested or open.

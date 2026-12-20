@@ -1,3 +1,15 @@
+> **Reconciliation addendum — 2026-12-21.** This report was first prepared against an earlier repository snapshot. It has now been checked against GitHub `main` at `739d928ab390f337194a7374b884861269ec0890`. The corrections below supersede any conflicting statements in the historical report body. The original findings are retained for traceability.
+
+## Superseding change record
+
+- The original audit pass described a local-only branch and no application-code changes. That remains an accurate description of that local audit pass.
+- Afterward, commit `739d928ab390f337194a7374b884861269ec0890` was added to GitHub `main` by upload. It added the ZIP, Git bundle, and five report copies only; it did not replace application source files.
+- Cloudflare automatically built and deployed that upload commit successfully (deployment `f09b069e-bfd4-4238-ad67-a9b52733b1b5`). GitHub Actions frontend checks and source-export workflow also passed.
+- Archive comparison found all 46 migration files and the inspected primary app/Edge Function files identical to current `main`. Three inspected source files differ; the archive versions must not overwrite current `main`.
+- No Supabase data/schema/function changes were made during this reconciliation. No new live security or runtime behavior was changed.
+
+---
+
 # PXS Fix Report — 2026-12-21
 
 ## Changes made in this pass

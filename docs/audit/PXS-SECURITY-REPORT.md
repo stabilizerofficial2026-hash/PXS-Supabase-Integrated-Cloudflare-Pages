@@ -1,3 +1,15 @@
+> **Reconciliation addendum — 2026-12-21.** This report was first prepared against an earlier repository snapshot. It has now been checked against GitHub `main` at `739d928ab390f337194a7374b884861269ec0890`. The corrections below supersede any conflicting statements in the historical report body. The original findings are retained for traceability.
+
+## Superseding security-status corrections
+
+- **Google/Apple icons:** PR #104 is merged into `main` at `fc63fafaf0bc6fc88df62e2b2ced53082b8c845a`. The old statement that the icon work existed only on an unmerged preview branch is obsolete. OAuth provider configuration and end-to-end authentication remain unverified.
+- **Current source/deployment:** Current `main` is `739d928ab390f337194a7374b884861269ec0890`, and Cloudflare Pages deployed that exact commit successfully (deployment `f09b069e-bfd4-4238-ad67-a9b52733b1b5`). GitHub CI and source-export workflows passed for this commit.
+- **Interpretation of migration drift:** The earlier report classified migration-ledger drift as a HIGH operational/recovery risk. That is not evidence by itself of a direct public data exposure. It still requires backups, schema exports, and reviewed reconciliation before any migration repair.
+- **Verification boundary:** The live Supabase advisor/grant findings in the original report are retained as historical observations. They were not independently re-run during this archive/source comparison. No live database or security setting was modified.
+- **Outstanding runtime checks:** Cross-user RLS isolation, email delivery, password reset, and Google/Apple OAuth still require safe test accounts and real end-to-end tests.
+
+---
+
 # PXS Security Report — 2026-12-21
 
 ## Summary

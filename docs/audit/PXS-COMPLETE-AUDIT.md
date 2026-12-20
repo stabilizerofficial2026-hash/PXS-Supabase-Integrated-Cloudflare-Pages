@@ -1,3 +1,17 @@
+> **Reconciliation addendum — 2026-12-21.** This report was first prepared against an earlier repository snapshot. It has now been checked against GitHub `main` at `739d928ab390f337194a7374b884861269ec0890`. The corrections below supersede any conflicting statements in the historical report body. The original findings are retained for traceability.
+
+## Superseding verified updates
+
+- **Current source:** GitHub `main` is `739d928ab390f337194a7374b884861269ec0890`.
+- **Google/Apple sign-in icons:** PR #104 is merged. The provider icons are present in `main` at `fc63fafaf0bc6fc88df62e2b2ced53082b8c845a`. This confirms the UI icons only; Google and Apple OAuth provider configuration and end-to-end login remain unverified.
+- **Production deployment:** Cloudflare Pages project `pxs-innovation-frontend-git` deployed commit `739d928ab390f337194a7374b884861269ec0890` successfully. Deployment ID: `f09b069e-bfd4-4238-ad67-a9b52733b1b5`; URL: https://f09b069e.pxs-innovation-frontend-git.pages.dev.
+- **CI:** GitHub Actions run #346 (PXS frontend checks) and run #11 (source export) both completed successfully for commit `739d928`. The checks include `npm test`, Deno checks for the rewards/community Edge Functions, `npm run build`, and required output checks.
+- **ZIP comparison:** The archive has 226 entries. All 46 SQL migration files match current `main` byte-for-byte. The sampled frontend pages, key JS modules, both primary Edge Functions, legacy participation functions, worker source, and most CSS/config files also match. Three inspected source files differ: `scripts/check-contracts.mjs`, `css/pxs-wallet.css`, and `service-worker.js`. Current `main` uses PWA cache `pxs-shell-v44`; do not replace it with the archive copy.
+- **Git bundle:** Its refs point to bundle-only commits/branches (`main` at `62d8fc4`, `audit/fix-2026-12-21` at `c1c6e8c`, and `fix/wallet-hero-layout` at `af45fba`). These refs are not the current GitHub `main` history. Do not merge or push the bundle as a replacement for current `main`.
+- **Limits:** The live database findings below are historical read-only observations from the original audit. They were not independently re-queried during this repository/archive reconciliation. No Supabase schema, data, secrets, or Edge Functions were changed. Browser smoke tests, real auth/OAuth/email delivery, and two-user RLS runtime tests remain outstanding.
+
+---
+
 # PXS Complete Audit — 2026-12-21
 
 Scope: repository snapshot from `PXS-Supabase-Integrated-Cloudflare-Pages-fc63fafaf0bc6fc88df62e2b2ced53082b8c845a.zip`, live Supabase projects (read-only), Cloudflare Pages project `pxs-innovation-frontend-git`.
