@@ -45,6 +45,7 @@ const requiredOutputFiles = [
   "manifest.webmanifest",
   "service-worker.js",
   "js/pwa.js",
+  "js/pxs-ai-assistant.js",
   "css/community-hub.css",
   "css/pwa.css",
   "assets/icons/pxs-app-icon.svg"
