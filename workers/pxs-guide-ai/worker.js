@@ -5,9 +5,34 @@ export default {
   const allowed=/^https:\/\/[a-z0-9-]+\.pxs-innovation-frontend-git\.pages\.dev$/.test(origin)||origin==="https://pxs-innovation-frontend-git.pages.dev";
   const headers={"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","Vary":"Origin"};
   if(allowed)headers["Access-Control-Allow-Origin"]=origin;
-  if(request.method==="OPTIONS")return new Response(null,{status:204,headers:{...headers,"Access-Control-Allow-Methods":"POST, OPTIONS","Access-Control-Allow-Headers":"Content-Type","Access-Control-Max-Age":"86400"}});
-  if(request.method!=="POST")return new Response(JSON.stringify({error:"Use POST"}),{status:405,headers});
+  if(request.method==="OPTIONS")return new Response(null,{status:204,headers:{...headers,"Access-Control-Allow-Methods":"GET, POST, OPTIONS","Access-Control-Allow-Headers":"Content-Type","Access-Control-Max-Age":"86400"}});
   if(!allowed)return new Response(JSON.stringify({error:"Origin not allowed"}),{status:403,headers});
+  const requestUrl=new URL(request.url);
+  if(request.method==="GET"&&requestUrl.pathname==="/market"){
+   const assets=[
+    {symbol:"CL=F",name:"WTI Crude Oil",exchange:"NYMEX Futures",unit:"USD / barrel"},
+    {symbol:"BZ=F",name:"Brent Crude Oil",exchange:"ICE Futures",unit:"USD / barrel"},
+    {symbol:"GC=F",name:"Gold",exchange:"COMEX Futures",unit:"USD / troy oz"},
+    {symbol:"SI=F",name:"Silver",exchange:"COMEX Futures",unit:"USD / troy oz"},
+    {symbol:"PL=F",name:"Platinum",exchange:"NYMEX Futures",unit:"USD / troy oz"},
+    {symbol:"PA=F",name:"Palladium",exchange:"NYMEX Futures",unit:"USD / troy oz"}
+   ];
+   const quotes=await Promise.allSettled(assets.map(async asset=>{
+    const url="https://query1.finance.yahoo.com/v8/finance/chart/"+encodeURIComponent(asset.symbol)+"?range=1d&interval=1m";
+    const response=await fetch(url,{headers:{Accept:"application/json","User-Agent":"Mozilla/5.0 (compatible; PXSMarketBoard/1.0)"},cf:{cacheTtl:30,cacheEverything:true}});
+    if(!response.ok)throw new Error("Upstream quote unavailable");
+    const data=await response.json(),meta=data?.chart?.result?.[0]?.meta;
+    const price=Number(meta?.regularMarketPrice),previousClose=Number(meta?.chartPreviousClose??meta?.previousClose);
+    if(!Number.isFinite(price)||price<=0)throw new Error("Quote unavailable");
+    const change=Number.isFinite(previousClose)&&previousClose>0?price-previousClose:null;
+    return {...asset,price,previousClose:Number.isFinite(previousClose)?previousClose:null,change,changePercent:change!==null?change/previousClose*100:null,currency:meta?.currency||"USD",marketTime:meta?.regularMarketTime||null,marketState:meta?.marketState||"UNKNOWN"};
+   }));
+   const results=quotes.filter(x=>x.status==="fulfilled").map(x=>x.value);
+   const failures=quotes.length-results.length;
+   if(!results.length)return new Response(JSON.stringify({error:"Commodity quotes are temporarily unavailable.",assets:[],source:"Yahoo Finance public chart feed"}),{status:502,headers});
+   return new Response(JSON.stringify({assets:results,source:"Yahoo Finance public chart feed",sourceType:"unofficial; exchange delays may apply",updatedAt:new Date().toISOString(),partial:failures>0}),{headers:{...headers,"Cache-Control":"public, max-age=30"}});
+  }
+  if(request.method!=="POST")return new Response(JSON.stringify({error:"Use POST"}),{status:405,headers});
   if(Number(request.headers.get("Content-Length")||0)>12000)return new Response(JSON.stringify({error:"Message is too large. Please shorten it.",code:"REQUEST_TOO_LARGE"}),{status:413,headers});
   try{
    if(!request.headers.get("Content-Type")?.toLowerCase().includes("application/json"))return new Response(JSON.stringify({error:"Send a JSON request.",code:"JSON_REQUIRED"}),{status:415,headers});
