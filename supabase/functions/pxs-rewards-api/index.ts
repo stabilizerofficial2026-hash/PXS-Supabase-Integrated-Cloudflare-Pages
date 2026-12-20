@@ -229,7 +229,26 @@ Deno.serve(async (req: Request) => {
           return json({ error: "Could not save member badge. Please verify the member and try again." }, 400, origin);
         }
         const result = await response.json();
-        return json({ member: Array.isArray(result) ? result[0] : result, audit_recorded: true }, 200, origin);
+        const updatedMember = Array.isArray(result) ? result[0] : result;
+        const canonicalResponse = await fetch(
+          `${AUTH_URL}/rest/v1/member_profiles?id=eq.${encodeURIComponent(String(body.member_id))}&select=id,nickname,country,uid_number,badge_name,avatar_url`,
+          { headers: { apikey: AUTH_PUBLIC_KEY, Authorization: authHeader, Accept: "application/json" } }
+        );
+        if (!canonicalResponse.ok) return json({ error: "Badge was saved, but the community profile mirror could not be refreshed." }, 503, origin);
+        const canonicalRows = await canonicalResponse.json();
+        const canonical = Array.isArray(canonicalRows) ? canonicalRows[0] : null;
+        if (canonical) {
+          const { error: mirrorError } = await db.from("profiles").update({
+            display_name: canonical.nickname,
+            nickname: canonical.nickname,
+            country: canonical.country ?? null,
+            uid_number: canonical.uid_number,
+            badge_name: canonical.badge_name,
+            avatar_url: canonical.avatar_url ?? null
+          }).eq("id", canonical.id);
+          if (mirrorError) return json({ error: "Badge was saved, but the community profile mirror could not be refreshed." }, 503, origin);
+        }
+        return json({ member: updatedMember, audit_recorded: true, community_mirror_refreshed: Boolean(canonical) }, 200, origin);
       }
 
       if (action === "admin_list_task_submissions") {
