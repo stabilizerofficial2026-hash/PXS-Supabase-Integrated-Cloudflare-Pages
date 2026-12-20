@@ -30,9 +30,20 @@ Deno.serve(async(req:Request)=>{
  const limits:Record<string,number>={feed:40,create_post:5,create_comment:12,report_content:5,delete_own_post:8,admin_reports:30,admin_moderate_content:20,admin_resolve_report:20};
  const {data:permitted,error:limitError}=await db.rpc("pxs_consume_api_rate_limit",{p_user_id:user.id,p_action:"community_"+a,p_window_seconds:60,p_limit:limits[a]});
  if(limitError)return out({error:"Community request protection is temporarily unavailable."},503,origin);if(!permitted)return out({error:"Too many requests. Please wait and try again."},429,origin);
- const display=String(user.user_metadata?.display_name||user.user_metadata?.full_name||user.email?.split("@")[0]||"PXS Member").trim().slice(0,80)||"PXS Member";
- const {error:profileError}=await db.from("profiles").upsert({id:user.id,display_name:display},{onConflict:"id"});
- if(profileError)return out({error:"Could not prepare your community profile."},503,origin);
+ let memberProfile:any;
+ try{
+  const memberResponse=await fetch(`${AUTH_URL}/rest/v1/member_profiles?id=eq.${encodeURIComponent(user.id)}&select=nickname,country,uid_number,badge_name,avatar_url`,{headers:{apikey:AUTH_KEY,Authorization:auth,Accept:"application/json"}});
+  if(!memberResponse.ok)return out({error:"Could not load your public member identity."},503,origin);
+  const memberRows=await memberResponse.json();
+  memberProfile=Array.isArray(memberRows)?memberRows[0]:undefined;
+ }catch{return out({error:"Member identity service unavailable."},503,origin);}
+ if(!memberProfile?.nickname||!memberProfile?.uid_number)return out({error:"Your member profile is not ready. Please refresh your profile and try again."},409,origin);
+ const display=String(memberProfile.nickname).trim().slice(0,24)||"PXS Member";
+ const {error:profileError}=await db.from("profiles").upsert({
+  id:user.id,display_name:display,nickname:memberProfile.nickname,country:memberProfile.country??null,
+  uid_number:memberProfile.uid_number,badge_name:memberProfile.badge_name||"Copper",avatar_url:memberProfile.avatar_url??null
+ },{onConflict:"id"});
+ if(profileError)return out({error:"Could not synchronize your community identity."},503,origin);
  const admin=async()=>{const {data,error}=await db.from("admin_roles").select("role").eq("user_id",user.id).maybeSingle();if(error)throw error;return !!data&&["owner","admin"].includes(data.role);};
  const names=async(ids:string[])=>{const u=[...new Set(ids)];if(!u.length)return new Map();const {data,error}=await db.from("profiles").select("id,display_name").in("id",u);if(error)throw error;return new Map((data||[]).map(p=>[p.id,p.display_name||"PXS Member"]));};
  try{
