@@ -306,6 +306,10 @@
       toast(error.message || 'Task submission failed.');
     }
   }
+  async function adminSetMemberBadge(memberId, badge, reason) {
+    if (!adminAccess) throw new Error("Owner administration access is not available.");
+    return rewardsApi("admin_set_member_badge", {member_id: memberId, badge, reason});
+  }
   async function adminReviewTaskSubmission(submissionId, status) {
     if (!adminAccess) throw new Error('Owner administration access is not available.');
     return rewardsApi('admin_review_task_submission', {submission_id: submissionId, status});
@@ -652,7 +656,7 @@
     }
     if (action === 'pxs-signout') { event.preventDefault(); await signOut(); }
   }, true);
-  window.PXSApp = {refresh,onPageRender,startParticipation,completeParticipation,retryProofSearch,cancelParticipation,claimDaily,claimDemoDaily,copyReferral,showProfile,signOut,adminRefresh,adminSetReferralStatus,adminSetFilter,initializeAdminAccess,loadTasks,submitTask,adminReviewTaskSubmission,walletChallenge,verifyWallet,loadWalletBindings,bindWallet,isAdmin:()=>adminAccess,get email(){return window.PXSAppEmail || ''}};
+  window.PXSApp = {refresh,onPageRender,startParticipation,completeParticipation,retryProofSearch,cancelParticipation,claimDaily,claimDemoDaily,copyReferral,showProfile,signOut,adminRefresh,adminSetReferralStatus,adminSetFilter,initializeAdminAccess,loadTasks,submitTask,adminReviewTaskSubmission,adminSetMemberBadge,walletChallenge,verifyWallet,loadWalletBindings,bindWallet,isAdmin:()=>adminAccess,get email(){return window.PXSAppEmail || ''}};
   if (!client()) {
     const status = document.querySelector('.footer-note span:last-child');
     if (status) status.textContent = 'Supabase not configured · account actions unavailable';
