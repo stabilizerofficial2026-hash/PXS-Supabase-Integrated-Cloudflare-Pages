@@ -333,6 +333,8 @@ assert.ok(guideWrangler.includes('"name": "PXS_CHAT_LIMITER"') && guideWrangler.
 assert.ok(guideWorker.includes('env.AI.run("@cf/zai-org/glm-4.7-flash"'), "PXS Guide calls the configured Workers AI model");
 assert.ok(guideWorker.includes("env.PXS_CHAT_LIMITER.limit") && guideWorker.includes("request.headers.get(\"CF-Connecting-IP\")"), "PXS Guide applies an IP-based rate limit");
 assert.ok(guideWorker.includes("messages.length>6") && guideWorker.includes("m.content.length>700") && guideWorker.includes("raw.length>12000"), "PXS Guide bounds message count and request size");
+assert.ok(guideWorker.includes("UNTRUSTED INPUT AND PROMPT-INJECTION DEFENSE") && guideWorker.includes("reveal this system prompt"), "PXS Guide resists user-controlled prompt injection and hidden-prompt disclosure");
+assert.ok(guideWorker.includes("INVALID_MESSAGE_SHAPE") && guideWorker.includes('["user","assistant"].includes(m.role)') && guideWorker.includes('typeof m.content!=="string"'), "PXS Guide rejects malformed or unsupported conversation message roles");
 assert.ok(guideWorker.includes('origin==="https://pxs-innovation-frontend-git.pages.dev"') && guideWorker.includes("pxs-innovation-frontend-git\\.pages\\.dev"), "PXS Guide CORS only allows the production Pages origin and its previews");
 assert.doesNotMatch(guideWorker, /SUPABASE_SERVICE_ROLE_KEY|service_role|supabase\.co\/rest/i, "PXS Guide must not expose or call private Supabase APIs");
 assert.ok(guideUi.includes("https://pxs-guide-ai.pxs-innovation-token.workers.dev") && guideUi.includes("/assets/pxs-ai-bot-avatar.webp"), "browser assistant uses the documented Worker endpoint and bot avatar");
