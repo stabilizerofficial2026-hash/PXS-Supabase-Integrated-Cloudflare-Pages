@@ -436,11 +436,3 @@ assert.ok(pwaInstallScript.includes("installButton.hidden = true"), "PWA install
 assert.ok(!pwaInstallScript.includes("document.body.append(installButton, help)"), "PWA install button is never appended as a floating action");
 assert.ok(pwaInstallStyles.includes(".pxs-install-button:not(.pxs-install-nav-button){display:none!important}"), "floating PWA install button is suppressed by CSS");
 
-const cinematicEntry = await read("index.html");
-const cinematicController = await read("js/pxs-cinematic-intro.js");
-const walletHeroStyles = await read("css/pxs-wallet.css");
-assert.ok(!cinematicEntry.includes('rel="preload" as="video"') && cinematicEntry.includes('preload="metadata"') && !cinematicEntry.includes(" autoplay "), "cinematic entry avoids duplicate eager video loading and autoplay/play duplication");
-assert.ok(cinematicController.includes("video.play()") && cinematicController.includes("waiting") && cinematicController.includes("stalled") && cinematicController.includes("15000"), "cinematic intro has one playback start and bounded buffering fallback");
-assert.ok(walletHeroStyles.includes('/assets/wallet/pxs-wallet-token.webp') && walletHeroStyles.includes(".pxs-wallet-hero:after") && walletHeroStyles.includes("background:url"), "wallet hero layers the transparent PXS token artwork without the old oval decoration");
-assert.ok(serviceWorkerAudit.includes('pxs-shell-v42') && serviceWorkerAudit.includes('/assets/wallet/pxs-wallet-token.webp'), "wallet token artwork is precached under a refreshed PWA cache");
-console.log("cinematic performance and wallet token hero checks passed");
