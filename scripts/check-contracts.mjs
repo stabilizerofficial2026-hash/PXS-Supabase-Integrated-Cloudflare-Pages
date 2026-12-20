@@ -305,8 +305,8 @@ assert.ok(memberProfileJs.includes("avatar_upload_count") && memberProfileJs.inc
 assert.ok(authProfileJs.includes("signInWithOAuth") && authProfileJs.includes('provider,') );
 assert.ok(authProfileJs.includes("pxs_update_my_member_profile") && authProfileJs.includes("member-avatars"));
 assert.ok(authProfileJs.includes("getPublicMemberProfiles"));
-assert.ok(memberProfileJs.includes("image/jpeg,image/png,image/webp"));
-assert.ok(memberProfileJs.includes("2 MB maximum"));
+assert.ok(memberProfileHtml.includes('accept="image/jpeg,image/png,image/webp"') && authProfileJs.includes('["image/jpeg","image/png","image/webp"]'), "avatar upload accepts only JPEG, PNG and WebP");
+assert.ok(memberProfileHtml.includes("2 MB maximum") && authProfileJs.includes("2 * 1024 * 1024"), "avatar upload enforces the 2 MB client-side limit");
 assert.ok(!memberProfileHtml.includes("type=\"email\"") && !memberProfileHtml.includes("email_address"), "public profile page must not display or collect an email field");
 const loginProviders = await read("login.html");
 assert.ok(loginProviders.includes('data-oauth-provider="google"') && loginProviders.includes('data-oauth-provider="apple"'));
