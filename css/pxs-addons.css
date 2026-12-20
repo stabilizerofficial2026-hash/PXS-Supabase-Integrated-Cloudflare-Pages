@@ -431,3 +431,6 @@ a:focus-visible {
 /* The browser's native hidden rule can be overridden by button display styles. */
 #pxsCancelMining[hidden] { display: none !important; }
 #pxsCancelMining { display: inline-flex; margin: 8px auto 0; color: #ffb6a8; }
+
+/* Owner/admin member directory */
+.pxs-admin-member-ident{display:flex;align-items:center;gap:12px;min-width:0}.pxs-admin-member-ident>div{display:grid;gap:4px;min-width:0}.pxs-admin-member-avatar{width:42px;height:42px;flex:0 0 42px;border-radius:50%;object-fit:cover;border:1px solid #368db5;background:#102b43}.pxs-admin-member-placeholder{display:grid;place-items:center;color:#8ddfff;font-weight:700}.pxs-admin-badge-controls{display:grid;grid-template-columns:minmax(110px,.7fr) minmax(180px,1.5fr) auto;align-items:end;gap:10px;margin-top:14px}.pxs-admin-badge-controls label{display:grid;gap:6px;color:#91abc3;font-size:10px}.pxs-admin-badge-controls .pxs-input{width:100%;min-width:0;min-height:40px;padding:9px;border:1px solid #294964;border-radius:8px;background:#07182a;color:#e9f5ff;font:12px 'DM Sans'}.pxs-admin-badge-controls button{min-height:40px;white-space:nowrap}@media(max-width:620px){.pxs-admin-badge-controls{grid-template-columns:1fr 1fr}.pxs-admin-badge-controls button{grid-column:1/-1}}
