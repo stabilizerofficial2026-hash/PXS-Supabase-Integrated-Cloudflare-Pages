@@ -52,6 +52,7 @@ const requiredOutputFiles = [
   "service-worker.js",
   "js/pwa.js",
   "js/pxs-ai-assistant.js",
+  "js/pxs-official-news.js",
   "js/academy-progress.js",
   "js/ecosystem-journey.js",
   "js/community-polls.js",
