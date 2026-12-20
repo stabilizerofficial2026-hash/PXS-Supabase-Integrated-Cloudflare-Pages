@@ -39,7 +39,7 @@ export default {
       const response=await fetch(url,{headers:{Accept:"application/json"},signal:AbortSignal.timeout(7000)});
       if(!response.ok)continue;
       const body=await response.json();
-      const row=(body?.code===0?body?.result?.data:[])?.find(item=>item.i===pair)||body?.result?.data?.[0];
+      const row=(body?.code===0?body?.result?.data:[])?.find(item=>item.i===pair);
       const price=Number(row?.a),change=Number(row?.c);
       if(!row||!Number.isFinite(price)||price<=0)continue;
       return {...asset,price,changePercent:Number.isFinite(change)?change:null,marketTime:row.t||null,source:"Crypto.com Exchange",pair};
@@ -51,7 +51,7 @@ export default {
       const response=await fetch(url,{headers:{Accept:"application/json"},signal:AbortSignal.timeout(7000)});
       if(!response.ok)continue;
       const rows=await response.json();
-      const row=Array.isArray(rows)?rows[0]:null;
+      const row=Array.isArray(rows)?rows.find(item=>item.currency_pair===pair):null;
       const price=Number(row?.last),change=Number(row?.change_percentage);
       if(!row||!Number.isFinite(price)||price<=0)continue;
       return {...asset,price,changePercent:Number.isFinite(change)?change:null,marketTime:Date.now(),source:"Gate.io",pair};
