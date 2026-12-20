@@ -272,7 +272,9 @@
     status.textContent = evmWalletState.bound ? 'Ownership verified' : (evmWalletState.account ? 'Connected · not linked' : 'Not connected');
     address.textContent = evmWalletState.account || '—';
     chain.textContent = evmWalletState.chainId ? evmWalletState.chainId : '—';
-    const addressSummary = document.getElementById('pxsEvmWalletAddressSummary');\n    if (addressSummary) addressSummary.textContent = evmWalletState.bound ? evmWalletState.account : 'Not linked';\n    if (button) button.textContent = evmWalletState.bound ? 'Wallet verified' : (evmWalletState.account ? 'Verify wallet ownership' : 'Connect EVM wallet');
+    const addressSummary = document.getElementById('pxsEvmWalletAddressSummary');
+    if (addressSummary) addressSummary.textContent = evmWalletState.bound ? evmWalletState.account : 'Not linked';
+    if (button) button.textContent = evmWalletState.bound ? 'Wallet verified' : (evmWalletState.account ? 'Verify wallet ownership' : 'Connect EVM wallet');
   }
 
   function bindEvmWalletEvents(provider) {
