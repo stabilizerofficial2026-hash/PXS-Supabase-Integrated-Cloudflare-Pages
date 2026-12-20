@@ -150,3 +150,7 @@ Maintain two clearly separated tracks: (A) verified facts about the internationa
 - The Academy reads the signed-in member's saved progress and merges it with locally saved progress, then synchronizes updates through the existing Project A Supabase browser client.
 - Guests retain local-browser progress. Signed-in progress can follow the member across devices after sign-in.
 - Quiz scores and completion state are learning conveniences, not independently proctored assessments, accredited credentials or eligibility for financial rewards.
+
+## Supabase migration
+- Applied to Project A as migration `20261220025848_pxs_academy_member_progress`.
+- Source migration: `supabase/migrations/20261220025848_pxs_academy_member_progress.sql`.
