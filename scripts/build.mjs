@@ -41,19 +41,19 @@ for (const name of publicFiles) {
 // accidentally removed from the published artifact in a future change.
 const requiredOutputFiles = [
   "community.html",
-"knowledge.html",
+  "community-programs.html",
+  "knowledge.html",
   "academy.html",
   "dashboard.html",
   "ecosystem.html",
-  "community-programs.html",
   "member-profile.html",
   "login.html",
   "manifest.webmanifest",
   "service-worker.js",
   "js/pwa.js",
   "js/pxs-ai-assistant.js",
-  "css/community-hub.css",
   "js/community-polls.js",
+  "css/community-hub.css",
   "css/pwa.css",
   "assets/icons/pxs-app-icon.svg"
 ];
