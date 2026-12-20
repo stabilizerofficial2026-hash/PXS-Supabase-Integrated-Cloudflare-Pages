@@ -16,6 +16,8 @@ The concept's six sectors: strategic resources; advanced manufacturing; AI and d
 - The international Pax Silica initiative is separate from the PXS / PS-GDEN concept described in this repository.
 - The Philippines joined the international initiative as its 13th signatory on April 16, 2026. The Philippine government announcement also described plans for a 4,000-acre Economic Security Zone / industrial hub in the Luzon Economic Corridor. Treat this as an announced plan, not a completed operating facility.
 - Official U.S. Mission to ASEAN initiative fact sheet: https://asean.usmission.gov/pax-silica-initiative/
+- Official U.S. Department of State Pax Silica reference hub: https://www.state.gov/pax-silica/.
+- A December 1, 2026 State Department briefing described 26 signatories and initiatives including the Pax Silica Fund, Pax Pass, the Philippines Economic Security Zone and Foundry School. Treat this as a dated briefing snapshot, not a live feed; check the official hub for later developments.
 - Official Philippine Presidential Communications Office announcement: https://pco.gov.ph/news_releases/pax-silica-hub-to-boost-ph-role-in-global-ai-value-chain/
 - These government announcements do not establish endorsement, funding, partnership, authorization or approval of PXS / PS-GDEN. Always keep the two tracks separate.
 - When discussing current membership, government plans or later developments, cite the official pages and check their latest publication/update. Do not present this knowledge snapshot as a live news feed.
