@@ -58,6 +58,13 @@
       if (error) throw error;
       return data;
     },
+    async getPublicMemberProfiles(ids) {
+      const uniqueIds = [...new Set((ids || []).filter(id => typeof id === "string"))];
+      if (!uniqueIds.length) return [];
+      const { data, error } = await client.from("member_profiles").select("id,nickname,country,uid_number,badge_name,avatar_url").in("id", uniqueIds);
+      if (error) throw error;
+      return data || [];
+    },
     async getMemberProfile() {
       const { data: userData, error: userError } = await client.auth.getUser();
       if (userError || !userData?.user) throw userError || new Error("Sign in to view your profile.");
