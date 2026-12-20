@@ -21,7 +21,7 @@ const browserScripts = [
 for (const file of browserScripts) {
   const source = await readFile(new URL(file, root), "utf8");
   const parseable = file === "workers/pxs-guide-ai/worker.js"
-    ? source.replace(/^\\s*export\\s+default\\s+/m, "const __worker_export__ = ")
+    ? source.replace("export default", "const __worker_export__ = ")
     : source;
   new vm.Script(parseable, { filename: file });
   console.log(`syntax ok: ${file}`);
