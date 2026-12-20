@@ -18,6 +18,12 @@
   const remember = document.querySelector('.pxs-remember');
   const forgot = document.querySelector('.pxs-link-btn[data-auth-mode="forgot"]');
   const tabs = document.querySelector('.pxs-auth-tabs');
+  const captchaBox = document.getElementById('authTurnstile');
+  const captchaScript = document.getElementById('pxsTurnstileScript');
+  const captchaSiteKey = window.PXS_SUPABASE_CONFIG?.captchaSiteKey;
+  let captchaToken = null;
+  let captchaWidgetId = null;
+  let captchaReady = false;
   let mode = 'login';
 
   function setMode(next) {
@@ -38,6 +44,7 @@
     termsField.hidden = mode !== 'register';
     passwordHint.hidden = !['register', 'update'].includes(mode);
     passwordLabel.hidden = mode === 'forgot';
+    captchaBox.hidden = mode === 'update';
     remember.hidden = mode !== 'login';
     forgot.hidden = mode !== 'login';
     name.required = mode === 'register';
@@ -151,6 +158,11 @@
       message.classList.add('is-warning');
       return;
     }
+    if (mode !== 'update' && (!captchaReady || captchaWidgetId === null || !captchaToken)) {
+      message.textContent = 'Complete the Cloudflare security check before continuing.';
+      message.classList.add('is-warning');
+      return;
+    }
     submit.disabled = true;
     submit.textContent = 'Please wait…';
     message.classList.remove('is-warning');
@@ -159,7 +171,8 @@
         mode,
         email: document.getElementById('authEmail').value.trim(),
         password: password.value,
-        fullName: name.value.trim()
+        fullName: name.value.trim(),
+        captchaToken
       });
       message.textContent = result.message;
       if (result.redirect) setTimeout(() => { location.href = 'dashboard.html'; }, 900);
@@ -167,10 +180,28 @@
       message.textContent = authErrorMessage(error);
       message.classList.add('is-warning');
     } finally {
+      if (mode !== 'update' && captchaWidgetId !== null && window.turnstile) {
+        try { window.turnstile.reset(captchaWidgetId); } catch (_) {}
+        captchaToken = null;
+      }
       submit.disabled = false;
       submit.textContent = mode === 'register' ? 'Create Account' : mode === 'forgot' ? 'Request reset' : mode === 'update' ? 'Update Password' : 'Log In';
     }
   });
+  function initPxsTurnstile() {
+    if (!window.turnstile || !captchaBox || !captchaSiteKey || captchaWidgetId !== null) return;
+    captchaWidgetId = window.turnstile.render(captchaBox, {
+      sitekey: captchaSiteKey,
+      action: 'pxs_auth',
+      callback: token => { captchaToken = token; },
+      'expired-callback': () => { captchaToken = null; },
+      'error-callback': () => { captchaToken = null; }
+    });
+    captchaReady = true;
+  }
+  if (window.turnstile) initPxsTurnstile();
+  else captchaScript?.addEventListener('load', initPxsTurnstile, { once: true });
+
   setMode('login');
   window.addEventListener('pxs-password-recovery', () => setMode('update'));
 })();

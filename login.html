@@ -51,6 +51,7 @@
           <span class="pxs-password-wrap"><input class="pxs-input" id="authConfirm" name="confirm" type="password" autocomplete="new-password" placeholder="Re-enter your password"><button class="pxs-eye" type="button" data-toggle-password="authConfirm" aria-label="Show confirmation password" aria-pressed="false">◉</button></span>
         </label>
         <label class="pxs-terms" id="termsField" hidden><input type="checkbox" id="acceptTerms"><span>I agree to the PXS account terms and privacy notice.</span></label>
+        <div id="authTurnstile" class="pxs-turnstile" aria-label="Security verification"></div>
         <div class="pxs-auth-links"><label class="pxs-remember"><input type="checkbox" id="rememberMe"> Remember me</label><button type="button" class="pxs-link-btn" data-auth-mode="forgot">Forgot password?</button></div>
         <button class="pxs-button pxs-button--primary pxs-auth-submit" type="submit" id="authSubmit">Log In</button>
       </form>
@@ -64,6 +65,7 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
   <script src="js/pxs-config.js"></script>
   <script src="js/pxs-auth.js"></script>
+  <script id="pxsTurnstileScript" src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" defer></script>
   <script src="js/auth-preview.js"></script>
   <script src="/js/pwa.js"></script>
 <script src="/js/pxs-ai-assistant.js" defer></script>

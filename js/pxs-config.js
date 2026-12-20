@@ -4,5 +4,6 @@ window.PXS_SUPABASE_CONFIG = {
   url: "https://erwampzcvcsmftfqjwyi.supabase.co",
   anonKey: "sb_publishable_XWUgkual5jHLJGZ9XJQEDA_TJSAbxjs",
   rewardsUrl: "https://marhvonpjcovnfhhvisk.supabase.co",
-  rewardsKey: "sb_publishable_DeRWWdk5CigTzznwAF-UTw_yHyLOuHH"
+  rewardsKey: "sb_publishable_DeRWWdk5CigTzznwAF-UTw_yHyLOuHH",
+  captchaSiteKey: "0x4AAAAAAG5PhqirTI2u-dnI"
 };
