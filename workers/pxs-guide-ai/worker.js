@@ -14,7 +14,9 @@ export default {
    const rate=await env.PXS_CHAT_LIMITER.limit({key:ip});
    if(!rate.success)return new Response(JSON.stringify({error:"You're sending messages too quickly. Please wait a minute and try again."}),{status:429,headers:{...headers,"Retry-After":"60"}});
    if(!request.headers.get("Content-Type")?.toLowerCase().includes("application/json"))return new Response(JSON.stringify({error:"Send a JSON request."}),{status:415,headers});
-   const body=await request.json();
+   const raw=await request.text();
+   if(raw.length>12000)return new Response(JSON.stringify({error:"Message is too large. Please shorten it."}),{status:413,headers});
+   const body=JSON.parse(raw);
    if(!Array.isArray(body.messages)||body.messages.length<1||body.messages.length>6)return new Response(JSON.stringify({error:"Send up to 6 recent messages."}),{status:400,headers});
    const messages=body.messages.map(m=>({role:m.role==="assistant"?"assistant":"user",content:String(m.content||"").trim()}));
    if(messages.some(m=>!m.content||m.content.length>700)||messages.reduce((n,m)=>n+m.content.length,0)>3600)return new Response(JSON.stringify({error:"Please shorten your message or conversation."}),{status:400,headers});
