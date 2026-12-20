@@ -1,0 +1,39 @@
+name: Export complete PXS Apps source
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/export-source.yml"
+      - "supabase/**"
+      - "**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout exact repository revision
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: Create complete source archive
+        shell: bash
+        run: |
+          zip -qr pxs-apps-full-source.zip . \
+            -x ".git/*" \
+               "node_modules/*" \
+               "**/node_modules/*" \
+               ".wrangler/*" \
+               "**/.DS_Store"
+          unzip -l pxs-apps-full-source.zip | tail -n 8
+      - name: Upload source ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: pxs-apps-full-source-${{ github.sha }}
+          path: pxs-apps-full-source.zip
+          if-no-files-found: error
+          retention-days: 30
