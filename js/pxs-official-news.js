@@ -1,8 +1,8 @@
 (()=>{if(window.__PXS_OFFICIAL_NEWS__)return;window.__PXS_OFFICIAL_NEWS__=true;
 const hub='https://www.state.gov/pax-silica';
 const items=[
- {date:'19 APR 2026',source:'PHILIPPINE EMBASSY PHOTO RELEASE',title:'Philippines joins the Pax Silica Initiative',summary:'The Philippine Embassy documented discussions between Ambassador Jose Manuel Romualdez, Under Secretary Jacob Helberg and the Philippine delegation.',image:'https://philippineembassy-dc.org/wp-content/uploads/2026/04/20260416_105302-1024x768.jpg',alt:'Philippine and U.S. officials meet on the Pax Silica initiative.'},
- {date:'19 APR 2026',source:'PHILIPPINE EMBASSY PHOTO RELEASE',title:'Philippines highlights trusted economic cooperation',summary:'A second official photo release highlights Finance Secretary Frederick D. Go and the Philippines’ role in international economic cooperation.',image:'https://philippineembassy-dc.org/wp-content/uploads/2026/04/20260416_111340-1024x768.jpg',alt:'Philippine Finance Secretary Frederick D. Go at a Pax Silica-related event.'},
+ {date:'19 APR 2026',source:'PHILIPPINE EMBASSY PHOTO RELEASE',url:'https://philippineembassy-dc.org/philippines-joins-pax-silica-initiative/',title:'Philippines joins the Pax Silica Initiative',summary:'The Philippine Embassy documented discussions between Ambassador Jose Manuel Romualdez, Under Secretary Jacob Helberg and the Philippine delegation.',image:'https://philippineembassy-dc.org/wp-content/uploads/2026/04/20260416_105302-1024x768.jpg',alt:'Philippine and U.S. officials meet on the Pax Silica initiative.'},
+ {date:'19 APR 2026',source:'PHILIPPINE EMBASSY PHOTO RELEASE',url:'https://philippineembassy-dc.org/philippines-joins-pax-silica-initiative/',title:'Philippines highlights trusted economic cooperation',summary:'A second official photo release highlights Finance Secretary Frederick D. Go and the Philippines’ role in international economic cooperation.',image:'https://philippineembassy-dc.org/wp-content/uploads/2026/04/20260416_111340-1024x768.jpg',alt:'Philippine Finance Secretary Frederick D. Go at a Pax Silica-related event.'},
  {date:'26 JUN 2026',source:'U.S. DEPARTMENT OF STATE',title:'Second Pax Silica Summit concludes in Washington',summary:'The State Department reported new signatories, industry participation and cooperation on critical minerals, energy, semiconductors, AI infrastructure and logistics.',theme:'summit'},
  {date:'01 DEC 2026',source:'U.S. DEPARTMENT OF STATE · PRESS BRIEFING',title:'Pax Silica update: 26 signatories and new initiatives',summary:'In a December briefing, Under Secretary Jacob Helberg discussed the coalition’s growth, the Pax Silica Fund, Pax Pass, the Philippines Economic Security Zone and Foundry School.',theme:'briefing'}
 ];
@@ -27,7 +27,7 @@ document.querySelectorAll('[data-pxs-news]').forEach(host=>{
   const date=document.createElement('div');date.className='pxs-news-date';date.textContent=item.date;
   const title=document.createElement('h3');title.textContent=item.title;
   const summary=document.createElement('p');summary.textContent=item.summary;
-  const link=document.createElement('a');link.className='pxs-news-read';link.href=hub;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Read official Pax Silica updates ↗';
+  const link=document.createElement('a');link.className='pxs-news-read';link.href=item.url||hub;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Read source article ↗';
   copy.append(meta,date,title,summary,link);card.append(media,copy);track.append(card);
   const dot=document.createElement('button');dot.type='button';dot.className='pxs-news-dot';dot.setAttribute('aria-label','Show news item '+(i+1));dot.addEventListener('click',()=>go(i));dots.append(dot);
  });
