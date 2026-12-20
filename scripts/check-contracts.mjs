@@ -397,6 +397,8 @@ console.log("PXS Innovation Wallet checks passed: dedicated navigation, market r
 const walletSourceForMarkets = await read("js/pxs-addons.js");
 const marketWorkerSource = await read("workers/pxs-guide-ai/worker.js");
 assert.ok(walletSourceForMarkets.includes("BTCUSDT") && walletSourceForMarkets.includes("pxs-guide-ai.pxs-innovation-token.workers.dev/market"), "wallet combines live crypto and commodity quote feeds");
+assert.ok(walletSourceForMarkets.includes("cryptoAssets") && marketWorkerSource.includes("data-api.binance.vision") && marketWorkerSource.includes('headers["Access-Control-Allow-Origin"]="*"'), "public market feed is proxied server-side and supports mobile WebViews without cross-origin restrictions");
+assert.ok(walletStyles.includes(".pxs-wallet-view:not([hidden])") && walletStyles.includes(".pxs-commodity-grid{grid-template-columns:minmax(0,1fr)!important}"), "wallet market panels remain visible and single-column on narrow phone screens");
 assert.ok(walletSourceForMarkets.includes("WTI Crude Oil") && walletSourceForMarkets.includes("Palladium") && walletSourceForMarkets.includes("Rhodium"), "wallet market terminal includes energy and precious-metal references");
 assert.ok(marketWorkerSource.includes('requestUrl.pathname==="/market"') && marketWorkerSource.includes("regularMarketPrice") && marketWorkerSource.includes("chartPreviousClose"), "market Worker returns live quote snapshots and previous-close changes");
 assert.ok(marketWorkerSource.includes("exchange delays may apply") && walletSourceForMarkets.includes("Rhodium is not simulated"), "market UI discloses delays and does not simulate unavailable rhodium data");
