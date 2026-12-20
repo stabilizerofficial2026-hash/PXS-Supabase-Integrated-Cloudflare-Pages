@@ -37,7 +37,8 @@ html, body { width: 100%; max-width: 100%; overflow-x: clip; }
   .brand b { white-space: nowrap; }
   .top-actions { flex: 0 0 auto; gap: 7px; }
   .network-chip { white-space: nowrap; }
-  .workspace { display: block; width: 100%; min-height: calc(100dvh - 62px); }\n  .sidebar { display: none !important; }
+  .workspace { display: block; width: 100%; min-height: calc(100dvh - 62px); }
+  .sidebar { display: none !important; }
   .main-content { width: 100%; padding: 20px 13px calc(112px + env(safe-area-inset-bottom)); }
   .page-heading { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px; }
   .page-heading > div { flex: 1 1 190px; }
