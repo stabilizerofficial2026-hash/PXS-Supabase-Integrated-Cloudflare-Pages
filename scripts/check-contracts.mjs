@@ -381,7 +381,7 @@ console.log("mobile WebView navigation checks passed: complete drawer access, ba
 
 
 const mobileCacheWorker = await read("service-worker.js");
-assert.ok(mobileCacheWorker.includes('const CACHE_NAME = "pxs-shell-v29"') && mobileCacheWorker.includes('"/css/pxs-responsive-fix.css"'), "mobile navigation CSS receives a fresh PWA shell cache version");
+assert.ok(mobileCacheWorker.includes('const CACHE_NAME = "pxs-shell-v30"') && mobileCacheWorker.includes('"/css/pxs-responsive-fix.css"'), "mobile navigation CSS receives a fresh PWA shell cache version");
 console.log("mobile PWA cache check passed: responsive navigation assets refresh for returning devices");
 
 
