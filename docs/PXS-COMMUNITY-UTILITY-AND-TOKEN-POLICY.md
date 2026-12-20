@@ -1,0 +1,73 @@
+# PXS Community Utility and Future Token Policy
+
+**Status:** Development guidance / proposal only  
+**Last reviewed:** 2026-12-20  
+**Scope:** PXS Innovation community features. This document does not describe or represent the international Pax Silica initiative.
+
+## 1. Current position
+
+PXS Community Points are internal pre-launch application records. They are not blockchain tokens, cash, transferable assets, deposits, securities, or cash-equivalent balances. They cannot be withdrawn, sold, transferred, or automatically converted into any future token.
+
+No mainnet token launch, public sale, liquidity pool, airdrop, redemption right, token supply, token allocation, vesting schedule, governance right, or launch date is approved by this document.
+
+The previously discussed 1,000,000 PXS-TEST quantity is only an illustrative possible Base Sepolia test configuration. It is not a proposed mainnet supply or tokenomics decision.
+
+## 2. Community utility priorities
+
+1. **Academy achievement badges:** non-transferable recognition of learning activity. Not accreditation, employment qualification, financial eligibility, or a token entitlement.
+2. **Advisory polls:** collect member feedback on educational subjects and proposed product features. Polls are not binding governance, shareholder votes, or legal decisions.
+3. **Contributor recognition:** recognize reviewed research, documentation, translations, useful bug reports, and community support using published criteria.
+4. **Early feature testing:** invite volunteers to test prototypes and documentation. Clearly label experiments, minimize personal data, and keep production account records safe.
+5. **Blockchain learning sandbox:** deferred. If later approved, use a separate Base Sepolia test environment with valueless testnet assets, separate test wallets, and no production wallet/reward integration.
+
+## 3. Recognition safeguards
+
+- Publish eligibility and review criteria before a recognition program begins.
+- Avoid ranking members solely by referral volume, posting frequency, or points.
+- Do not require payment, deposits, purchases, or wallet transfers to participate.
+- Provide a way to correct inaccurate recognition records.
+- Do not publish private account information or wallet addresses without consent.
+- Do not imply that a badge or contribution creates a right to future tokens, rewards, employment, partnership, or financial benefit.
+
+## 4. Community token testing and non-investment notice
+
+The PXS Community Test Token, if and when a separate testnet experiment is implemented, is intended solely for technical testing, education, and community experimentation.
+
+- It is not an investment, security, deposit, savings product, or guaranteed financial instrument.
+- No monetary value, market price, profit, yield, appreciation, or redemption is promised or intended.
+- No exchange listing, liquidity pool, buyback, cash conversion, or withdrawal facility is available or promised.
+- Testnet tokens have no intended monetary value and are not real PXS assets.
+- Receiving a test token does not guarantee eligibility for any future token, airdrop, reward, allocation, or benefit.
+- Community Points are separate internal records, not blockchain tokens, transferable assets, or cash-equivalent balances.
+- PXS does not promise earnings for joining, inviting members, completing tasks, or holding test tokens.
+- Any future token or distribution requires separate technical, governance, security, legal, and regulatory review and a clear public announcement.
+
+Never pay anyone to obtain a test token. Never share a wallet recovery phrase, private key, password, or one-time passcode.
+
+This notice is an educational risk disclosure, not legal advice and not a substitute for compliance with applicable laws or regulatory requirements.
+
+## 5. Future token design questions (unapproved)
+
+Before any real token decision, the project must document:
+
+- The specific user problem and why a token is necessary instead of a conventional database or existing payment service.
+- The issuer, responsible legal entity, jurisdictions, governance, and decision-making authority.
+- The rights and restrictions associated with the token, including transferability, redemption, custody, and any governance function.
+- Supply controls, mint/burn authority, upgradeability, contract administration, security review, and incident response.
+- Distribution eligibility, anti-abuse controls, conflicts of interest, disclosures, and treatment of existing Community Points.
+- Applicable legal, regulatory, tax, consumer-protection, privacy, and cybersecurity requirements.
+
+No tokenomics, allocations, supply, vesting, airdrop eligibility, or launch date are approved until these questions have been reviewed and formally decided.
+
+## 6. Development sequence
+
+1. Improve existing Academy, documentation, and Community Hub experiences.
+2. Define recognition criteria and moderation before issuing new badges.
+3. Design advisory polls with privacy safeguards and non-governance language before enabling voting.
+4. Run volunteer feature tests without touching production balances or rewards.
+5. Revisit the isolated Base Sepolia testnet sandbox later.
+6. Obtain qualified legal and security review before considering any real token or public distribution.
+
+## 7. Separation principle
+
+The international Pax Silica initiative and the independent PXS / PS-GDEN concept are separate. Participation in or support for the international initiative does not establish government endorsement, funding, approval, or partnership with PXS.

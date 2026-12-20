@@ -1,9 +1,10 @@
-const CACHE_NAME = "pxs-shell-v20";
+const CACHE_NAME = "pxs-shell-v21";
 const CORE_FILES = [
   "/index.html",
   "/intro.html",
   "/dashboard.html",
   "/ecosystem.html",
+  "/community-programs.html",
   "/member-profile.html",
   "/community.html",
   "/login.html",
