@@ -28,23 +28,37 @@ export default {
     {symbol:"PA=F",name:"Palladium",exchange:"NYMEX Futures",unit:"USD / troy oz"}
    ];
    const symbols=encodeURIComponent(JSON.stringify(cryptoAssets.map(x=>x.pair)));
-   const cryptoResult=await (async()=>{
-    for(const host of ["https://data-api.binance.vision","https://api.binance.com"]){
+   // Binance is not a dependable upstream for every region. Prefer Crypto.com
+   // public spot tickers and fall back per asset to Gate.io public spot tickers.
+   // Both sources are read-only and require no API key.
+   const cryptoResult=await Promise.all(cryptoAssets.map(async asset=>{
+    const pairs=[asset.symbol+"_USD",asset.symbol+"_USDT"];
+    for(const pair of pairs){
      try{
-      const response=await fetch(host+"/api/v3/ticker/24hr?symbols="+symbols,{headers:{Accept:"application/json"},signal:AbortSignal.timeout(8000)});
+      const url="https://api.crypto.com/exchange/v1/public/get-tickers?instrument_name="+encodeURIComponent(pair);
+      const response=await fetch(url,{headers:{Accept:"application/json"},signal:AbortSignal.timeout(7000)});
       if(!response.ok)continue;
-      const rows=await response.json();
-      if(!Array.isArray(rows))continue;
-      const byPair=new Map(rows.map(row=>[row.symbol,row]));
-      return cryptoAssets.flatMap(asset=>{
-       const row=byPair.get(asset.pair),price=Number(row?.lastPrice),change=Number(row?.priceChangePercent);
-       if(!row||!Number.isFinite(price)||price<=0)return [];
-       return [{...asset,price,changePercent:Number.isFinite(change)?change:null,marketTime:row.closeTime||null,source:"Binance"}];
-      });
+      const body=await response.json();
+      const row=(body?.code===0?body?.result?.data:[])?.find(item=>item.i===pair);
+      const price=Number(row?.a),change=Number(row?.c);
+      if(!row||!Number.isFinite(price)||price<=0)continue;
+      return {...asset,price,changePercent:Number.isFinite(change)?change:null,marketTime:row.t||null,source:"Crypto.com Exchange",pair};
      }catch(_){}
     }
-    return [];
-   })();
+    for(const pair of pairs){
+     try{
+      const url="https://api.gateio.ws/api/v4/spot/tickers?currency_pair="+encodeURIComponent(pair);
+      const response=await fetch(url,{headers:{Accept:"application/json"},signal:AbortSignal.timeout(7000)});
+      if(!response.ok)continue;
+      const rows=await response.json();
+      const row=Array.isArray(rows)?rows.find(item=>item.currency_pair===pair):null;
+      const price=Number(row?.last),change=Number(row?.change_percentage);
+      if(!row||!Number.isFinite(price)||price<=0)continue;
+      return {...asset,price,changePercent:Number.isFinite(change)?change:null,marketTime:Date.now(),source:"Gate.io",pair};
+     }catch(_){}
+    }
+    return null;
+   })).then(rows=>rows.filter(Boolean));
    const commodityResults=await Promise.allSettled(commodityAssets.map(async asset=>{
     const url="https://query1.finance.yahoo.com/v8/finance/chart/"+encodeURIComponent(asset.symbol)+"?range=1d&interval=1m";
     const response=await fetch(url,{headers:{Accept:"application/json","User-Agent":"Mozilla/5.0 (compatible; PXSMarketBoard/1.0)"},signal:AbortSignal.timeout(8000)});
@@ -57,7 +71,7 @@ export default {
    }));
    const assets=commodityResults.filter(x=>x.status==="fulfilled").map(x=>x.value);
    const partial=assets.length!==commodityAssets.length||cryptoResult.length!==cryptoAssets.length;
-   return new Response(JSON.stringify({cryptoAssets:cryptoResult,assets,source:"Binance public ticker + Yahoo Finance public chart",sourceType:"Crypto ticker; commodity quotes unofficial and may be delayed",updatedAt:new Date().toISOString(),partial}),{headers:{...headers,"Cache-Control":"public, max-age=20"}});
+   return new Response(JSON.stringify({cryptoAssets:cryptoResult,assets,source:"Crypto.com/Gate.io public spot tickers + Yahoo Finance public chart",sourceType:"Public exchange spot tickers; commodity quotes unofficial and may be delayed",updatedAt:new Date().toISOString(),partial}),{headers:{...headers,"Cache-Control":"public, max-age=20"}});
   }
   const allowed=/^https:\/\/[a-z0-9-]+\.pxs-innovation-frontend-git\.pages\.dev$/.test(origin)||origin==="https://pxs-innovation-frontend-git.pages.dev";
   if(allowed)headers["Access-Control-Allow-Origin"]=origin;
