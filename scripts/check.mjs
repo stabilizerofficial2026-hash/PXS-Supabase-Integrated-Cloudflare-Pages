@@ -14,7 +14,8 @@ const browserScripts = [
   "js/pxs-cinematic-intro.js",
   "js/pxs-intro-gallery.js",
   "js/pxs-pow-worker.js",
-  "js/pxs-ai-assistant.js"
+  "js/pxs-ai-assistant.js",
+  "workers/pxs-guide-ai/worker.js"
 ];
 
 for (const file of browserScripts) {
