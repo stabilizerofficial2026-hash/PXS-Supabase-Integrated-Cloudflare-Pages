@@ -1,0 +1,21 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "pxs-guide-ai",
+  "main": "workers/pxs-guide-ai/worker.js",
+  "compatibility_date": "2026-12-20",
+  "workers_dev": true,
+  "ai": {
+    "binding": "AI"
+  },
+  "ratelimits": [
+    {
+      "name": "PXS_CHAT_LIMITER",
+      "namespace_id": "20261220",
+      "simple": {
+        "limit": 8,
+        "period": 60
+      }
+    }
+  ],
+  "previews": {}
+}
