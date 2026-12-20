@@ -257,6 +257,7 @@ assert.ok(taskDashboard.includes("data-task-form"), "task cards render as native
 assert.ok(taskDashboard.includes("form.addEventListener('submit'"), "task forms own their submit handler");
 assert.ok(taskDashboard.includes("submitTask(form.dataset.taskCode, button, form)"), "task submit reads the form-local response");
 assert.ok(taskDashboard.includes("const canResubmit = task.task_type === 'manual' && status === 'rejected'"), "rejected feedback can be revised and resubmitted");
+assert.ok(taskDashboard.includes("Answer in one word, for example yes or no."), "quiz field explains the expected concise answer");
 assert.ok(taskCss.includes(".pxs-task-form .pxs-task-field textarea"), "task feedback field has explicit touch/editable styling");
 console.log("Task form checks passed: editable fields, native submit and feedback revision flow");
 
