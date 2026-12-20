@@ -42,7 +42,8 @@
       sidebarScroll.prepend(installButton);
       document.body.append(help);
     } else {
-      document.body.append(installButton, help);
+      // Keep the install action in the sidebar only; never create a floating install button.
+      installButton.hidden = true;
     }
     help.querySelector(".pxs-install-help__close").addEventListener("click", () => { help.hidden = true; });
     installButton.addEventListener("click", async () => {
