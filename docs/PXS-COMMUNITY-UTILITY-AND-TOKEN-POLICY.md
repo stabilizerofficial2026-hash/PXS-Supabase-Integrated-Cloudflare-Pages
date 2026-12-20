@@ -71,3 +71,10 @@ No tokenomics, allocations, supply, vesting, airdrop eligibility, or launch date
 ## 7. Separation principle
 
 The international Pax Silica initiative and the independent PXS / PS-GDEN concept are separate. Participation in or support for the international initiative does not establish government endorsement, funding, approval, or partnership with PXS.
+
+
+## 8. Member contribution submission and review
+
+Signed-in members may submit research, documentation, translations, educational content, product testing, or community-support contributions with an optional HTTPS evidence link. Submissions are private to the submitting member and authorized owner/admin reviewers. Members can view their own submission status and review notes; they cannot read other members' pending submissions or change review decisions.
+
+Submissions begin as pending. An owner/admin may approve or decline a pending submission, with the decision and reviewer recorded in the administrative audit log. Approval does not automatically publish a Contributor Spotlight; a separate administrator recognition action is required. Declined or approved submissions do not issue Community Points, rewards, tokens, wallet credits, governance rights, accreditation, or financial benefits. Evidence links are optional and should not contain private or sensitive information.
