@@ -7,7 +7,7 @@
     profile=p;
     $("mpNickname").value=p.nickname||"";
     $("mpCountry").value=p.country||"";
-    $("mpPublicNickname").textContent=p.nickname||"—";
+    $("mpPublicNickname").textContent=p.display_name||p.nickname||"—";
     $("mpPublicCountry").textContent=p.country||"Not set";
     $("mpUid").textContent=p.uid_number||"—";
     $("mpBadge").textContent=p.badge_name||"Copper";
