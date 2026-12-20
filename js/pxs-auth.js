@@ -79,11 +79,31 @@
       });
       if (error) throw error;
       const profile = Array.isArray(data) ? data[0] : data;
-      const { error: metadataError } = await client.auth.updateUser({
-        data: { nickname: profile.nickname, display_name: profile.nickname, country: profile.country || null }
-      });
-      if (metadataError) throw metadataError;
-      return profile;
+      if (!profile?.id || !profile?.nickname) throw new Error("The profile update returned no member identity.");
+      // member_profiles in Project A is the source of truth. Mirror the saved
+      // identity to Project B using the verified current session; auth metadata
+      // is intentionally not used as a public-name source.
+      let syncPending = false;
+      try {
+        const { data: sessionData, error: sessionError } = await client.auth.getSession();
+        const session = sessionData?.session;
+        if (sessionError || !session?.access_token) throw sessionError || new Error("Session expired.");
+        if (!config.rewardsUrl || !config.rewardsKey) throw new Error("Rewards sync is not configured.");
+        const response = await fetch(`${config.rewardsUrl}/functions/v1/pxs-rewards-api`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            apikey: config.rewardsKey,
+            Authorization: `Bearer ${session.access_token}`
+          },
+          body: JSON.stringify({ action: "sync_profile" })
+        });
+        if (!response.ok) throw new Error("Rewards profile sync failed.");
+      } catch (syncError) {
+        syncPending = true;
+        console.warn("PXS profile saved in the identity service; rewards mirror sync is pending.", syncError);
+      }
+      return { ...profile, syncPending };
     },
     async uploadMemberAvatar(file) {
       const { data: userData, error: userError } = await client.auth.getUser();
