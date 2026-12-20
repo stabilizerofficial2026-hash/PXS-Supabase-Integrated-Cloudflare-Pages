@@ -95,7 +95,8 @@
       let profile = summary.profile || {};
       try {
         const identity = await auth.getMemberProfile();
-        profile = {...profile, display_name: identity.nickname, avatar_url: identity.avatar_url, badge_name: identity.badge_name, country: identity.country, uid_number: identity.uid_number};
+        profile = {...profile, display_name: identity.nickname, nickname: identity.nickname, avatar_url: identity.avatar_url, badge_name: identity.badge_name, country: identity.country, uid_number: identity.uid_number};
+        summary.profile = profile;
       } catch (_) {}
       setText("pxsWalletCredits", `${fmt(summary.credit_balance)} PXS_CREDIT`);
       const overviewBalance = document.querySelector(".stat-featured .stat-value");
@@ -367,7 +368,7 @@
     if (!client()) { showModal('PXS account', '<p>Supabase is not configured on this dashboard.</p>', '<a class="primary-btn pxs-modal-link" href="login.html">Open login</a>'); return; }
     const profile = summary?.profile || {};
     const email = window.PXSApp?.email || 'Signed-in account';
-    showModal('PXS account', `<div class="pxs-profile-row"><div class="pxs-avatar">${(profile.display_name || 'P').charAt(0)}</div><div><b>${escapeHtml(profile.display_name || 'PXS Member')}</b><small>${escapeHtml(email)}</small></div></div><p>Participation credits: <strong>${fmt(summary?.credit_balance)} PXS_CREDIT</strong></p><p>Verified token distributions: <strong>${fmt(summary?.token_distribution_total)} PXS</strong></p>`, '<button class="primary-btn" type="button" data-action="pxs-signout">Sign out</button>');
+    showModal('PXS account', `<div class="pxs-profile-row"><div class="pxs-avatar">${(profile.display_name || 'P').charAt(0)}</div><div><b>${escapeHtml(profile.display_name || 'PXS Member')}</b><small>${escapeHtml(email)}</small><small>${escapeHtml(profile.uid_number || '')} · ${escapeHtml(profile.badge_name || 'Copper')}</small></div></div><p>Participation credits: <strong>${fmt(summary?.credit_balance)} PXS_CREDIT</strong></p><p>Verified token distributions: <strong>${fmt(summary?.token_distribution_total)} PXS</strong></p>`, '<a class="primary-btn pxs-modal-link" href="member-profile.html">Edit public profile</a><button class="outline-btn" type="button" data-action="pxs-signout">Sign out</button>');
   }
   function escapeHtml(value) { return String(value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch])); }
   function updateMiningReadyState() {

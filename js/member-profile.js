@@ -30,9 +30,11 @@
     const nickname=$("mpNickname").value.trim(),country=$("mpCountry").value.trim();
     $("mpSave").disabled=true;
     try{
-      await PXSAuth.updateMemberProfile({nickname,country});
+      const saved=await PXSAuth.updateMemberProfile({nickname,country});
       render(await PXSAuth.getMemberProfile());
-      status("Your public profile has been updated.");
+      status(saved.syncPending
+        ? "Your profile was saved. Community name sync is pending; refresh your dashboard shortly."
+        : "Your public profile and community display name have been updated.");
     }catch(e){status(e.message||"Could not save profile.",true);}
     finally{$("mpSave").disabled=false;}
   });
