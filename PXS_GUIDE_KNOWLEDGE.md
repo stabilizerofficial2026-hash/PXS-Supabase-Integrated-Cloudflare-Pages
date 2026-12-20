@@ -142,3 +142,11 @@ Maintain two clearly separated tracks: (A) verified facts about the internationa
 - Includes a five-question knowledge check and searchable glossary.
 - Completion progress is stored in browser localStorage only. It is not synchronized to Supabase/member accounts and is not an accredited certificate or official government qualification.
 - The Academy is educational PXS content, not an official Pax Silica course, investment offer or financial advice.
+
+## Member learning profiles and synchronized Academy progress
+- Supabase Project A (`erwampzcvcsmftfqjwyi`) owns member authentication and `public.academy_progress`.
+- Each signed-in member has one progress row keyed to their `auth.users.id`, with completed lesson IDs, best quiz score, attempt count, completion timestamp and update timestamp.
+- RLS permits authenticated users to read, insert and update only their own progress row. No anonymous access. No reward ledger, wallet, token or Community Points integration.
+- The Academy reads the signed-in member's saved progress and merges it with locally saved progress, then synchronizes updates through the existing Project A Supabase browser client.
+- Guests retain local-browser progress. Signed-in progress can follow the member across devices after sign-in.
+- Quiz scores and completion state are learning conveniences, not independently proctored assessments, accredited credentials or eligibility for financial rewards.
