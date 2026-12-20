@@ -187,10 +187,11 @@
   async function adminRefresh() {
     if (!adminAccess) throw new Error("Owner administration access is not available.");
     setText("pxsAdminStatus", "Loading protected administration data…");
-    const [overviewResponse, referralsResponse, taskResponse] = await Promise.all([
+    const [overviewResponse, referralsResponse, taskResponse, membersResponse] = await Promise.all([
       rewardsApi("admin_overview"),
       rewardsApi("admin_list_referrals", {status: adminFilter}),
-      rewardsApi("admin_list_task_submissions")
+      rewardsApi("admin_list_task_submissions"),
+      rewardsApi("admin_list_members")
     ]);
     const overview = overviewResponse.overview || {};
     const counts = overview.counts || {};
@@ -233,6 +234,14 @@
         : '';
       return '<article class="pxs-admin-referral"><div class="pxs-admin-referral-top"><div><b>' + escapeHtml(title) + '</b><small>' + escapeHtml(member) + ' · ' + escapeHtml(submitted) + '</small></div><span class="pxs-admin-status pxs-status-' + escapeHtml(status) + '">' + escapeHtml(status) + '</span></div><p class="pxs-body-copy">' + escapeHtml(row.response) + '</p>' + actions + '</article>';
     }).join('') : '<div class="empty-state"><b>No task submissions</b><span>Member submissions will appear here for review.</span></div>');
+    const members = membersResponse.members || [];
+    setHTML("pxsAdminMembers", members.length ? members.map(member => {
+      const badge = ["Copper", "Bronze", "Silver", "Gold", "Diamond"].includes(member.badge_name) ? member.badge_name : "Copper";
+      const avatar = member.avatar_url ? '<img class="pxs-admin-member-avatar" src="' + escapeHtml(member.avatar_url) + '" alt="" loading="lazy">' : '<span class="pxs-admin-member-avatar pxs-admin-member-placeholder">P</span>';
+      return '<article class="pxs-admin-referral pxs-admin-member" data-member-id="' + escapeHtml(member.id) + '">' +
+        '<div class="pxs-admin-referral-top"><div class="pxs-admin-member-ident">' + avatar + '<div><b>' + escapeHtml(member.nickname || "PXS Member") + '</b><small>' + escapeHtml(member.uid_number || "UID unavailable") + ' · ' + escapeHtml(member.country || "Country not set") + '</small></div></div><span class="pxs-admin-status pxs-status-qualified">' + escapeHtml(badge) + '</span></div>' +
+        '<div class="pxs-admin-badge-controls"><label>Badge<select class="pxs-input" data-member-badge><option ' + (badge === "Copper" ? "selected" : "") + '>Copper</option><option ' + (badge === "Bronze" ? "selected" : "") + '>Bronze</option><option ' + (badge === "Silver" ? "selected" : "") + '>Silver</option><option ' + (badge === "Gold" ? "selected" : "") + '>Gold</option><option ' + (badge === "Diamond" ? "selected" : "") + '>Diamond</option></select></label><label>Reason<input class="pxs-input" data-member-reason maxlength="500" placeholder="Required: explain the badge decision"></label><button class="outline-btn" type="button" data-action="admin-badge-save" data-member-id="' + escapeHtml(member.id) + '">Save badge</button></div></article>';
+    }).join("") : '<div class="empty-state"><b>No member profiles found</b><span>Registered member profiles will appear here after sync.</span></div>');
     const audit = overview.recent_audit || [];
     setHTML("pxsAdminAudit", audit.length ? audit.map(item => `<div class="pxs-info-row"><span>${escapeHtml(item.action)}<small>${escapeHtml(item.reason || "")}</small></span><b>${item.created_at ? escapeHtml(new Date(item.created_at).toLocaleString()) : "—"}</b></div>`).join("") : '<div class="empty-state"><b>No administration actions yet</b><span>Referral decisions will be recorded here.</span></div>');
     return overview;
