@@ -74,7 +74,7 @@ Deno.serve(async (req: Request) => {
   }
 
   const action = typeof body.action === "string" ? body.action : "";
-  const allowedActions = new Set(["dashboard", "start", "complete", "cancel", "claim_daily", "tasks_list", "task_submit", "wallet_challenge", "wallet_verify", "wallet_status", "admin_overview", "admin_list_referrals", "admin_qualify_referral", "admin_reject_referral", "admin_list_task_submissions", "admin_review_task_submission", "admin_list_members", "admin_set_member_badge", "demo_claim_daily"]);
+  const allowedActions = new Set(["dashboard", "start", "complete", "cancel", "claim_daily", "tasks_list", "task_submit", "wallet_challenge", "wallet_verify", "wallet_status", "admin_overview", "admin_list_referrals", "admin_qualify_referral", "admin_reject_referral", "admin_list_task_submissions", "admin_review_task_submission", "admin_list_members", "admin_set_member_badge", "sync_profile", "demo_claim_daily"]);
   if (!allowedActions.has(action)) return json({ error: "Unknown action" }, 400, origin);
   if ((action === "admin_qualify_referral" || action === "admin_reject_referral") &&
       (typeof body.referral_id !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(body.referral_id))) {
@@ -130,6 +130,7 @@ Deno.serve(async (req: Request) => {
   // Atomic per-user/action rate limit in B. Fail closed if the limiter is unavailable.
   const actionLimits: Record<string, number> = {
     dashboard: 60,
+    sync_profile: 10,
     start: 5,
     complete: 5,
     cancel: 5,
