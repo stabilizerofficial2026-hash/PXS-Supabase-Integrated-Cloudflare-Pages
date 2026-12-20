@@ -1,4 +1,4 @@
-const CACHE_NAME = "pxs-shell-v43";
+const CACHE_NAME = "pxs-shell-v44";
 const CORE_FILES = [
   "/index.html",
   "/intro.html",
@@ -37,7 +37,7 @@ const CORE_FILES = [
   "/js/academy-progress.js",
   "/js/ecosystem-journey.js",
   "/assets/pxs-ai-bot-avatar.webp",
-  "/assets/wallet/pxs-hero-coin.svg",
+  "/assets/wallet/pxs-hero-coin.webp",
   "/assets/wallet/pxs-btc.webp",
   "/assets/wallet/pxs-bnb.webp",
   "/assets/wallet/pxs-sol.webp",

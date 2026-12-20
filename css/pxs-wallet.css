@@ -545,3 +545,11 @@ a:focus-visible {
   .pxs-wallet-hero-copy h2 { font-size: 28px; }
   .pxs-wallet-hero-coin { width: min(46%, 160px); max-height: 145px; }
 }
+
+/* Wallet hero: token coin artwork and clear space for the PXS Guide bubble. */
+.pxs-wallet-hero-coin{right:3%;top:46%;width:min(44%,330px);height:auto;max-height:none;aspect-ratio:560/536;opacity:.97}
+.pxs-wallet-hero>footer>span{margin-right:74px}
+@media(max-width:700px){
+  .pxs-wallet-hero-coin{position:relative;top:auto;right:auto;transform:none;justify-self:end;margin:-8px 0 0 auto;width:min(46%,180px);height:auto;max-height:170px;opacity:.95}
+  .pxs-wallet-hero>footer>span{margin-right:70px;text-align:right}
+}
