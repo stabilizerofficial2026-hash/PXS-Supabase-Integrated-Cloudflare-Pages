@@ -4,6 +4,9 @@
 (() => {
   'use strict';
 
+  // Local HTML-escaping helper; the dashboard's copy is private to its own script.
+  const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+
   const main = document.querySelector('.main-content');
   const heading = document.querySelector('.page-heading');
   if (!main || !heading) return;
