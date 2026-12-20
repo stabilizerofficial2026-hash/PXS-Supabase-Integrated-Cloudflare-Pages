@@ -23,7 +23,7 @@
     nodes: ['PXS nodes.', 'Review node information and deployment availability.'],
     rewards: ['Reward center.', 'Review your daily base, participation and referral reward categories.'],
     affiliate: ['Invite & earn.', 'Share your invitation link and review qualified referral activity.'],
-    wallet: ['PXS wallet.', 'A clear preview of token balance and wallet actions.'],
+    wallet: ['PXS Innovation Wallet.', 'A dedicated premium wallet with live market references and locked transaction features.'],
     swap: ['PXS swap.', 'Review the swap interface; token exchange is not connected.'],
     market: ['Pax Silica ecosystem.', 'Explore the PXS ecosystem interface and availability status.'],
     analytics: ['Hash data dashboard.', 'Review hashrate, node activity and participation data when verified telemetry is connected.'],
@@ -132,22 +132,27 @@
       </section>`,
  
     wallet: () => `
-      <section class="pxs-addon-stack">
-        <article class="panel pxs-wallet-balance"><div><span class="eyebrow">OFF-CHAIN PARTICIPATION CREDITS</span><div class="pxs-wallet-value" id="pxsWalletCredits">0.00 <small>PXS_CREDIT</small></div><p class="pxs-body-copy">Non-transferable database credits · not ERC-20 tokens</p><div class="pxs-info-row"><span>Verified PXS token distributions</span><b id="pxsWalletTokens">0.00 PXS</b></div></div><img src="assets/logos/pxs-cube.webp" alt="PXS cube"></article>
-        <article class="panel">
-          ${panelHead('EVM WALLET', 'Wallet ownership', 'EIP-191 VERIFIED')}
-          <div class="pxs-info-row"><span>Connection</span><b id="pxsEvmWalletStatus">Not connected</b></div>
-          <div class="pxs-info-row"><span>Account</span><b id="pxsEvmWalletAddress">—</b></div>
-          <div class="pxs-info-row"><span>Detected chain</span><b id="pxsEvmWalletChain">—</b></div>
-          <button class="primary-btn pxs-addon-full" data-action="connect-wallet" id="pxsConnectWallet" type="button">Connect EVM wallet</button>
-          <p class="pxs-disclaimer">A one-time EIP-191 signature proves control of this address and links it to your signed-in PXS account. The signature is not a transaction: no gas, token approval or transfer is requested. Wallet binding alone does not confirm airdrop eligibility or the production token contract.</p>
-        </article>
-        <div class="pxs-wallet-actions"><button class="primary-btn" data-action="send" type="button">${icon('send')} Send</button><button class="outline-btn" data-action="receive" type="button">${icon('receive')} Receive</button></div>
-        <article class="panel">${panelHead('TOKEN EXCHANGE', 'Swap PXS', 'PREVIEW')}<p class="pxs-body-copy">Review the token exchange interface. No live quote or swap service is connected.</p><button class="text-btn" data-page="swap" type="button">Open swap preview <span>→</span></button></article>
-        <article class="panel">${panelHead('ACCOUNT HISTORY', 'Recent transactions', 'EMPTY')}${empty('No transactions yet', 'On-chain transaction history is not connected.', '↔')}</article>
-        <p class="pxs-disclaimer">PXS_CREDIT is an off-chain database balance. Blockchain token balances and transfers are not connected.</p>
-      </section>`,
-
+<section class="pxs-wallet-app" aria-label="PXS Innovation Wallet">
+<header class="pxs-wallet-hero"><div class="pxs-wallet-brand"><img src="assets/logos/pxs-cube.webp" alt=""><span><b>PXS INNOVATION</b><small>WALLET / DIGITAL ASSET SUITE</small></span><i>● MARKET DATA</i></div><div class="pxs-wallet-hero-copy"><small>YOUR ASSETS. YOUR FUTURE.</small><h2>One wallet.<br><em>Infinite possibility.</em></h2><p>A premium home for your PXS account and digital-asset market references. Transaction services are being prepared.</p></div><footer>SECURE MEMBER EXPERIENCE <span>DESIGNED BY PXS INNOVATION</span></footer></header>
+<nav class="pxs-wallet-nav" aria-label="Wallet navigation" role="tablist"><button class="is-active" role="tab" aria-selected="true" data-wallet-tab="overview">⌂ Overview</button><button role="tab" aria-selected="false" data-wallet-tab="send">↗ Send <i>LOCKED</i></button><button role="tab" aria-selected="false" data-wallet-tab="receive">↙ Receive <i>LOCKED</i></button><button role="tab" aria-selected="false" data-wallet-tab="swap">⇄ Swap <i>SOON</i></button><button role="tab" aria-selected="false" data-wallet-tab="trade">⌁ Trade <i>SOON</i></button><button role="tab" aria-selected="false" data-wallet-tab="stake">◈ Stake <i>SOON</i></button></nav>
+<div class="pxs-wallet-view" data-wallet-panel="overview" role="tabpanel"><div class="pxs-wallet-grid">
+<article class="pxs-wallet-balance-card"><small>YOUR PXS ACCOUNT · PRE-LAUNCH</small><label>OFF-CHAIN PARTICIPATION CREDITS</label><strong id="pxsWalletCredits">0.00 <i>PXS_CREDIT</i></strong><p>Non-transferable database credits · not blockchain tokens</p><hr><div>Verified PXS token distributions <b id="pxsWalletTokens">0.00 PXS</b></div><footer>PRIVATE MEMBER VIEW <span>◆ PXS INNOVATION</span></footer></article>
+<article class="pxs-wallet-connect-card"><small>WALLET OWNERSHIP</small><h3>Connect your EVM wallet</h3><p>Link an existing compatible wallet to your PXS member account with a one-time signature.</p><div id="pxsEvmWalletStatus">● Not connected</div><div id="pxsEvmWalletAddress">No wallet connected</div><div id="pxsEvmWalletChain">Network not detected</div><button data-action="connect-wallet" id="pxsConnectWallet">Connect EVM wallet ↗</button><small>Signature verification only. No transfer or gas payment requested.</small></article></div>
+<section class="pxs-wallet-market"><header><div><small>MARKET PULSE</small><h3>Live digital asset references</h3></div><span id="pxsMarketStatus">Connecting…</span></header><div id="pxsWalletMarketAssets">
+<div class="pxs-market-row"><b>₮</b><span><strong>Tether</strong><small>USDT · Stablecoin</small></span><strong>$1.00</strong><i>PEG REF.</i></div>
+<div class="pxs-market-row"><b>₿</b><span><strong>Bitcoin</strong><small>BTC · Digital asset</small></span><strong>Loading…</strong><i>—</i></div>
+<div class="pxs-market-row"><b>◆</b><span><strong>BNB</strong><small>BNB · Digital asset</small></span><strong>Loading…</strong><i>—</i></div>
+<div class="pxs-market-row"><b>◎</b><span><strong>Solana</strong><small>SOL · Digital asset</small></span><strong>Loading…</strong><i>—</i></div>
+<div class="pxs-market-row"><b>Ξ</b><span><strong>Ethereum</strong><small>ETH · Digital asset</small></span><strong>Loading…</strong><i>—</i></div>
+<div class="pxs-market-row"><b>✦</b><span><strong>Cronos</strong><small>CRO · Digital asset</small></span><strong>Loading…</strong><i>—</i></div></div><footer>USD reference prices · 24-hour change <span id="pxsMarketUpdated">Waiting for first update</span></footer></section>
+<div class="pxs-wallet-bottom"><article><small>ASSET SECURITY</small><h3>Ownership &amp; connection</h3><p>Your linked wallet is associated with your signed-in PXS account after signature verification. It does not establish token ownership or airdrop eligibility.</p><div>Detected EVM address <b id="pxsEvmWalletAddressSummary">Not linked</b></div></article><article><small>ACTIVITY</small><h3>Recent transactions</h3><div class="pxs-wallet-empty">◇<b>No transactions yet</b><span>On-chain transaction history is not connected.</span></div></article></div>
+<p class="pxs-wallet-disclaimer">Market prices are public exchange reference data, not balances, offers, investment advice, or executable quotes. USDT is shown at its $1.00 peg reference and may trade above or below that value. PXS_CREDIT is separate from PXS tokens. No transfers, swaps, trades, or staking are currently enabled.</p></div>
+<div class="pxs-wallet-view" data-wallet-panel="send" role="tabpanel" hidden><div class="pxs-wallet-locked"><b>↗</b><small>SECURE TRANSFER PROTOCOL</small><h3>Send assets</h3><p>Send will be enabled after supported networks, verified token contracts, transaction signing, address screening, and secure transfer infrastructure are ready.</p><strong>FEATURE LOCKED</strong><button data-wallet-tab="overview">Return to wallet overview</button></div></div>
+<div class="pxs-wallet-view" data-wallet-panel="receive" role="tabpanel" hidden><div class="pxs-wallet-locked"><b>↙</b><small>ON-CHAIN RECEIVING</small><h3>Receive assets</h3><p>Receiving addresses and QR codes will appear only after supported networks and verified token contracts are configured. No deposit address is being issued yet.</p><strong>FEATURE LOCKED</strong><button data-wallet-tab="overview">Return to wallet overview</button></div></div>
+<div class="pxs-wallet-view" data-wallet-panel="swap" role="tabpanel" hidden><div class="pxs-wallet-locked"><b>⇄</b><small>ASSET CONVERSION ENGINE</small><h3>Swap assets</h3><p>Swaps require verified liquidity, executable quotes, slippage controls, network fees, and transaction simulation. These services are not connected.</p><strong>COMING SOON</strong><button data-wallet-tab="overview">Return to wallet overview</button></div></div>
+<div class="pxs-wallet-view" data-wallet-panel="trade" role="tabpanel" hidden><div class="pxs-wallet-locked"><b>⌁</b><small>MARKET EXECUTION TERMINAL</small><h3>Trade assets</h3><p>Trading is locked until secure execution infrastructure, account controls, order handling, and required compliance reviews are in place.</p><strong>COMING SOON</strong><button data-wallet-tab="overview">Return to wallet overview</button></div></div>
+<div class="pxs-wallet-view" data-wallet-panel="stake" role="tabpanel" hidden><div class="pxs-wallet-locked"><b>◈</b><small>NETWORK PARTICIPATION VAULT</small><h3>Stake assets</h3><p>Staking is locked until a verified protocol, contract audits, reward rules, custody model, and risk disclosures are established. No yield is promised.</p><strong>COMING SOON</strong><button data-wallet-tab="overview">Return to wallet overview</button></div></div>
+</section>`,
     swap: () => `
       <section class="pxs-addon-stack">
         <article class="panel">${panelHead('TOKEN EXCHANGE', 'Swap preview', 'NOT CONNECTED')}<div class="pxs-swap-form"><label>From<div class="pxs-swap-field"><input type="number" min="0" step="any" placeholder="0.00" aria-label="Amount to swap"><b>PXS</b></div></label><button class="pxs-swap-switch" type="button" aria-label="Swap direction" data-action="swap-direction">⇅</button><label>To<div class="pxs-swap-field"><input type="text" value="—" aria-label="Receiving token" disabled><b>Unavailable</b></div></label><div class="pxs-info-row"><span>Exchange rate</span><b>Not available</b></div><div class="pxs-info-row"><span>Network fee</span><b>Not available</b></div><button class="primary-btn pxs-addon-full" data-action="swap-info" type="button">Preview swap</button><p class="pxs-disclaimer">This is a visual preview only. No exchange quote, liquidity pool, wallet or transaction service is connected.</p></div></article>
@@ -328,6 +333,12 @@
     }
   }
 
+  let walletMarketTimer=null,walletMarketLoading=false;
+  const walletMarketAssets=[{symbol:'BTC',pair:'BTCUSDT',name:'Bitcoin',mark:'₿'},{symbol:'BNB',pair:'BNBUSDT',name:'BNB',mark:'◆'},{symbol:'SOL',pair:'SOLUSDT',name:'Solana',mark:'◎'},{symbol:'ETH',pair:'ETHUSDT',name:'Ethereum',mark:'Ξ'},{symbol:'CRO',pair:'CROUSDT',name:'Cronos',mark:'✦'}];
+  function walletMoney(v){const n=Number(v);return Number.isFinite(n)?'$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:n>=100?2:6}):'—';}
+  async function loadWalletMarket(){if(walletMarketLoading||!document.querySelector('.pxs-wallet-app'))return;walletMarketLoading=true;try{const symbols=walletMarketAssets.map(x=>x.pair),url='https://api.binance.com/api/v3/ticker/24hr?symbols='+encodeURIComponent(JSON.stringify(symbols));const response=await fetch(url,{headers:{Accept:'application/json'},cache:'no-store'});if(!response.ok)throw Error('Market feed unavailable');const rows=await response.json(),map=new Map(rows.map(x=>[x.symbol,x])),host=document.getElementById('pxsWalletMarketAssets');if(!host)return;const usdt='<div class="pxs-market-row"><b>₮</b><span><strong>Tether</strong><small>USDT · Stablecoin</small></span><strong>$1.00</strong><i class="pxs-neutral">PEG REF.</i></div>';host.innerHTML=usdt+walletMarketAssets.map(x=>{const r=map.get(x.pair);if(!r)return '';const n=Number(r.priceChangePercent),up=n>=0;return '<div class="pxs-market-row"><b>'+x.mark+'</b><span><strong>'+x.name+'</strong><small>'+x.symbol+' · USDT market</small></span><strong>'+walletMoney(r.lastPrice)+'</strong><i class="'+(up?'pxs-up':'pxs-down')+'">'+(up?'+':'')+n.toFixed(2)+'%</i></div>';}).join('');const s=document.getElementById('pxsMarketStatus');if(s)s.textContent='LIVE · Binance public ticker';const u=document.getElementById('pxsMarketUpdated');if(u)u.textContent='Updated '+new Date().toLocaleTimeString();}catch(e){const s=document.getElementById('pxsMarketStatus');if(s)s.textContent='Market feed unavailable';}finally{walletMarketLoading=false;}}
+  function setWalletTab(tab){const app=document.querySelector('.pxs-wallet-app');if(!app)return;const selected=app.querySelector('[data-wallet-panel="'+tab+'"]')?tab:'overview';app.querySelectorAll('[data-wallet-tab]').forEach(b=>{const active=b.dataset.walletTab===selected;b.classList.toggle('is-active',active);if(b.getAttribute('role')==='tab')b.setAttribute('aria-selected',String(active));});app.querySelectorAll('[data-wallet-panel]').forEach(p=>p.hidden=p.dataset.walletPanel!==selected);if(selected==='overview')loadWalletMarket();}
+  function startWalletMarket(){if(walletMarketTimer)clearInterval(walletMarketTimer);loadWalletMarket();walletMarketTimer=setInterval(()=>{if(document.querySelector('.pxs-wallet-app'))loadWalletMarket();else{clearInterval(walletMarketTimer);walletMarketTimer=null;}},60000);}
   function renderPage(page) {
     const selected = pageInfo[page] ? page : 'overview';
     if (selected === 'admin' && !window.PXSApp?.isAdmin?.()) { if (typeof window.notify === 'function') window.notify('Owner administration access required.'); return; }
@@ -340,7 +351,7 @@
     pageHost.hidden = overview;
     pageHost.innerHTML = overview ? '' : (views[selected] ? views[selected]() : '');
     pageHost.dataset.page = selected;
-    if (selected === 'wallet') updateEvmWalletPanel();
+    if (selected === 'wallet') { updateEvmWalletPanel(); setWalletTab('overview'); startWalletMarket(); }
     window.PXSApp?.onPageRender(selected);
     main.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
@@ -491,6 +502,8 @@
 
 
   document.addEventListener('click', event => {
+    const walletTab=event.target.closest('[data-wallet-tab]');
+    if(walletTab){event.preventDefault();event.stopImmediatePropagation();setWalletTab(walletTab.dataset.walletTab);return;}
     const nav = event.target.closest('[data-page], [data-go]');
     if (nav) {
       event.preventDefault();
