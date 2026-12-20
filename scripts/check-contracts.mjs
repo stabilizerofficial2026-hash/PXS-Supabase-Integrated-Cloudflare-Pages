@@ -381,8 +381,16 @@ console.log("mobile WebView navigation checks passed: complete drawer access, ba
 
 
 const mobileCacheWorker = await read("service-worker.js");
-assert.ok(mobileCacheWorker.includes('const CACHE_NAME = "pxs-shell-v32"') && mobileCacheWorker.includes('"/css/pxs-responsive-fix.css"'), "mobile navigation CSS receives a fresh PWA shell cache version");
+assert.ok(mobileCacheWorker.includes('const CACHE_NAME = "pxs-shell-v33"') && mobileCacheWorker.includes('"/css/pxs-responsive-fix.css"'), "mobile navigation CSS receives a fresh PWA shell cache version");
 console.log("mobile PWA cache check passed: responsive navigation assets refresh for returning devices");
+
+const walletHtml = await read("dashboard.html");
+const walletSource = await read("js/pxs-addons.js");
+const walletStyles = await read("css/pxs-wallet.css");
+assert.ok(walletHtml.includes("css/pxs-wallet.css") && walletSource.includes('data-wallet-tab="send"') && walletSource.includes('data-wallet-tab="receive"') && walletSource.includes('data-wallet-tab="swap"') && walletSource.includes('data-wallet-tab="trade"') && walletSource.includes('data-wallet-tab="stake"'), "PXS wallet exposes its dedicated feature navigation");
+assert.ok(walletSource.includes("BTCUSDT") && walletSource.includes("BNBUSDT") && walletSource.includes("SOLUSDT") && walletSource.includes("ETHUSDT") && walletSource.includes("CROUSDT") && walletSource.includes("USDT"), "wallet market board includes the requested asset references");
+assert.ok(walletSource.includes("FEATURE LOCKED") && walletSource.includes("COMING SOON") && walletStyles.includes(".pxs-wallet-app"), "wallet transactions remain locked while the premium wallet UI is present");
+console.log("PXS Innovation Wallet checks passed: dedicated navigation, market references, and locked transaction screens");
 
 
 const pwaInstallScript = await read("js/pwa.js");
@@ -390,7 +398,7 @@ const pwaInstallStyles = await read("css/pwa.css");
 const pwaCacheManifest = await read("service-worker.js");
 assert.ok(pwaInstallScript.includes("#pxsSidebar .sidebar-scroll") && pwaInstallScript.includes("pxs-install-nav-button") && pwaInstallScript.includes("Install PXS App"), "PWA install action is placed inside the workspace navigation when available");
 assert.ok(pwaInstallStyles.includes(".sidebar .pxs-install-nav-button") && pwaInstallStyles.includes("#caffb8") && pwaInstallStyles.includes("baff9a"), "PWA install navigation action has a highlighted apple-green treatment");
-assert.ok(pwaCacheManifest.includes('const CACHE_NAME = "pxs-shell-v32"') && pwaCacheManifest.includes('"/js/pwa.js"') && pwaCacheManifest.includes('"/css/pwa.css"'), "PWA install navigation update receives a fresh service-worker cache");
+assert.ok(pwaCacheManifest.includes('const CACHE_NAME = "pxs-shell-v33"') && pwaCacheManifest.includes('"/js/pwa.js"') && pwaCacheManifest.includes('"/css/pwa.css"'), "PWA install navigation update receives a fresh service-worker cache");
 console.log("PWA install navigation checks passed: sidebar placement, apple-green highlight, and cache refresh");
 
 const productivity = await read("js/pxs-productivity.js");
@@ -402,7 +410,7 @@ assert.ok(productivity.includes("America/New_York"), "live clock uses explicit U
 assert.ok(productivity.includes("Notification.permission"), "notification permission is opt-in");
 assert.ok(productivity.includes("localStorage"), "notification preferences persist locally");
 assert.ok(serviceWorkerSource.includes("/js/pxs-productivity.js"), "PWA precaches productivity controls");
-assert.ok(serviceWorkerSource.includes("pxs-shell-v32"), "PWA shell cache is bumped for productivity controls");
+assert.ok(serviceWorkerSource.includes("pxs-shell-v33"), "PWA shell cache is bumped for productivity controls");
 const communityApiSource = await read("supabase/functions/pxs-community-api/index.ts");
 assert.ok(communityApiSource.includes("communityTextIssue"), "community post and reply content is validated server-side");
 assert.ok(communityApiSource.includes("COMMUNITY_CONTENT_POLICY"), "unsafe community content receives a policy response");
