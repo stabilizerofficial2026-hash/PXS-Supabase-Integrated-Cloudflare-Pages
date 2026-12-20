@@ -135,3 +135,10 @@ If asked “What is Pax Silica?” explain both meanings: (1) international Pax 
 
 ## Knowledge-center documentation policy
 Maintain two clearly separated tracks: (A) verified facts about the international Pax Silica initiative, always dated and linked to official government sources; and (B) the independent PXS / PS-GDEN concept, clearly labeled proposal-only. Record each major statement with a status (verified external fact, PXS proposal, current app feature, disabled/pre-launch, or unverified). Never merge official initiative membership with PXS project affiliation. The Philippines' official participation in Pax Silica does not imply endorsement of PXS or PS-GDEN.
+
+## PXS Learning Academy
+- Public self-paced educational page: `/academy.html`.
+- Five lessons cover Pax Silica foundations, verified international initiative facts, the separate PXS/PS-GDEN proposal, six ecosystem sectors, and responsible roadmap/safeguards.
+- Includes a five-question knowledge check and searchable glossary.
+- Completion progress is stored in browser localStorage only. It is not synchronized to Supabase/member accounts and is not an accredited certificate or official government qualification.
+- The Academy is educational PXS content, not an official Pax Silica course, investment offer or financial advice.
