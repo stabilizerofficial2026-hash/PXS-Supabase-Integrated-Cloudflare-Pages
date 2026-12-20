@@ -401,7 +401,7 @@ assert.ok(walletSourceForMarkets.includes("cryptoAssets") && marketWorkerSource.
 assert.ok(walletStyles.includes(".pxs-wallet-view:not([hidden])") && walletStyles.includes(".pxs-commodity-grid{grid-template-columns:minmax(0,1fr)!important}"), "wallet market panels remain visible and single-column on narrow phone screens");
 assert.ok(walletSourceForMarkets.includes("WTI Crude Oil") && walletSourceForMarkets.includes("Palladium") && walletSourceForMarkets.includes("Rhodium"), "wallet market terminal includes energy and precious-metal references");
 assert.ok(marketWorkerSource.includes('requestUrl.pathname==="/market"') && marketWorkerSource.includes("regularMarketPrice") && marketWorkerSource.includes("chartPreviousClose"), "market Worker returns live quote snapshots and previous-close changes");
-assert.ok(marketWorkerSource.includes("exchange delays may apply") && walletSourceForMarkets.includes("Rhodium is not simulated"), "market UI discloses delays and does not simulate unavailable rhodium data");
+assert.ok(marketWorkerSource.includes("may be delayed") && walletSourceForMarkets.includes("View Kitco spot reference") && walletSourceForMarkets.includes("DEALER QUOTE"), "market UI discloses quote delays and links to a dealer-quoted rhodium reference without inventing a feed");
 console.log("live wallet market checks passed: Binance crypto, Yahoo commodity feed, delay disclosure and no simulated rhodium");
 
 
