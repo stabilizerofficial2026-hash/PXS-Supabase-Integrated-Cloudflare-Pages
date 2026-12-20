@@ -1,1 +1,30 @@
 .pxs-install-button{position:fixed;z-index:120;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));min-height:44px;padding:0 16px;border:1px solid #48bff0;border-radius:999px;background:#0b3452;color:#effaff;font:600 12px/1 system-ui,sans-serif;box-shadow:0 8px 28px #0008;cursor:pointer}.pxs-install-button[hidden],.pxs-install-help[hidden]{display:none}.pxs-install-help{position:fixed;z-index:121;right:16px;bottom:calc(72px + env(safe-area-inset-bottom));width:min(340px,calc(100vw - 32px));padding:16px;border:1px solid #367da5;border-radius:14px;background:#071a2c;color:#e8f6ff;box-shadow:0 16px 48px #000b;font:12px/1.6 system-ui,sans-serif}.pxs-install-help__head{display:flex;align-items:center;justify-content:space-between;gap:12px}.pxs-install-help__head strong{font-size:14px}.pxs-install-help__close{width:32px;height:32px;border:1px solid #31536e;border-radius:8px;background:#0d2942;color:#fff;font-size:20px}.pxs-install-help p{margin:12px 0 0;color:#b4c9da}.pxs-install-help p:last-child{font-size:11px;color:#7f9db7}.pxs-community .pxs-install-button{bottom:calc(18px + env(safe-area-inset-bottom))}@media(max-width:700px){body:not(.pxs-community) .pxs-install-button{bottom:calc(78px + env(safe-area-inset-bottom))}.pxs-install-help{right:12px;bottom:calc(132px + env(safe-area-inset-bottom))}}@media(prefers-reduced-motion:no-preference){.pxs-install-button{transition:transform .18s ease,background .18s ease}.pxs-install-button:active{transform:scale(.97)}}
+
+/* Make the PWA install action a clear, high-contrast navigation destination. */
+.sidebar .pxs-install-nav-button,
+.sidebar-scroll > .pxs-install-nav-button {
+  position:relative; inset:auto; z-index:1; display:flex; width:100%;
+  min-height:46px; height:auto; align-items:center; justify-content:flex-start;
+  gap:11px; margin:0 0 14px; padding:9px 13px;
+  border:1px solid rgba(139,226,112,.72); border-radius:11px;
+  background:linear-gradient(105deg,rgba(103,190,66,.24),rgba(45,116,53,.13));
+  color:#caffb8; font:700 11px/1.2 system-ui,sans-serif; letter-spacing:.035em;
+  text-align:left; box-shadow:0 0 0 1px rgba(125,218,91,.08),0 5px 18px rgba(75,154,56,.12);
+  cursor:pointer;
+}
+.sidebar .pxs-install-nav-button:hover,
+.sidebar-scroll > .pxs-install-nav-button:hover {
+  border-color:#b8ff91; background:linear-gradient(105deg,rgba(120,216,75,.34),rgba(53,137,64,.2));
+  color:#efffe8; transform:translateY(-1px);
+}
+.pxs-install-nav-icon {
+  display:grid; flex:0 0 25px; width:25px; height:25px; place-items:center;
+  border-radius:8px; background:rgba(139,226,112,.18); color:#baff9a;
+  font-size:18px; font-weight:800; line-height:1;
+}
+@media (max-width:700px) {
+  .sidebar .pxs-install-nav-button { min-height:49px; margin-bottom:12px; font-size:12px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .sidebar .pxs-install-nav-button { transition:none !important; }
+}
