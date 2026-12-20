@@ -2,14 +2,24 @@ const SYSTEM = "You are PXS Guide, the friendly AI assistant for the PXS Innovat
 export default {
  async fetch(request, env) {
   const origin=request.headers.get("Origin")||"";
-  const allowed=/^https:\/\/[a-z0-9-]+\.pxs-innovation-frontend-git\.pages\.dev$/.test(origin)||origin==="https://pxs-innovation-frontend-git.pages.dev";
-  const headers={"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","Vary":"Origin"};
-  if(allowed)headers["Access-Control-Allow-Origin"]=origin;
-  if(request.method==="OPTIONS")return new Response(null,{status:204,headers:{...headers,"Access-Control-Allow-Methods":"GET, POST, OPTIONS","Access-Control-Allow-Headers":"Content-Type","Access-Control-Max-Age":"86400"}});
-  if(!allowed)return new Response(JSON.stringify({error:"Origin not allowed"}),{status:403,headers});
   const requestUrl=new URL(request.url);
-  if(request.method==="GET"&&requestUrl.pathname==="/market"){
-   const assets=[
+  const headers={"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","Vary":"Origin"};
+  // Read-only public market quotes contain no member data. Allow any app/WebView
+  // origin for this GET route; keep the authenticated AI endpoint allow-listed.
+  if(requestUrl.pathname==="/market"){
+   headers["Access-Control-Allow-Origin"]="*";
+   headers["Access-Control-Allow-Methods"]="GET, OPTIONS";
+   headers["Access-Control-Allow-Headers"]="Content-Type";
+   if(request.method==="OPTIONS")return new Response(null,{status:204,headers});
+   if(request.method!=="GET")return new Response(JSON.stringify({error:"Use GET"}),{status:405,headers});
+   const cryptoAssets=[
+    {symbol:"BTC",pair:"BTCUSDT",name:"Bitcoin"},
+    {symbol:"BNB",pair:"BNBUSDT",name:"BNB"},
+    {symbol:"SOL",pair:"SOLUSDT",name:"Solana"},
+    {symbol:"ETH",pair:"ETHUSDT",name:"Ethereum"},
+    {symbol:"CRO",pair:"CROUSDT",name:"Cronos"}
+   ];
+   const commodityAssets=[
     {symbol:"CL=F",name:"WTI Crude Oil",exchange:"NYMEX Futures",unit:"USD / barrel"},
     {symbol:"BZ=F",name:"Brent Crude Oil",exchange:"ICE Futures",unit:"USD / barrel"},
     {symbol:"GC=F",name:"Gold",exchange:"COMEX Futures",unit:"USD / troy oz"},
@@ -17,21 +27,42 @@ export default {
     {symbol:"PL=F",name:"Platinum",exchange:"NYMEX Futures",unit:"USD / troy oz"},
     {symbol:"PA=F",name:"Palladium",exchange:"NYMEX Futures",unit:"USD / troy oz"}
    ];
-   const quotes=await Promise.allSettled(assets.map(async asset=>{
+   const symbols=encodeURIComponent(JSON.stringify(cryptoAssets.map(x=>x.pair)));
+   const cryptoResult=await (async()=>{
+    for(const host of ["https://data-api.binance.vision","https://api.binance.com"]){
+     try{
+      const response=await fetch(host+"/api/v3/ticker/24hr?symbols="+symbols,{headers:{Accept:"application/json"},signal:AbortSignal.timeout(8000)});
+      if(!response.ok)continue;
+      const rows=await response.json();
+      if(!Array.isArray(rows))continue;
+      const byPair=new Map(rows.map(row=>[row.symbol,row]));
+      return cryptoAssets.flatMap(asset=>{
+       const row=byPair.get(asset.pair),price=Number(row?.lastPrice),change=Number(row?.priceChangePercent);
+       if(!row||!Number.isFinite(price)||price<=0)return [];
+       return [{...asset,price,changePercent:Number.isFinite(change)?change:null,marketTime:row.closeTime||null,source:"Binance"}];
+      });
+     }catch(_){}
+    }
+    return [];
+   })();
+   const commodityResults=await Promise.allSettled(commodityAssets.map(async asset=>{
     const url="https://query1.finance.yahoo.com/v8/finance/chart/"+encodeURIComponent(asset.symbol)+"?range=1d&interval=1m";
-    const response=await fetch(url,{headers:{Accept:"application/json","User-Agent":"Mozilla/5.0 (compatible; PXSMarketBoard/1.0)"},cf:{cacheTtl:30,cacheEverything:true}});
+    const response=await fetch(url,{headers:{Accept:"application/json","User-Agent":"Mozilla/5.0 (compatible; PXSMarketBoard/1.0)"},signal:AbortSignal.timeout(8000)});
     if(!response.ok)throw new Error("Upstream quote unavailable");
     const data=await response.json(),meta=data?.chart?.result?.[0]?.meta;
     const price=Number(meta?.regularMarketPrice),previousClose=Number(meta?.chartPreviousClose??meta?.previousClose);
     if(!Number.isFinite(price)||price<=0)throw new Error("Quote unavailable");
     const change=Number.isFinite(previousClose)&&previousClose>0?price-previousClose:null;
-    return {...asset,price,previousClose:Number.isFinite(previousClose)?previousClose:null,change,changePercent:change!==null?change/previousClose*100:null,currency:meta?.currency||"USD",marketTime:meta?.regularMarketTime||null,marketState:meta?.marketState||"UNKNOWN"};
+    return {...asset,price,previousClose:Number.isFinite(previousClose)?previousClose:null,change,changePercent:change!==null?change/previousClose*100:null,currency:meta?.currency||"USD",marketTime:meta?.regularMarketTime||null,marketState:meta?.marketState||"UNKNOWN",source:"Yahoo Finance"};
    }));
-   const results=quotes.filter(x=>x.status==="fulfilled").map(x=>x.value);
-   const failures=quotes.length-results.length;
-   if(!results.length)return new Response(JSON.stringify({error:"Commodity quotes are temporarily unavailable.",assets:[],source:"Yahoo Finance public chart feed"}),{status:502,headers});
-   return new Response(JSON.stringify({assets:results,source:"Yahoo Finance public chart feed",sourceType:"unofficial; exchange delays may apply",updatedAt:new Date().toISOString(),partial:failures>0}),{headers:{...headers,"Cache-Control":"public, max-age=30"}});
+   const assets=commodityResults.filter(x=>x.status==="fulfilled").map(x=>x.value);
+   const partial=assets.length!==commodityAssets.length||cryptoResult.length!==cryptoAssets.length;
+   return new Response(JSON.stringify({cryptoAssets:cryptoResult,assets,source:"Binance public ticker + Yahoo Finance public chart",sourceType:"Crypto ticker; commodity quotes unofficial and may be delayed",updatedAt:new Date().toISOString(),partial}),{headers:{...headers,"Cache-Control":"public, max-age=20"}});
   }
+  const allowed=/^https:\/\/[a-z0-9-]+\.pxs-innovation-frontend-git\.pages\.dev$/.test(origin)||origin==="https://pxs-innovation-frontend-git.pages.dev";
+  if(allowed)headers["Access-Control-Allow-Origin"]=origin;
+  if(request.method==="OPTIONS")return new Response(null,{status:204,headers:{...headers,"Access-Control-Allow-Methods":"GET, POST, OPTIONS","Access-Control-Allow-Headers":"Content-Type","Access-Control-Max-Age":"86400"}});
+  if(!allowed)return new Response(JSON.stringify({error:"Origin not allowed"}),{status:403,headers});
   if(request.method!=="POST")return new Response(JSON.stringify({error:"Use POST"}),{status:405,headers});
   if(Number(request.headers.get("Content-Length")||0)>12000)return new Response(JSON.stringify({error:"Message is too large. Please shorten it.",code:"REQUEST_TOO_LARGE"}),{status:413,headers});
   try{
