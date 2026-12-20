@@ -363,3 +363,10 @@ assert.ok(sidebarJs.includes("pxs-sidebar-collapsed") && sidebarJs.includes("Esc
 assert.ok(sidebarCss.includes(".sidebar-scroll") && sidebarCss.includes("sidebar-preferences"), "sidebar navigation scrolls independently with a distinct preferences group");
 assert.ok(sidebarHtml.includes('/js/pxs-sidebar.js') && (await read("service-worker.js")).includes('/js/pxs-sidebar.js'), "PWA shell includes the sidebar controller");
 console.log("premium sidebar checks passed: accessible grouping, search, collapse, scroll, and mobile behavior");
+
+
+const serviceWorkerAudit = await read("service-worker.js");
+const rateLimitMigration = await read("supabase/migrations/20261220144345_allow_profile_sync_and_member_admin_rate_limits.sql");
+assert.ok(!serviceWorkerAudit.includes('"/js/app.js",\\n  "/js/pxs-sidebar.js"'), "service worker precache list must contain real line breaks, not escaped text");
+assert.ok(rateLimitMigration.includes("'sync_profile'") && rateLimitMigration.includes("'admin_list_members'") && rateLimitMigration.includes("'admin_set_member_badge'"), "Rewards API rate limiter allowlists all currently supported member/profile actions");
+console.log("production regression checks passed: service-worker syntax and complete Rewards API rate-limit allowlist");
