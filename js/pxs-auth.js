@@ -18,6 +18,16 @@
     client,
     async submit({ mode, email, password, fullName }) {
       if (mode === 'register') {
+        // Registration must never inherit the currently signed-in owner's session.
+        // Supabase signUp may return no new session when email confirmation is enabled;
+        // without this local sign-out, the previous account can remain active and
+        // make a newly registered member appear as the owner in the app.
+        const { data: existingSession, error: sessionLookupError } = await client.auth.getSession();
+        if (sessionLookupError) throw sessionLookupError;
+        if (existingSession?.session) {
+          const { error: signOutError } = await client.auth.signOut({ scope: 'local' });
+          if (signOutError) throw signOutError;
+        }
         const referralCode = new URLSearchParams(location.search).get('ref') || (() => { try { return sessionStorage.getItem('pxs_pending_referral'); } catch (_) { return null; } })();
         const { data, error } = await client.auth.signUp({
           email, password,
