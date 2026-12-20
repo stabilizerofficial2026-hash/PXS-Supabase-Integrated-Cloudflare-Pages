@@ -24,6 +24,7 @@
   let captchaToken = null;
   let captchaWidgetId = null;
   let captchaReady = false;
+  let captchaLoadError = false;
   let mode = 'login';
 
   function setMode(next) {
@@ -167,7 +168,11 @@
       } catch (_) {}
     }
     if (mode !== 'update' && (!captchaReady || captchaWidgetId === null || !captchaToken)) {
-      message.textContent = 'Cloudflare verification is not ready yet. Complete the checkbox/challenge and wait for the verified checkmark, then try again.';
+      message.textContent = captchaLoadError
+        ? 'Cloudflare verification could not load. Please open this page in Chrome or another full browser, then refresh.'
+        : !captchaReady || captchaWidgetId === null
+          ? 'Cloudflare security check is still loading. Wait a few seconds and refresh if it does not appear.'
+          : 'Please complete the Cloudflare checkbox/challenge and wait for its verified checkmark before signing in.';
       message.classList.add('is-warning');
       return;
     }
@@ -197,18 +202,58 @@
     }
   });
   function initPxsTurnstile() {
-    if (!window.turnstile || !captchaBox || !captchaSiteKey || captchaWidgetId !== null) return;
-    captchaWidgetId = window.turnstile.render(captchaBox, {
-      sitekey: captchaSiteKey,
-      action: 'pxs_auth',
-      callback: token => { captchaToken = token; },
-      'expired-callback': () => { captchaToken = null; },
-      'error-callback': () => { captchaToken = null; }
-    });
-    captchaReady = true;
+    if (!captchaBox || !captchaSiteKey || captchaWidgetId !== null) return;
+    if (!window.turnstile || typeof window.turnstile.render !== 'function') return;
+    try {
+      captchaWidgetId = window.turnstile.render(captchaBox, {
+        sitekey: captchaSiteKey,
+        action: 'pxs_auth',
+        retry: 'auto',
+        'refresh-expired': 'auto',
+        'refresh-timeout': 'auto',
+        callback: token => {
+          captchaToken = token;
+          captchaReady = Boolean(token);
+          captchaLoadError = false;
+          message.textContent = 'Cloudflare verification completed. You can now sign in.';
+          message.classList.remove('is-warning');
+        },
+        'expired-callback': () => {
+          captchaToken = null;
+          captchaReady = true;
+          message.textContent = 'Cloudflare verification expired. Please complete the check again.';
+        },
+        'error-callback': code => {
+          captchaToken = null;
+          captchaReady = false;
+          captchaLoadError = true;
+          console.error('[PXS Auth] Turnstile challenge error:', code);
+          message.textContent = 'Cloudflare security check encountered a browser or network error. Refresh the page or open it in Chrome.';
+          message.classList.add('is-warning');
+        }
+      });
+      captchaReady = captchaWidgetId !== undefined && captchaWidgetId !== null;
+      captchaLoadError = false;
+    } catch (error) {
+      captchaWidgetId = null;
+      captchaReady = false;
+      captchaLoadError = true;
+      console.error('[PXS Auth] Turnstile initialization failed:', error);
+      message.textContent = 'Cloudflare security check could not initialize. Refresh the page or open it in Chrome.';
+      message.classList.add('is-warning');
+    }
   }
+  // Cloudflare's explicit onload callback is the primary initialization path.
+  // The load-event and immediate checks cover cached scripts and browser timing races.
+  window.onPxsTurnstileLoad = initPxsTurnstile;
+  captchaScript?.addEventListener('error', () => {
+    captchaLoadError = true;
+    captchaReady = false;
+    message.textContent = 'Cloudflare security check could not load. Check your connection or open this page in Chrome.';
+    message.classList.add('is-warning');
+  }, { once: true });
+  captchaScript?.addEventListener('load', initPxsTurnstile, { once: true });
   if (window.turnstile) initPxsTurnstile();
-  else captchaScript?.addEventListener('load', initPxsTurnstile, { once: true });
 
   setMode('login');
   window.addEventListener('pxs-password-recovery', () => setMode('update'));
