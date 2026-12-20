@@ -1,0 +1,46 @@
+(() => {
+  'use strict';
+  const sidebar = document.getElementById('pxsSidebar');
+  if (!sidebar) return;
+  const toggle = document.getElementById('pxsSidebarToggle');
+  const search = document.getElementById('pxsSidebarSearch');
+  const empty = document.getElementById('pxsSidebarEmpty');
+  const links = [...sidebar.querySelectorAll('.side-link')];
+  const setCollapsed = collapsed => {
+    document.body.classList.toggle('pxs-sidebar-collapsed', collapsed);
+    toggle?.setAttribute('aria-expanded', String(!collapsed));
+    toggle?.setAttribute('aria-label', collapsed ? 'Expand sidebar' : 'Collapse sidebar');
+    if (toggle) toggle.title = collapsed ? 'Expand sidebar' : 'Collapse sidebar';
+  };
+  toggle?.addEventListener('click', () => setCollapsed(!document.body.classList.contains('pxs-sidebar-collapsed')));
+  search?.addEventListener('input', () => {
+    const query = search.value.trim().toLocaleLowerCase();
+    let visible = 0;
+    links.forEach(link => {
+      const match = !query || link.textContent.toLocaleLowerCase().includes(query);
+      link.hidden = !match;
+      if (match) visible++;
+    });
+    sidebar.querySelectorAll('.sidebar-group').forEach(group => {
+      group.hidden = !group.querySelector('.side-link:not([hidden])');
+    });
+    if (empty) empty.hidden = visible !== 0;
+  });
+  search?.addEventListener('keydown', event => {
+    if (event.key === 'Escape') { search.value = ''; search.dispatchEvent(new Event('input')); search.blur(); }
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === '/' && !event.ctrlKey && !event.metaKey && !event.altKey &&
+        !['INPUT','TEXTAREA'].includes(document.activeElement?.tagName) &&
+        !document.activeElement?.isContentEditable && window.matchMedia('(min-width: 701px)').matches) {
+      event.preventDefault(); search?.focus();
+    }
+  });
+  sidebar.querySelectorAll('.side-link[data-page]').forEach(link => {
+    link.addEventListener('click', () => {
+      sidebar.querySelectorAll('.side-link[data-page]').forEach(item => item.classList.remove('selected'));
+      link.classList.add('selected');
+    });
+  });
+  if (window.matchMedia('(max-width: 700px)').matches) sidebar.hidden = true;
+})();
