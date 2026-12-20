@@ -10,7 +10,7 @@
 
 ## Termux / local verification
 
-From the extracted project folder (`PXS-Original-Frontend`):
+From the repository root:
 
 ```bash
 npm install
@@ -24,7 +24,7 @@ The static website output is created in `dist/`. This project is plain HTML/CSS/
 
 Connect the GitHub repository in Cloudflare Pages, then set:
 
-- Root directory: `PXS-Original-Frontend` (or `.` if this folder is the repository root)
+- Root directory: `.` (the repository root)
 - Build command: `npm run build`
 - Build output directory: `dist`
 - Production branch: your chosen deployment branch

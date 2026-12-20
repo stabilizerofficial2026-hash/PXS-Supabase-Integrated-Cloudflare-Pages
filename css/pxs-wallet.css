@@ -480,3 +480,7 @@ a:focus-visible {
   .pxs-wallet-view,.pxs-wallet-app{min-width:0;max-width:100%;overflow:visible}
 }
 @media(max-width:390px){.pxs-market-row{gap:6px}.pxs-market-row>strong{font-size:9px}.pxs-commodity-card{padding:9px}}
+
+/* Digital-asset and metal icons supplied for the wallet (assets/wallet/*.webp). */
+.pxs-market-row>b,.pxs-commodity-card>div>b{display:grid;place-items:center;flex:0 0 32px;width:32px;height:32px;padding:0;overflow:hidden;background:transparent;border-color:transparent}
+.pxs-market-row>b img,.pxs-commodity-card>div>b img{width:32px;height:32px;object-fit:contain;display:block}

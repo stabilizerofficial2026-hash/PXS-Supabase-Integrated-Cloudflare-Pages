@@ -48,7 +48,16 @@ All original JavaScript, original CSS, logo/icon files and reference artwork rem
 ## Safety / data accuracy notes
 This is a frontend-only preview. Do not enter real credentials or wallet secrets. Login/register/reset are not connected. Wallet connection, Send, Receive, swaps, mining, rewards, node status, market information and analytics are not live. No blockchain transaction can be initiated from this package.
 
-\n## Intro gallery addition (2026-12-15)\n- Added a separate `intro.html` route as a responsive first-look gallery for PXS.\n- Uses the user's latest clean vertical blockchain world-map/crystal image as the full-page background.\n- Includes six supplied PXS ecosystem and mining visuals as slides, with captions, swipe gestures, arrow/dot navigation, and a full-resolution tap-to-enlarge dialog.\n- Added a clear path to `login.html` and a separate link to the existing Overview.\n- Gallery CSS/JS are isolated in `css/pxs-intro-gallery.css` and `js/pxs-intro-gallery.js`.\n- No existing dashboard, login, original stylesheet, or original application JavaScript files were changed for this addition.\n- The gallery describes concept visuals as illustrative and does not imply live PXS services.\n
+
+## Intro gallery addition (2026-12-15)
+- Added a separate `intro.html` route as a responsive first-look gallery for PXS.
+- Uses the user's latest clean vertical blockchain world-map/crystal image as the full-page background.
+- Includes six supplied PXS ecosystem and mining visuals as slides, with captions, swipe gestures, arrow/dot navigation, and a full-resolution tap-to-enlarge dialog.
+- Added a clear path to `login.html` and a separate link to the existing Overview.
+- Gallery CSS/JS are isolated in `css/pxs-intro-gallery.css` and `js/pxs-intro-gallery.js`.
+- No existing dashboard, login, original stylesheet, or original application JavaScript files were changed for this addition.
+- The gallery describes concept visuals as illustrative and does not imply live PXS services.
+
 
 ## Cinematic intro integration (2026-12-15)
 
@@ -101,7 +110,7 @@ This is a frontend-only preview. Do not enter real credentials or wallet secrets
 - `supabase/functions/start-participation/index.ts` and `complete-participation/index.ts`: authenticated Edge Function wrappers.
 - `js/pxs-config.js` and `js/pxs-auth.js`: optional Supabase browser auth initialization using only public project URL/anon key.
 - Login/register/reset UI now calls Supabase when configured; otherwise it remains safely inactive and clearly reports that no account action occurred.
-- `SUPABASE-SETUP.md`: setup steps, deployment commands, policy controls and remaining production hardening.
+- `docs/setup/SUPABASE-SETUP.md`: setup steps, deployment commands, policy controls and remaining production hardening.
 
 ### Preserved
 - Cinematic intro, gallery route, dashboard Overview, existing page layout, PXS logo, icons, imagery and design styles.

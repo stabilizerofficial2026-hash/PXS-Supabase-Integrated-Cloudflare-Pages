@@ -4,6 +4,9 @@
 (() => {
   'use strict';
 
+  // Local HTML-escaping helper; the dashboard's copy is private to its own script.
+  const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+
   const main = document.querySelector('.main-content');
   const heading = document.querySelector('.page-heading');
   if (!main || !heading) return;
@@ -139,22 +142,22 @@
 <article class="pxs-wallet-balance-card"><small>YOUR PXS ACCOUNT · PRE-LAUNCH</small><label>OFF-CHAIN PARTICIPATION CREDITS</label><strong id="pxsWalletCredits">0.00 <i>PXS_CREDIT</i></strong><p>Non-transferable database credits · not blockchain tokens</p><hr><div>Verified PXS token distributions <b id="pxsWalletTokens">0.00 PXS</b></div><footer>PRIVATE MEMBER VIEW <span>◆ PXS INNOVATION</span></footer></article>
 <article class="pxs-wallet-connect-card"><small>WALLET OWNERSHIP</small><h3>Connect your EVM wallet</h3><p>A one-time EIP-191 signature proves control of this address and links it to your signed-in PXS account. The signature is not a transaction: no gas, token approval or transfer is requested.</p><div id="pxsEvmWalletStatus">● Not connected</div><div id="pxsEvmWalletAddress">No wallet connected</div><div id="pxsEvmWalletChain">Network not detected</div><button data-action="connect-wallet" id="pxsConnectWallet">Connect EVM wallet ↗</button><small>Signature verification only. No transfer or gas payment requested.</small></article></div>
 <section class="pxs-wallet-market"><header><div><small>MARKET PULSE</small><h3>Live digital asset references</h3></div><span id="pxsMarketStatus">Connecting…</span></header><div id="pxsWalletMarketAssets">
-<div class="pxs-market-row"><b>₮</b><span><strong>Tether</strong><small>USDT · Stablecoin</small></span><strong>$1.00</strong><i>PEG REF.</i></div>
-<div class="pxs-market-row"><b>₿</b><span><strong>Bitcoin</strong><small>BTC · Digital asset</small></span><strong>Loading…</strong><i>—</i></div>
-<div class="pxs-market-row"><b>◆</b><span><strong>BNB</strong><small>BNB · Digital asset</small></span><strong>Loading…</strong><i>—</i></div>
-<div class="pxs-market-row"><b>◎</b><span><strong>Solana</strong><small>SOL · Digital asset</small></span><strong>Loading…</strong><i>—</i></div>
-<div class="pxs-market-row"><b>Ξ</b><span><strong>Ethereum</strong><small>ETH · Digital asset</small></span><strong>Loading…</strong><i>—</i></div>
-<div class="pxs-market-row"><b>✦</b><span><strong>Cronos</strong><small>CRO · Digital asset</small></span><strong>Loading…</strong><i>—</i></div></div><footer>USD reference prices · 24-hour change <span id="pxsMarketUpdated">Waiting for first update</span></footer></section>
+<div class="pxs-market-row"><b><img src="assets/wallet/pxs-usdt.webp" alt="" width="32" height="32" loading="lazy" decoding="async"></b><span><strong>Tether</strong><small>USDT · Stablecoin</small></span><strong>$1.00</strong><i>PEG REF.</i></div>
+<div class="pxs-market-row"><b><img src="assets/wallet/pxs-btc.webp" alt="" width="32" height="32" loading="lazy" decoding="async"></b><span><strong>Bitcoin</strong><small>BTC · Digital asset</small></span><strong>Loading…</strong><i>—</i></div>
+<div class="pxs-market-row"><b><img src="assets/wallet/pxs-bnb.webp" alt="" width="32" height="32" loading="lazy" decoding="async"></b><span><strong>BNB</strong><small>BNB · Digital asset</small></span><strong>Loading…</strong><i>—</i></div>
+<div class="pxs-market-row"><b><img src="assets/wallet/pxs-sol.webp" alt="" width="32" height="32" loading="lazy" decoding="async"></b><span><strong>Solana</strong><small>SOL · Digital asset</small></span><strong>Loading…</strong><i>—</i></div>
+<div class="pxs-market-row"><b><img src="assets/wallet/pxs-eth.webp" alt="" width="32" height="32" loading="lazy" decoding="async"></b><span><strong>Ethereum</strong><small>ETH · Digital asset</small></span><strong>Loading…</strong><i>—</i></div>
+<div class="pxs-market-row"><b><img src="assets/wallet/pxs-cro.webp" alt="" width="32" height="32" loading="lazy" decoding="async"></b><span><strong>Cronos</strong><small>CRO · Digital asset</small></span><strong>Loading…</strong><i>—</i></div></div><footer>USD reference prices · 24-hour change <span id="pxsMarketUpdated">Waiting for first update</span></footer></section>
 <section class="pxs-commodity-market" aria-label="Live commodities and precious metals">
 <header><div><small>ENERGY &amp; STRATEGIC MATERIALS</small><h3>Commodities &amp; Precious Metals</h3></div><span id="pxsCommodityStatus">Connecting feed…</span></header>
 <div class="pxs-commodity-grid" id="pxsCommodityAssets">
-<article class="pxs-commodity-card" data-commodity="CL=F"><div><b>CL</b><span><strong>WTI Crude Oil</strong><small>USD / barrel</small></span></div><strong class="pxs-commodity-price">Loading…</strong><i class="pxs-commodity-change">—</i></article>
-<article class="pxs-commodity-card" data-commodity="BZ=F"><div><b>BZ</b><span><strong>Brent Crude Oil</strong><small>USD / barrel</small></span></div><strong class="pxs-commodity-price">Loading…</strong><i class="pxs-commodity-change">—</i></article>
-<article class="pxs-commodity-card" data-commodity="GC=F"><div><b>Au</b><span><strong>Gold</strong><small>USD / troy oz</small></span></div><strong class="pxs-commodity-price">Loading…</strong><i class="pxs-commodity-change">—</i></article>
-<article class="pxs-commodity-card" data-commodity="SI=F"><div><b>Ag</b><span><strong>Silver</strong><small>USD / troy oz</small></span></div><strong class="pxs-commodity-price">Loading…</strong><i class="pxs-commodity-change">—</i></article>
-<article class="pxs-commodity-card" data-commodity="PL=F"><div><b>Pt</b><span><strong>Platinum</strong><small>USD / troy oz</small></span></div><strong class="pxs-commodity-price">Loading…</strong><i class="pxs-commodity-change">—</i></article>
-<article class="pxs-commodity-card" data-commodity="PA=F"><div><b>Pd</b><span><strong>Palladium</strong><small>USD / troy oz</small></span></div><strong class="pxs-commodity-price">Loading…</strong><i class="pxs-commodity-change">—</i></article>
-<article class="pxs-commodity-card" data-commodity="RH"><div><b>Rh</b><span><strong>Rhodium</strong><small>Last Kitco bid · Dec 20, 2026 · USD / troy oz</small><a class="pxs-commodity-source" href="https://www.kitco.com/charts/rhodium" target="_blank" rel="noopener noreferrer">Open Kitco dealer quote ↗</a></span></div><strong class="pxs-commodity-price" title="Last published Kitco bid on December 20, 2026">$7,950.00</strong><i class="pxs-commodity-change pxs-neutral">DEALER QUOTE · DEC 20</i></article>
+<article class="pxs-commodity-card" data-commodity="CL=F"><div><b><img src="assets/wallet/pxs-oil-barrel.webp" alt="WTI Crude Oil" width="32" height="32" loading="lazy" decoding="async"></b><span><strong>WTI Crude Oil</strong><small>USD / barrel</small></span></div><strong class="pxs-commodity-price">Loading…</strong><i class="pxs-commodity-change">—</i></article>
+<article class="pxs-commodity-card" data-commodity="BZ=F"><div><b><img src="assets/wallet/pxs-oil-platform.webp" alt="Brent Crude Oil" width="32" height="32" loading="lazy" decoding="async"></b><span><strong>Brent Crude Oil</strong><small>USD / barrel</small></span></div><strong class="pxs-commodity-price">Loading…</strong><i class="pxs-commodity-change">—</i></article>
+<article class="pxs-commodity-card" data-commodity="GC=F"><div><b><img src="assets/wallet/pxs-gold.webp" alt="" width="32" height="32" loading="lazy" decoding="async"></b><span><strong>Gold</strong><small>USD / troy oz</small></span></div><strong class="pxs-commodity-price">Loading…</strong><i class="pxs-commodity-change">—</i></article>
+<article class="pxs-commodity-card" data-commodity="SI=F"><div><b><img src="assets/wallet/pxs-silver-1.webp" alt="" width="32" height="32" loading="lazy" decoding="async"></b><span><strong>Silver</strong><small>USD / troy oz</small></span></div><strong class="pxs-commodity-price">Loading…</strong><i class="pxs-commodity-change">—</i></article>
+<article class="pxs-commodity-card" data-commodity="PL=F"><div><b><img src="assets/wallet/pxs-silver-1.webp" alt="Platinum" width="32" height="32" loading="lazy" decoding="async"></b><span><strong>Platinum</strong><small>USD / troy oz</small></span></div><strong class="pxs-commodity-price">Loading…</strong><i class="pxs-commodity-change">—</i></article>
+<article class="pxs-commodity-card" data-commodity="PA=F"><div><b><img src="assets/wallet/pxs-silver-2.webp" alt="Palladium" width="32" height="32" loading="lazy" decoding="async"></b><span><strong>Palladium</strong><small>USD / troy oz</small></span></div><strong class="pxs-commodity-price">Loading…</strong><i class="pxs-commodity-change">—</i></article>
+<article class="pxs-commodity-card" data-commodity="RH"><div><b><img src="assets/wallet/pxs-silver-3.webp" alt="Rhodium" width="32" height="32" loading="lazy" decoding="async"></b><span><strong>Rhodium</strong><small>Last Kitco bid · Dec 20, 2026 · USD / troy oz</small><a class="pxs-commodity-source" href="https://www.kitco.com/charts/rhodium" target="_blank" rel="noopener noreferrer">Open Kitco dealer quote ↗</a></span></div><strong class="pxs-commodity-price" title="Last published Kitco bid on December 20, 2026">$7,950.00</strong><i class="pxs-commodity-change pxs-neutral">DEALER QUOTE · DEC 20</i></article>
 </div><footer>Yahoo Finance public chart feed · exchange delays may apply. Rhodium shows the last published Kitco dealer bid, not a continuous exchange feed. <span id="pxsCommodityUpdated">Waiting for first update</span></footer>
 </section>
 <div class="pxs-wallet-bottom"><article><small>ASSET SECURITY</small><h3>Ownership &amp; connection</h3><p>Your linked wallet is associated with your signed-in PXS account after signature verification. It does not establish token ownership or airdrop eligibility.</p><div>Detected EVM address <b id="pxsEvmWalletAddressSummary">Not linked</b></div></article><article><small>ACTIVITY</small><h3>Recent transactions</h3><div class="pxs-wallet-empty">◇<b>No transactions yet</b><span>On-chain transaction history is not connected.</span></div></article></div>
@@ -348,7 +351,7 @@
   }
 
   let walletMarketTimer=null,walletMarketLoading=false;
-  const walletMarketAssets=[{symbol:'BTC',pair:'BTCUSDT',name:'Bitcoin',mark:'₿'},{symbol:'BNB',pair:'BNBUSDT',name:'BNB',mark:'◆'},{symbol:'SOL',pair:'SOLUSDT',name:'Solana',mark:'◎'},{symbol:'ETH',pair:'ETHUSDT',name:'Ethereum',mark:'Ξ'},{symbol:'CRO',pair:'CROUSDT',name:'Cronos',mark:'✦'}];
+  const walletMarketAssets=[{symbol:'BTC',pair:'BTCUSDT',name:'Bitcoin',icon:'assets/wallet/pxs-btc.webp'},{symbol:'BNB',pair:'BNBUSDT',name:'BNB',icon:'assets/wallet/pxs-bnb.webp'},{symbol:'SOL',pair:'SOLUSDT',name:'Solana',icon:'assets/wallet/pxs-sol.webp'},{symbol:'ETH',pair:'ETHUSDT',name:'Ethereum',icon:'assets/wallet/pxs-eth.webp'},{symbol:'CRO',pair:'CROUSDT',name:'Cronos',icon:'assets/wallet/pxs-cro.webp'}];
   const walletCommodityAssets=[{symbol:'CL=F',name:'WTI Crude Oil',unit:'USD / barrel'},{symbol:'BZ=F',name:'Brent Crude Oil',unit:'USD / barrel'},{symbol:'GC=F',name:'Gold',unit:'USD / troy oz'},{symbol:'SI=F',name:'Silver',unit:'USD / troy oz'},{symbol:'PL=F',name:'Platinum',unit:'USD / troy oz'},{symbol:'PA=F',name:'Palladium',unit:'USD / troy oz'}];
   function walletMoney(v){const n=Number(v);return Number.isFinite(n)?new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',minimumFractionDigits:2,maximumFractionDigits:n>=100?2:6}).format(n):'—';}
   async function loadWalletMarket(){
@@ -362,16 +365,16 @@
       const cryptoHost=document.getElementById('pxsWalletMarketAssets');
       const cryptoQuotes=new Map((payload.cryptoAssets||[]).map(q=>[q.symbol,q]));
       if(cryptoHost){
-        const tether='<div class="pxs-market-row"><b>₮</b><span><strong>Tether</strong><small>USDT · Stablecoin</small></span><strong>$1.00</strong><i class="pxs-neutral">PEG REF.</i></div>';
+        const tether='<div class="pxs-market-row"><b><img src="assets/wallet/pxs-usdt.webp" alt="" width="32" height="32" loading="lazy" decoding="async"></b><span><strong>Tether</strong><small>USDT · Stablecoin</small></span><strong>$1.00</strong><i class="pxs-neutral">PEG REF.</i></div>';
         cryptoHost.innerHTML=tether+walletMarketAssets.map(asset=>{
           const quote=cryptoQuotes.get(asset.symbol);
           const price=Number(quote?.price);
           const change=Number(quote?.changePercent);
           if(!quote||!Number.isFinite(price)||price<=0){
-            return '<div class="pxs-market-row"><b>'+asset.mark+'</b><span><strong>'+asset.name+'</strong><small>'+asset.symbol+' · Quote unavailable</small></span><strong>Unavailable</strong><i class="pxs-neutral">NO FEED</i></div>';
+            return '<div class="pxs-market-row"><b><img src="'+asset.icon+'" alt="" width="32" height="32"></b><span><strong>'+asset.name+'</strong><small>'+asset.symbol+' · Quote unavailable</small></span><strong>Unavailable</strong><i class="pxs-neutral">NO FEED</i></div>';
           }
           const up=Number.isFinite(change)&&change>=0;
-          return '<div class="pxs-market-row"><b>'+asset.mark+'</b><span><strong>'+asset.name+'</strong><small>'+asset.symbol+' · '+(quote.source||'Exchange')+' spot reference</small></span><strong>'+walletMoney(price)+'</strong><i class="'+(up?'pxs-up':'pxs-down')+'">'+(Number.isFinite(change)?(up?'+':'')+change.toFixed(2)+'%':'CHANGE N/A')+'</i></div>';
+          return '<div class="pxs-market-row"><b><img src="'+asset.icon+'" alt="" width="32" height="32"></b><span><strong>'+asset.name+'</strong><small>'+asset.symbol+' · '+(quote.source||'Exchange')+' spot reference</small></span><strong>'+walletMoney(price)+'</strong><i class="'+(up?'pxs-up':'pxs-down')+'">'+(Number.isFinite(change)?(up?'+':'')+change.toFixed(2)+'%':'CHANGE N/A')+'</i></div>';
         }).join('');
       }
       const cryptoCount=(payload.cryptoAssets||[]).filter(q=>Number.isFinite(Number(q.price))&&Number(q.price)>0).length;
@@ -469,7 +472,8 @@
   }
   function closeModal() { document.getElementById('pxsModalBackdrop')?.remove(); }
   function informationModal(title, message) {
-    showModal(title, `<p>${message}</p><p class="pxs-modal-note">Frontend preview only. No transaction or account operation has been performed.</p>`, '<button class="primary-btn" data-action="close-modal" type="button">Understood</button>');
+    const esc = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    showModal(esc(title), `<p>${esc(message)}</p><p class="pxs-modal-note">Frontend preview only. No transaction or account operation has been performed.</p>`, '<button class="primary-btn" data-action="close-modal" type="button">Understood</button>');
   }
 
   function handleAction(action, actionEl = null) {
