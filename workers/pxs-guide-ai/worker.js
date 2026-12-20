@@ -8,25 +8,43 @@ export default {
   if(request.method==="OPTIONS")return new Response(null,{status:204,headers:{...headers,"Access-Control-Allow-Methods":"POST, OPTIONS","Access-Control-Allow-Headers":"Content-Type","Access-Control-Max-Age":"86400"}});
   if(request.method!=="POST")return new Response(JSON.stringify({error:"Use POST"}),{status:405,headers});
   if(!allowed)return new Response(JSON.stringify({error:"Origin not allowed"}),{status:403,headers});
-  if(Number(request.headers.get("Content-Length")||0)>12000)return new Response(JSON.stringify({error:"Message is too large. Please shorten it."}),{status:413,headers});
+  if(Number(request.headers.get("Content-Length")||0)>12000)return new Response(JSON.stringify({error:"Message is too large. Please shorten it.",code:"REQUEST_TOO_LARGE"}),{status:413,headers});
   try{
-   const ip=request.headers.get("CF-Connecting-IP")||"unknown";
-   const rate=await env.PXS_CHAT_LIMITER.limit({key:ip});
-   if(!rate.success)return new Response(JSON.stringify({error:"You're sending messages too quickly. Please wait a minute and try again."}),{status:429,headers:{...headers,"Retry-After":"60"}});
-   if(!request.headers.get("Content-Type")?.toLowerCase().includes("application/json"))return new Response(JSON.stringify({error:"Send a JSON request."}),{status:415,headers});
+   if(!request.headers.get("Content-Type")?.toLowerCase().includes("application/json"))return new Response(JSON.stringify({error:"Send a JSON request.",code:"JSON_REQUIRED"}),{status:415,headers});
    const raw=await request.text();
-   if(raw.length>12000)return new Response(JSON.stringify({error:"Message is too large. Please shorten it."}),{status:413,headers});
+   if(raw.length>12000)return new Response(JSON.stringify({error:"Message is too large. Please shorten it.",code:"REQUEST_TOO_LARGE"}),{status:413,headers});
    const body=JSON.parse(raw);
-   if(!Array.isArray(body.messages)||body.messages.length<1||body.messages.length>6)return new Response(JSON.stringify({error:"Send up to 6 recent messages."}),{status:400,headers});
+   if(!Array.isArray(body.messages)||body.messages.length<1||body.messages.length>6)return new Response(JSON.stringify({error:"Send up to 6 recent messages.",code:"INVALID_MESSAGES"}),{status:400,headers});
    const messages=body.messages.map(m=>({role:m.role==="assistant"?"assistant":"user",content:String(m.content||"").trim()}));
-   if(messages.some(m=>!m.content||m.content.length>700)||messages.reduce((n,m)=>n+m.content.length,0)>3600)return new Response(JSON.stringify({error:"Please shorten your message or conversation."}),{status:400,headers});
-   if(messages[messages.length-1].role!=="user")return new Response(JSON.stringify({error:"The latest message must be from you."}),{status:400,headers});
-   const result=await env.AI.run("@cf/zai-org/glm-4.7-flash",{messages:[{role:"system",content:SYSTEM},...messages],max_tokens:400,temperature:0.25});
-   return new Response(JSON.stringify({answer:String(result.response||"Please try again.").slice(0,5000)}),{headers});
+   if(messages.some(m=>!m.content||m.content.length>700)||messages.reduce((n,m)=>n+m.content.length,0)>3600)return new Response(JSON.stringify({error:"Please shorten your message or conversation.",code:"MESSAGE_LIMIT"}),{status:400,headers});
+   if(messages[messages.length-1].role!=="user")return new Response(JSON.stringify({error:"The latest message must be from you.",code:"LATEST_MESSAGE_NOT_USER"}),{status:400,headers});
+   const ip=request.headers.get("CF-Connecting-IP")||"unknown";
+   if(env.PXS_CHAT_LIMITER?.limit){
+    const rate=await env.PXS_CHAT_LIMITER.limit({key:ip});
+    if(!rate.success)return new Response(JSON.stringify({error:"You're sending messages too quickly. Please wait a minute and try again.",code:"RATE_LIMITED"}),{status:429,headers:{...headers,"Retry-After":"60"}});
+   }
+   if(!env.AI?.run)return new Response(JSON.stringify({error:"The AI service is not connected to this Worker yet. Quick answers are still available.",code:"AI_BINDING_MISSING"}),{status:503,headers});
+   const result=await env.AI.run("@cf/zai-org/glm-4.7-flash",{messages:[{role:"system",content:SYSTEM},...messages],max_tokens:500,temperature:0.25});
+   const candidates=[
+    result?.response,
+    result?.output_text,
+    result?.choices?.[0]?.message?.content,
+    result?.result?.response,
+    Array.isArray(result?.content)?result.content.map(part=>part?.text||"").join(""):null,
+    typeof result==="string"?result:null
+   ];
+   const answer=String(candidates.find(value=>typeof value==="string"&&value.trim())||"").trim();
+   if(!answer){
+    console.error("PXS Guide AI returned an empty response",JSON.stringify({keys:result&&typeof result==="object"?Object.keys(result):[],model:"@cf/zai-org/glm-4.7-flash"}));
+    return new Response(JSON.stringify({error:"The AI model returned an empty reply. Please use a quick-answer topic or try again shortly.",code:"EMPTY_AI_RESPONSE"}),{status:502,headers});
+   }
+   return new Response(JSON.stringify({answer:answer.slice(0,5000)}),{headers});
   }catch(e){
    const message=String(e?.message||e||"");
-   if(/3036|account limited|daily free allocation|neurons/i.test(message))return new Response(JSON.stringify({error:"The free daily AI allowance has been reached. Quick PXS help is still available; live AI will be available again after the daily reset."}),{status:429,headers});
-   return new Response(JSON.stringify({error:"PXS Guide is temporarily unavailable. Please try again shortly."}),{status:503,headers});
+   console.error("PXS Guide AI request failed",JSON.stringify({name:e?.name||"Error",message:message.slice(0,500),model:"@cf/zai-org/glm-4.7-flash"}));
+   if(/3036|account limited|daily free allocation|neurons|quota exceeded|billing/i.test(message))return new Response(JSON.stringify({error:"The Cloudflare AI usage allowance is currently unavailable. Quick PXS answers are still available.",code:"AI_QUOTA"}),{status:429,headers:{...headers,"Retry-After":"3600"}});
+   if(/rate.?limit|too many requests|429/i.test(message))return new Response(JSON.stringify({error:"The AI service is temporarily rate-limited. Please wait a moment.",code:"AI_RATE_LIMIT"}),{status:429,headers:{...headers,"Retry-After":"60"}});
+   return new Response(JSON.stringify({error:"PXS Guide could not complete the live AI request. Quick answers are still available.",code:"AI_TEMPORARILY_UNAVAILABLE"}),{status:503,headers});
   }
  }
 };
