@@ -378,3 +378,8 @@ assert.ok(sidebarJs.includes("pxs-mobile-sidebar-open") && sidebarJs.includes("s
 assert.ok(mobileResponsiveCss.includes("Mobile WebView navigation drawer") && mobileResponsiveCss.includes("visibility:hidden") && mobileResponsiveCss.includes("body.pxs-mobile-sidebar-open .sidebar"), "mobile drawer is layered above content and hidden until requested");
 assert.ok(!mobileResponsiveCss.includes("\\n  .sidebar"), "mobile responsive CSS must not contain a literal escaped newline before sidebar rules");
 console.log("mobile WebView navigation checks passed: complete drawer access, backdrop, Escape close and valid responsive CSS");
+
+
+const mobileCacheWorker = await read("service-worker.js");
+assert.ok(mobileCacheWorker.includes('const CACHE_NAME = "pxs-shell-v29"') && mobileCacheWorker.includes('"/css/pxs-responsive-fix.css"'), "mobile navigation CSS receives a fresh PWA shell cache version");
+console.log("mobile PWA cache check passed: responsive navigation assets refresh for returning devices");
