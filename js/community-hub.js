@@ -53,7 +53,7 @@
         <div class="hub-post-foot"><span>${post.comments.length} ${post.comments.length === 1 ? "reply" : "replies"}</span>${post.user_id === session.user.id ? '<button type="button" class="hub-delete" data-delete-post="' + esc(post.id) + '">Remove your post</button>' : ""}${post.can_moderate ? '<button type="button" class="hub-delete" data-mod-inline data-target-type="post" data-target-id="' + esc(post.id) + '">Moderator remove</button>' : ""}</div>
         <div class="hub-like-row"><button type="button" class="hub-like ${post.liked_by_me ? "is-liked" : ""}" data-like-post="${esc(post.id)}" aria-pressed="${post.liked_by_me ? "true" : "false"}">${post.liked_by_me ? "♥ Liked" : "♡ Like"} <span>${Number(post.like_count||0)}</span></button></div>
         <div class="hub-comments">${post.comments.map(comment => `
-          <div class="hub-comment"><div class="hub-comment-head"><b>${esc(comment.member_name || "PXS Member")} <span class="hub-member-badge">${esc(comment.member_badge || "Copper")}</span></b><time>${esc(time(comment.created_at))}</time><button class="hub-report" type="button" data-report-type="comment" data-report-id="${esc(comment.id)}">Report</button>${comment.user_id === session.user.id ? '<button class="hub-delete" type="button" data-delete-comment="' + esc(comment.id) + '">Delete</button>' : ""}${post.can_moderate ? '<button class="hub-delete" type="button" data-mod-inline data-target-type="comment" data-target-id="' + esc(comment.id) + '">Remove</button>' : ""}</div><p>${esc(comment.body)}</p></div>
+          <div class="hub-comment" data-comment-id="${esc(comment.id)}"><div class="hub-comment-head"><b>${esc(comment.member_name || "PXS Member")} <span class="hub-member-badge">${esc(comment.member_badge || "Copper")}</span></b><time>${esc(time(comment.created_at))}</time><button type="button" class="hub-comment-like ${comment.liked_by_me ? "is-liked" : ""}" data-like-comment="${esc(comment.id)}" aria-pressed="${comment.liked_by_me ? "true" : "false"}">${comment.liked_by_me ? "♥" : "♡"} <span>${Number(comment.like_count||0)}</span></button><button class="hub-report" type="button" data-report-type="comment" data-report-id="${esc(comment.id)}">Report</button>${comment.user_id === session.user.id ? '<button class="hub-delete" type="button" data-delete-comment="' + esc(comment.id) + '">Delete</button>' : ""}${post.can_moderate ? '<button class="hub-delete" type="button" data-mod-inline data-target-type="comment" data-target-id="' + esc(comment.id) + '">Remove</button>' : ""}</div><p>${esc(comment.body)}</p></div>
         `).join("")}</div>
         <form class="hub-reply-form" data-reply-post="${esc(post.id)}"><label class="sr-only" for="reply-${esc(post.id)}">Write a reply</label><input id="reply-${esc(post.id)}" name="body" maxlength="1000" placeholder="Write a thoughtful reply…" required><button type="submit">Reply</button></form>
       </article>`).join("");
@@ -146,12 +146,18 @@
     const remove = event.target.closest("[data-delete-post]");
     const removeComment = event.target.closest("[data-delete-comment]");
     const like = event.target.closest("[data-like-post]");
+    const commentLike = event.target.closest("[data-like-comment]");
     const modInline = event.target.closest("[data-mod-inline]");
     const hide = event.target.closest("[data-mod-hide]");
     const deleteContent = event.target.closest("[data-mod-remove]");
     const dismiss = event.target.closest("[data-mod-dismiss]");
     try {
-      if (like) {
+      if (commentLike) {
+        const result = await api("toggle_comment_like",{comment_id:commentLike.dataset.likeComment});
+        commentLike.classList.toggle("is-liked",Boolean(result.liked));
+        commentLike.setAttribute("aria-pressed",result.liked ? "true" : "false");
+        commentLike.innerHTML = (result.liked ? "♥" : "♡") + " <span>" + Number(result.like_count||0) + "</span>";
+      } else if (like) {
         const result = await api("toggle_like",{post_id:like.dataset.likePost});
         const post = like.closest(".hub-post");
         like.classList.toggle("is-liked",Boolean(result.liked));
