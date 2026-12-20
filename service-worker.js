@@ -3,6 +3,7 @@ const CORE_FILES = [
   "/index.html",
   "/intro.html",
   "/dashboard.html",
+  "/ecosystem.html",
   "/member-profile.html",
   "/community.html",
   "/login.html",
