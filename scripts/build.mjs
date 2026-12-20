@@ -25,6 +25,13 @@ const publicFiles = [
   "academy.html",
   "manifest.webmanifest",
   "service-worker.js",
+  "robots.txt",
+  "sitemap.xml",
+  "404.html",
+  // knowledge.html, academy.html and whitepaper.html link to these two
+  // documents by absolute URL, so they must be published with the site.
+  "PAX_SILICA_WHITEPAPER.md",
+  "PXS_GUIDE_KNOWLEDGE.md",
   "css",
   "js",
   "assets",
@@ -50,6 +57,8 @@ const requiredOutputFiles = [
   "login.html",
   "manifest.webmanifest",
   "service-worker.js",
+  "PAX_SILICA_WHITEPAPER.md",
+  "PXS_GUIDE_KNOWLEDGE.md",
   "js/pwa.js",
   "js/pxs-ai-assistant.js",
   "js/pxs-official-news.js",
@@ -60,7 +69,12 @@ const requiredOutputFiles = [
   "js/community-contributions.js",
   "css/community-hub.css",
   "css/pwa.css",
-  "assets/icons/pxs-app-icon.svg"
+  "assets/icons/pxs-app-icon.svg",
+  "assets/icons/png/pxs-icon-180.png",
+  "assets/icons/png/pxs-icon-192.png",
+  "robots.txt",
+  "sitemap.xml",
+  "404.html"
 ];
 
 for (const name of requiredOutputFiles) {

@@ -5,7 +5,7 @@ This kit provides the reusable source assets for rebuilding the supplied PXS mob
 ## Included
 - `assets/logos/`: official PXS logo assets supplied by the project owner.
 - `assets/icons/`: locally authored SVG navigation/action icons.
-- `assets/pxs-mobile-concept-reference.png`: supplied visual reference board.
+- `docs/reference/pxs-mobile-concept-reference.png`: supplied visual reference board (kept in the repo, not published to the site).
 - `css/pxs-design-system.css`: mobile-first design tokens, cards, buttons, navigation, auth panel and responsive rules.
 - `components/brand.html`: reusable HTML brand lockup example.
 
@@ -35,7 +35,7 @@ This folder includes the original 29-file frontend source kit and a small additi
 - `css/pxs-addons.css` — additional component styles using the existing PXS navy, cyan and glass-panel design language.
 - `js/pxs-addons.js` — separate Mining, Nodes, Rewards, Wallet, Ecosystem, Analytics and Settings views, plus local preview dialogs for wallet connection, notifications and profile.
 - `login.html`, `css/auth-preview.css`, `js/auth-preview.js` — optional login, registration and password-reset UI preview.
-- `AUDIT-AND-CHANGES.md` — audit findings, change list and validation status.
+- `docs/history/AUDIT-AND-CHANGES.md` — audit findings, change list and validation status.
 
 ### How to preview
 1. Extract the ZIP.
@@ -50,7 +50,21 @@ This folder includes the original 29-file frontend source kit and a small additi
 - No transaction is sent, no account is created, no mining session runs, and no live token or network data is claimed.
 - Do not enter real passwords or wallet secrets in this frontend preview.
 
-\n## Intro gallery (new additive entry page)\n\n- `intro.html` — responsive PXS introduction and swipeable gallery.\n- `css/pxs-intro-gallery.css` and `js/pxs-intro-gallery.js` — isolated gallery styles and behavior; existing dashboard and login files are not modified.\n- `assets/intro-gallery/` — six supplied PXS ecosystem/mining visuals plus the supplied clean vertical blockchain world-map/crystal background.\n\n### Preview\n1. Extract the ZIP and run the folder with a local web server.\n2. Open `intro.html` to view the new intro gallery.\n3. Swipe or use the arrows/dots to move between slides. Tap an infographic (or its enlarge control) to open the full-resolution image. Use + / − / Reset to zoom into small text and scroll or swipe to pan; tap outside or press Escape to close.\n4. Select **Enter PXS** to continue to `login.html`, or **View overview** to open the existing dashboard.\n\nThe gallery remains an additive route. The prior dashboard entry page is preserved as `dashboard.html`; the new root `index.html` plays the cinematic video first and then opens `intro.html`.\n
+
+## Intro gallery (new additive entry page)
+
+- `intro.html` — responsive PXS introduction and swipeable gallery.
+- `css/pxs-intro-gallery.css` and `js/pxs-intro-gallery.js` — isolated gallery styles and behavior; existing dashboard and login files are not modified.
+- `assets/intro-gallery/` — six supplied PXS ecosystem/mining visuals plus the supplied clean vertical blockchain world-map/crystal background.
+
+### Preview
+1. Extract the ZIP and run the folder with a local web server.
+2. Open `intro.html` to view the new intro gallery.
+3. Swipe or use the arrows/dots to move between slides. Tap an infographic (or its enlarge control) to open the full-resolution image. Use + / − / Reset to zoom into small text and scroll or swipe to pan; tap outside or press Escape to close.
+4. Select **Enter PXS** to continue to `login.html`, or **View overview** to open the existing dashboard.
+
+The gallery remains an additive route. The prior dashboard entry page is preserved as `dashboard.html`; the new root `index.html` plays the cinematic video first and then opens `intro.html`.
+
 
 ## Cinematic entry sequence (2026-12-15)
 
@@ -81,14 +95,14 @@ This folder includes the original 29-file frontend source kit and a small additi
 
 ## Supabase hybrid participation foundation (v9)
 
-See `SUPABASE-SETUP.md` for the migration, auth configuration, Edge Function deployment and launch prerequisites. Supabase configuration is intentionally blank; no secrets are included. The reward policy defaults to disabled and zero rates. Participation credits remain off-chain and separate from PXS token distribution.
+See `docs/setup/SUPABASE-SETUP.md` for the migration, auth configuration, Edge Function deployment and launch prerequisites. Supabase configuration is intentionally blank; no secrets are included. The reward policy defaults to disabled and zero rates. Participation credits remain off-chain and separate from PXS token distribution.
 
 
 ## v10 — v5 reference integration
 - Added the supplied PAX SILICA concept whitepaper as `PAX_SILICA_WHITEPAPER.md` and a responsive `whitepaper.html` page linked from the Ecosystem view.
 - Kept the approved v9 frontend and hybrid participation architecture.
 - Did not merge the separate v5 standalone mining UI, localStorage PXS reward logic, alternate Supabase schema, Cloudflare proxy, or sample Merkle airdrop contract because they are not production-safe integrations and do not match the approved architecture.
-- See `V5-REFERENCE-REVIEW.md` for the source review and remaining work.
+- See `docs/history/V5-REFERENCE-REVIEW.md` for the source review and remaining work.
 
 
 ## Supabase A/B integration + Cloudflare Pages

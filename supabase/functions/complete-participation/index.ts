@@ -2,7 +2,7 @@ import { createClient } from "npm:@supabase/supabase-js@2.120.1";
 function corsHeaders(req: Request) {
   const origin = req.headers.get("Origin") ?? "";
   const configured = (Deno.env.get("PXS_ALLOWED_ORIGINS") ?? "").split(",").map(v => v.trim()).filter(Boolean);
-  const allowed = configured.includes(origin) || /^https:\/\/(?:[a-z0-9-]+\.)*pages\.dev$/i.test(origin) || ["http://localhost:3000", "http://127.0.0.1:3000", "http://localhost:5173", "http://127.0.0.1:5173", "http://localhost:8788", "http://127.0.0.1:8788"].includes(origin);
+  const allowed = configured.includes(origin) || /^https:\/\/(?:[a-z0-9-]+\.)?pxs-innovation-frontend-git\.pages\.dev$/i.test(origin) || ["http://localhost:3000", "http://127.0.0.1:3000", "http://localhost:5173", "http://127.0.0.1:5173", "http://localhost:8788", "http://127.0.0.1:8788"].includes(origin);
   return { "Access-Control-Allow-Origin": allowed ? origin : "null", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS", "Vary": "Origin" };
 }
 Deno.serve(async (req: Request) => {

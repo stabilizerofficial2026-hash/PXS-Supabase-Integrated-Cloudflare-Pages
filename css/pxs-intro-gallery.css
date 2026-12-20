@@ -2,7 +2,7 @@
 :root{color-scheme:dark;--ink:#eaf7ff;--muted:#b7cce0;--cyan:#37d7ff;--gold:#e8c879}
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#031022;color:var(--ink);font-family:'DM Sans',sans-serif}
 body.pxs-intro{min-height:100svh;position:relative;isolation:isolate;overflow-x:hidden}
-.pxs-intro__backdrop{position:fixed;inset:0;z-index:-2;background:url('../assets/intro-gallery/gallery-background-world-map-crystals.png') center 48%/cover no-repeat;transform:scale(1.025)}
+.pxs-intro__backdrop{position:fixed;inset:0;z-index:-2;background:url('../assets/backgrounds/pxs-world-crystals.png') center 48%/cover no-repeat;transform:scale(1.025)}
 .pxs-intro__shade{position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(1,9,25,.78),rgba(2,15,37,.75) 40%,rgba(1,8,23,.88)),radial-gradient(ellipse at 50% 48%,rgba(0,117,255,.19),transparent 65%);backdrop-filter:saturate(1.08)}
 .pxs-intro__topbar{width:min(1440px,100%);margin:auto;padding:clamp(16px,3vw,30px) clamp(16px,4vw,52px);display:flex;align-items:center;justify-content:space-between}
 .pxs-intro__brand{display:flex;align-items:center;gap:11px;color:#fff;text-decoration:none}.pxs-intro__brand img{width:42px;height:42px;object-fit:contain;filter:drop-shadow(0 0 12px #087cff88)}.pxs-intro__brand span{display:grid;gap:1px}.pxs-intro__brand strong{font:700 21px 'Space Grotesk',sans-serif;letter-spacing:.12em}.pxs-intro__brand small{font-size:9px;letter-spacing:.2em;color:#b7d9f7}
