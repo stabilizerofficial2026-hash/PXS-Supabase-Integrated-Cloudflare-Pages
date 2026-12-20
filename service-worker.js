@@ -1,8 +1,9 @@
-const CACHE_NAME = "pxs-shell-v16";
+const CACHE_NAME = "pxs-shell-v17";
 const CORE_FILES = [
   "/index.html",
   "/intro.html",
   "/dashboard.html",
+  "/member-profile.html",
   "/community.html",
   "/login.html",
   "/whitepaper.html",
@@ -15,6 +16,7 @@ const CORE_FILES = [
   "/css/pxs-intro-gallery.css",
   "/css/pxs-design-system.css",
   "/css/app.css",
+  "/css/member-profile.css",
   "/css/pxs-addons.css",
   "/css/pxs-responsive-fix.css",
   "/css/community-hub.css",
@@ -27,6 +29,7 @@ const CORE_FILES = [
   "/js/app.js",
   "/js/pxs-config.js",
   "/js/pxs-auth.js",
+  "/js/member-profile.js",
   "/js/community-hub.js",
   "/js/pxs-dashboard.js",
   "/js/pxs-pow-worker.js",
