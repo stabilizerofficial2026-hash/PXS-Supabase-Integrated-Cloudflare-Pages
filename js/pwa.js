@@ -8,7 +8,7 @@
   const installButton = document.createElement("button");
   installButton.type = "button";
   installButton.className = "pxs-install-button";
-  installButton.textContent = "Install PXS app";
+  installButton.textContent = "Install PXS App";
   installButton.setAttribute("aria-label", "Install PXS Innovation app");
   installButton.hidden = isStandalone();
 
@@ -30,7 +30,20 @@
 
   document.addEventListener("DOMContentLoaded", () => {
     if (isStandalone()) return;
-    document.body.append(installButton, help);
+    const sidebarScroll = document.querySelector("#pxsSidebar .sidebar-scroll");
+    if (sidebarScroll) {
+      installButton.classList.add("pxs-install-nav-button", "side-link");
+      installButton.setAttribute("data-pxs-install-nav", "true");
+      const marker = document.createElement("span");
+      marker.className = "pxs-install-nav-icon";
+      marker.setAttribute("aria-hidden", "true");
+      marker.textContent = "⇧";
+      installButton.prepend(marker);
+      sidebarScroll.prepend(installButton);
+      document.body.append(help);
+    } else {
+      document.body.append(installButton, help);
+    }
     help.querySelector(".pxs-install-help__close").addEventListener("click", () => { help.hidden = true; });
     installButton.addEventListener("click", async () => {
       if (window.__pxsInstallPrompt) {
