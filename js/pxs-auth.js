@@ -16,7 +16,7 @@
   window.PXSAuth = {
     configured: true,
     client,
-    async submit({ mode, email, password, fullName, captchaToken }) {
+    async submit({ mode, email, password, fullName }) {
       if (mode === 'register') {
         // Registration must never inherit the currently signed-in owner's session.
         // Supabase signUp may return no new session when email confirmation is enabled;
@@ -33,8 +33,7 @@
           email, password,
           options: {
             data: { full_name: fullName, referral_code: referralCode || null },
-            emailRedirectTo: `${location.origin}/login.html`,
-            captchaToken
+            emailRedirectTo: `${location.origin}/login.html`
           }
         });
         if (error) throw error;
@@ -42,12 +41,11 @@
         return { message: data.session
           ? 'Account created. You are signed in.'
           : 'If this address can be registered, check your inbox for a confirmation email. If you already have an account, log in or use Forgot password.',
-          redirect: Boolean(data.session) };
+          redirect: Boolean(data.session), needsEmailConfirmation: !data.session };
       }
       if (mode === 'forgot') {
         const { error } = await client.auth.resetPasswordForEmail(email, {
-          redirectTo: `${location.origin}${location.pathname.replace(/login\.html$/, 'login.html')}`,
-          captchaToken
+          redirectTo: `${location.origin}${location.pathname.replace(/login\.html$/, 'login.html')}`
         });
         if (error) throw error;
         return { message: 'If the address is registered, a password reset email has been sent.' };
@@ -57,7 +55,7 @@
         if (error) throw error;
         return { message: 'Password updated. You can now sign in.', redirect: false };
       }
-      const { error } = await client.auth.signInWithPassword({ email, password, options: { captchaToken } });
+      const { error } = await client.auth.signInWithPassword({ email, password });
       if (error) throw error;
       return { message: 'Signed in. Opening your PXS dashboard.', redirect: true };
     },

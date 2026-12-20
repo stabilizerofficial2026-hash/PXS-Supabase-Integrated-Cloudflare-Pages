@@ -18,13 +18,8 @@
   const remember = document.querySelector('.pxs-remember');
   const forgot = document.querySelector('.pxs-link-btn[data-auth-mode="forgot"]');
   const tabs = document.querySelector('.pxs-auth-tabs');
-  const captchaBox = document.getElementById('authTurnstile');
-  const captchaScript = document.getElementById('pxsTurnstileScript');
-  const captchaSiteKey = window.PXS_SUPABASE_CONFIG?.captchaSiteKey;
-  let captchaToken = null;
-  let captchaWidgetId = null;
-  let captchaReady = false;
-  let captchaLoadError = false;
+  const emailConfirmDialog = document.getElementById('emailConfirmDialog');
+  const emailConfirmClose = document.getElementById('emailConfirmClose');
   let mode = 'login';
 
   function setMode(next) {
@@ -45,7 +40,6 @@
     termsField.hidden = mode !== 'register';
     passwordHint.hidden = !['register', 'update'].includes(mode);
     passwordLabel.hidden = mode === 'forgot';
-    captchaBox.hidden = mode === 'update';
     remember.hidden = mode !== 'login';
     forgot.hidden = mode !== 'login';
     name.required = mode === 'register';
@@ -159,23 +153,6 @@
       message.classList.add('is-warning');
       return;
     }
-    // Read the token from Turnstile at submit time as well as from its callback.
-    // This avoids a stale local callback state blocking a completed challenge.
-    if (mode !== 'update' && captchaWidgetId !== null && window.turnstile) {
-      try {
-        const liveToken = window.turnstile.getResponse(captchaWidgetId);
-        if (liveToken) captchaToken = liveToken;
-      } catch (_) {}
-    }
-    if (mode !== 'update' && (!captchaReady || captchaWidgetId === null || !captchaToken)) {
-      message.textContent = captchaLoadError
-        ? 'Cloudflare verification could not load. Please open this page in Chrome or another full browser, then refresh.'
-        : !captchaReady || captchaWidgetId === null
-          ? 'Cloudflare security check is still loading. Wait a few seconds and refresh if it does not appear.'
-          : 'Please complete the Cloudflare checkbox/challenge and wait for its verified checkmark before signing in.';
-      message.classList.add('is-warning');
-      return;
-    }
     submit.disabled = true;
     submit.textContent = 'Please wait…';
     message.classList.remove('is-warning');
@@ -184,76 +161,20 @@
         mode,
         email: document.getElementById('authEmail').value.trim(),
         password: password.value,
-        fullName: name.value.trim(),
-        captchaToken
+        fullName: name.value.trim()
       });
       message.textContent = result.message;
+      if (result.needsEmailConfirmation && emailConfirmDialog?.showModal) emailConfirmDialog.showModal();
       if (result.redirect) setTimeout(() => { location.href = 'dashboard.html'; }, 900);
     } catch (error) {
       message.textContent = authErrorMessage(error);
       message.classList.add('is-warning');
     } finally {
-      if (mode !== 'update' && captchaWidgetId !== null && window.turnstile) {
-        try { window.turnstile.reset(captchaWidgetId); } catch (_) {}
-        captchaToken = null;
-      }
       submit.disabled = false;
       submit.textContent = mode === 'register' ? 'Create Account' : mode === 'forgot' ? 'Request reset' : mode === 'update' ? 'Update Password' : 'Log In';
     }
   });
-  function initPxsTurnstile() {
-    if (!captchaBox || !captchaSiteKey || captchaWidgetId !== null) return;
-    if (!window.turnstile || typeof window.turnstile.render !== 'function') return;
-    try {
-      captchaWidgetId = window.turnstile.render(captchaBox, {
-        sitekey: captchaSiteKey,
-        action: 'pxs_auth',
-        retry: 'auto',
-        'refresh-expired': 'auto',
-        'refresh-timeout': 'auto',
-        callback: token => {
-          captchaToken = token;
-          captchaReady = Boolean(token);
-          captchaLoadError = false;
-          message.textContent = 'Cloudflare verification completed. You can now sign in.';
-          message.classList.remove('is-warning');
-        },
-        'expired-callback': () => {
-          captchaToken = null;
-          captchaReady = true;
-          message.textContent = 'Cloudflare verification expired. Please complete the check again.';
-        },
-        'error-callback': code => {
-          captchaToken = null;
-          captchaReady = false;
-          captchaLoadError = true;
-          console.error('[PXS Auth] Turnstile challenge error:', code);
-          message.textContent = 'Cloudflare security check encountered a browser or network error. Refresh the page or open it in Chrome.';
-          message.classList.add('is-warning');
-        }
-      });
-      captchaReady = captchaWidgetId !== undefined && captchaWidgetId !== null;
-      captchaLoadError = false;
-    } catch (error) {
-      captchaWidgetId = null;
-      captchaReady = false;
-      captchaLoadError = true;
-      console.error('[PXS Auth] Turnstile initialization failed:', error);
-      message.textContent = 'Cloudflare security check could not initialize. Refresh the page or open it in Chrome.';
-      message.classList.add('is-warning');
-    }
-  }
-  // Cloudflare's explicit onload callback is the primary initialization path.
-  // The load-event and immediate checks cover cached scripts and browser timing races.
-  window.onPxsTurnstileLoad = initPxsTurnstile;
-  captchaScript?.addEventListener('error', () => {
-    captchaLoadError = true;
-    captchaReady = false;
-    message.textContent = 'Cloudflare security check could not load. Check your connection or open this page in Chrome.';
-    message.classList.add('is-warning');
-  }, { once: true });
-  captchaScript?.addEventListener('load', initPxsTurnstile, { once: true });
-  if (window.turnstile) initPxsTurnstile();
+  emailConfirmClose?.addEventListener('click', () => emailConfirmDialog?.close());
 
   setMode('login');
   window.addEventListener('pxs-password-recovery', () => setMode('update'));

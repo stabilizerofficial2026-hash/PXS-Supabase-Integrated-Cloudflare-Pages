@@ -51,13 +51,13 @@
           <span class="pxs-password-wrap"><input class="pxs-input" id="authConfirm" name="confirm" type="password" autocomplete="new-password" placeholder="Re-enter your password"><button class="pxs-eye" type="button" data-toggle-password="authConfirm" aria-label="Show confirmation password" aria-pressed="false">◉</button></span>
         </label>
         <label class="pxs-terms" id="termsField" hidden><input type="checkbox" id="acceptTerms"><span>I agree to the PXS account terms and privacy notice.</span></label>
-        <div id="authTurnstile" class="pxs-turnstile" aria-label="Security verification"></div>
         <div class="pxs-auth-links"><label class="pxs-remember"><input type="checkbox" id="rememberMe"> Remember me</label><button type="button" class="pxs-link-btn" data-auth-mode="forgot">Forgot password?</button></div>
         <button class="pxs-button pxs-button--primary pxs-auth-submit" type="submit" id="authSubmit">Log In</button>
       </form>
       <div class="pxs-auth-or"><span></span>Or continue with<span></span></div>
       <div class="pxs-auth-providers"><button type="button" data-oauth-provider="google">Continue with Google</button><button type="button" data-oauth-provider="apple">Continue with Apple</button></div>
       <p class="pxs-auth-switch" id="authSwitchText">Don't have an account? <button type="button" data-auth-mode="register">Register</button></p>
+      <dialog class="pxs-email-confirm-dialog" id="emailConfirmDialog" aria-labelledby="emailConfirmTitle"><div class="pxs-email-confirm-content"><div class="pxs-email-confirm-icon" aria-hidden="true">✉</div><h2 id="emailConfirmTitle">Check your email</h2><p>If this email can be registered, a verification link will be sent. Please check your inbox and spam folder, then verify your email before logging in.</p><button class="pxs-button pxs-button--primary" type="button" id="emailConfirmClose">Got it</button></div></dialog>
       <p class="pxs-auth-disclaimer" id="authMessage" role="status" aria-live="polite">Connecting to secure Supabase authentication…</p>
       <a class="pxs-back-link" href="dashboard.html">← Back to PXS overview</a>
     </section>
@@ -65,7 +65,6 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
   <script src="js/pxs-config.js"></script>
   <script src="js/pxs-auth.js"></script>
-  <script id="pxsTurnstileScript" src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onPxsTurnstileLoad&render=explicit" defer></script>
   <script src="js/auth-preview.js"></script>
   <script src="/js/pwa.js"></script>
 <script src="/js/pxs-ai-assistant.js" defer></script>
