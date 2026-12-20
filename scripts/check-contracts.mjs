@@ -403,10 +403,10 @@ assert.ok(productivity.includes("Notification.permission"), "notification permis
 assert.ok(productivity.includes("localStorage"), "notification preferences persist locally");
 assert.ok(serviceWorkerSource.includes("/js/pxs-productivity.js"), "PWA precaches productivity controls");
 assert.ok(serviceWorkerSource.includes("pxs-shell-v31"), "PWA shell cache is bumped for productivity controls");
-const communityApi = await read("supabase/functions/pxs-community-api/index.ts");
-assert.ok(communityApi.includes("communityTextIssue"), "community post and reply content is validated server-side");
-assert.ok(communityApi.includes("COMMUNITY_CONTENT_POLICY"), "unsafe community content receives a policy response");
-assert.ok(communityApi.includes("Links and external addresses are disabled"), "unapproved external links are blocked");
+const communityApiSource = await read("supabase/functions/pxs-community-api/index.ts");
+assert.ok(communityApiSource.includes("communityTextIssue"), "community post and reply content is validated server-side");
+assert.ok(communityApiSource.includes("COMMUNITY_CONTENT_POLICY"), "unsafe community content receives a policy response");
+assert.ok(communityApiSource.includes("Links and external addresses are disabled"), "unapproved external links are blocked");
 const communityHub = await read("js/community-hub.js");
 assert.ok(communityHub.includes("PXSNotify"), "new community posts can trigger opted-in notifications");
 console.log("productivity, timezone, notification, PWA and community safety checks passed");
