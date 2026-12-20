@@ -423,6 +423,7 @@ assert.ok(communityPageHtml.includes("/js/pxs-productivity.js"), "community page
 assert.ok(productivity.includes("America/New_York"), "live clock uses explicit US Eastern timezone");
 assert.ok(productivity.includes("Notification.permission"), "notification permission is opt-in");
 assert.ok(productivity.includes("localStorage"), "notification preferences persist locally");
+assert.ok(productivity.includes('const REMINDER_KEY="pxs-productivity-last-reminder-day-v1"') && productivity.includes("localStorage.setItem(REMINDER_KEY,day)"), "daily reminders persist their last-sent day across app reloads");
 assert.ok(serviceWorkerSource.includes("/js/pxs-productivity.js"), "PWA precaches productivity controls");
 assert.ok(serviceWorkerSource.includes("pxs-shell-v44"), "PWA shell cache is bumped for productivity controls");
 const communityApiSource = await read("supabase/functions/pxs-community-api/index.ts");
