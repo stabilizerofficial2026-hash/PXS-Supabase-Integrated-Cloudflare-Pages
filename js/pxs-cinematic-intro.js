@@ -4,66 +4,41 @@
   const video = document.getElementById('pxsIntroVideo');
   const loading = document.getElementById('pxsLoading');
   let advanced = false;
-  let watchdog = null;
-  let durationFallback = null;
-
-  function clearTimers() {
-    if (watchdog) window.clearTimeout(watchdog);
-    if (durationFallback) window.clearTimeout(durationFallback);
-    watchdog = null;
-    durationFallback = null;
-  }
+  let transitionTimer = null;
 
   function continueToGallery() {
     if (advanced) return;
     advanced = true;
-    clearTimers();
     if (loading) loading.hidden = true;
     if (stage) stage.classList.add('is-leaving');
-    window.setTimeout(() => window.location.replace('intro.html'), 850);
-  }
-
-  function showBuffering() {
-    if (advanced) return;
-    if (loading) {
-      loading.textContent = 'PREPARING YOUR PXS EXPERIENCE…';
-      loading.hidden = false;
-    }
-    if (watchdog) window.clearTimeout(watchdog);
-    // Do not leave visitors on a stalled video indefinitely.
-    watchdog = window.setTimeout(continueToGallery, 20000);
+    // Let the cinematic fade complete before changing pages.
+    window.setTimeout(() => window.location.replace('intro.html'), 1400);
   }
 
   video.addEventListener('playing', () => {
-    if (watchdog) window.clearTimeout(watchdog);
-    watchdog = null;
     if (loading) loading.hidden = true;
   });
-  video.addEventListener('waiting', showBuffering);
-  video.addEventListener('stalled', showBuffering);
+  video.addEventListener('canplay', () => {
+    if (loading) loading.hidden = true;
+  });
   video.addEventListener('ended', continueToGallery);
   video.addEventListener('error', continueToGallery);
 
+  // Muted inline autoplay is the most compatible automatic playback mode on mobile.
   video.muted = true;
   video.playsInline = true;
-  video.preload = 'metadata';
+  const attempt = video.play();
+  if (attempt && typeof attempt.catch === 'function') {
+    attempt.catch(() => {
+      // No manual play prompt: show the poster briefly, then continue automatically.
+      transitionTimer = window.setTimeout(continueToGallery, 1800);
+    });
+  }
 
-  // Start playback once, after the document's first paint. The old markup
-  // combined HTML autoplay, an eager full-video preload and a second play()
-  // call, causing unnecessary work on mobile connections.
-  window.requestAnimationFrame(() => {
-    const attempt = video.play();
-    if (attempt && typeof attempt.catch === 'function') {
-      attempt.catch(() => {
-        showBuffering();
-        watchdog = window.setTimeout(continueToGallery, 1800);
-      });
-    }
-  });
-
+  // Avoid trapping visitors on the intro if a browser never fires `ended`.
   video.addEventListener('loadedmetadata', () => {
     if (Number.isFinite(video.duration) && video.duration > 0) {
-      durationFallback = window.setTimeout(continueToGallery, (video.duration + 22) * 1000);
+      transitionTimer = window.setTimeout(continueToGallery, (video.duration + 8) * 1000);
     }
   }, { once: true });
 

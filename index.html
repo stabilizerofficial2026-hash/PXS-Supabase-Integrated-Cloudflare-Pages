@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#020a18">
   <meta name="description" content="PXS Innovation Token — Pax Silica.">
   <title>PXS Innovation Token | Welcome</title>
+  <link rel="preload" as="video" href="assets/video/pxs-cinematic-intro.mp4" type="video/mp4">
   <link rel="stylesheet" href="css/pxs-cinematic-intro.css">
 
   <link rel="manifest" href="/manifest.webmanifest">
@@ -20,7 +21,8 @@
   <main class="pxs-splash__stage" aria-label="PXS cinematic introduction">
     <div class="pxs-splash__glow" aria-hidden="true"></div>
     <video id="pxsIntroVideo" class="pxs-splash__video"
-      muted playsinline preload="metadata" disablepictureinpicture
+      autoplay muted playsinline preload="auto"
+      poster="assets/video/pxs-cinematic-intro-poster.jpg"
       aria-label="PXS Innovation Token cinematic logo introduction">
       <source src="assets/video/pxs-cinematic-intro.mp4" type="video/mp4">
     </video>
