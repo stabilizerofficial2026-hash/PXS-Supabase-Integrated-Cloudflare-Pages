@@ -10,8 +10,8 @@ function allowed(o:string|null){if(!o)return true;if(origins.includes(o))return 
 function cors(o:string|null):HeadersInit{const h:Record<string,string>={"Access-Control-Allow-Headers":"authorization, apikey, content-type, x-client-info","Access-Control-Allow-Methods":"POST, OPTIONS","Vary":"Origin"};if(o&&allowed(o))h["Access-Control-Allow-Origin"]=o;return h;}
 function out(v:unknown,s=200,o:string|null=null){return new Response(JSON.stringify(v),{status:s,headers:{...cors(o),"Content-Type":"application/json","Cache-Control":"no-store"}});}
 const COMMUNITY_BLOCK_PATTERNS:RegExp[]=[
- /\b(?:porn|porno|pornography|xxx|nudes?|onlyfans|blowjob|handjob|dildo|vibrator|orgasm|masturbat(?:e|ion)|sext(?:ing)?)\b/i,
- /\b(?:fuck(?:er|ing)?|motherfucker|bitch(?:es)?|cunt|whore|slut|bastard|asshole|dickhead|retard(?:ed)?)\b/i,
+ /\b(?:porn|porno|pornography|sexual|sexually|xxx|nudes?|onlyfans|blowjob|handjob|dildo|vibrator|orgasm|masturbat(?:e|ion)|sext(?:ing)?)\b/i,
+ /\b(?:fuck(?:er|ing)?|motherfucker|bitch(?:es)?|cunt|whore|slut|bastard|asshole|dickhead|idiot|moron|dumbass|retard(?:ed)?)\b/i,
  /\b(?:kill you|i will hurt you|i will find you|rape you|beat you up|death threat|go die)\b/i
 ];
 function communityTextIssue(value:string):string|null{
