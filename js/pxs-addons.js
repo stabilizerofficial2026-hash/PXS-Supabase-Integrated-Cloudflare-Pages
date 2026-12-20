@@ -370,6 +370,24 @@
       case 'participation-start': window.PXSApp?.startParticipation(); break;
       case 'participation-complete': window.PXSApp?.completeParticipation(); break;
       case 'task-submit': window.PXSApp?.submitTask(actionEl?.dataset.taskCode, actionEl); break;
+      case 'admin-badge-save': {
+        const card = actionEl?.closest('[data-member-id]');
+        const id = actionEl?.dataset.memberId;
+        const badge = card?.querySelector('[data-member-badge]')?.value;
+        const reason = card?.querySelector('[data-member-reason]')?.value?.trim() || '';
+        if (!id || !['Copper','Bronze','Silver','Gold','Diamond'].includes(badge) || !window.PXSApp?.isAdmin?.()) break;
+        if (reason.length < 5 || reason.length > 500) { window.notify?.('Enter a badge decision reason between 5 and 500 characters.'); card?.querySelector('[data-member-reason]')?.focus(); break; }
+        actionEl.disabled = true; actionEl.textContent = 'Saving…';
+        window.PXSApp.adminSetMemberBadge(id, badge, reason).then(async () => {
+          if (card?.querySelector('[data-member-reason]')) card.querySelector('[data-member-reason]').value = '';
+          await window.PXSApp.adminRefresh();
+          window.notify?.('Member badge updated and audit record saved.');
+        }).catch(error => {
+          if (actionEl?.isConnected) { actionEl.disabled = false; actionEl.textContent = 'Save badge'; }
+          window.notify?.('Badge update failed: ' + (error?.message || 'Administration service error'));
+        });
+        break;
+      }
       case 'admin-task-review': {
         const id = actionEl?.dataset.submissionId;
         const status = actionEl?.dataset.reviewStatus;
