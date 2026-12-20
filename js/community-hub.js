@@ -84,8 +84,10 @@
   }
   async function loadModeration() {
     const panel = $("#communityModeration");
+    const generation = identityGeneration;
     try {
       const data = await api("admin_reports");
+      if (generation !== identityGeneration) return;
       panel.hidden = false;
       const reports = data.reports || [];
       $("#communityReports").innerHTML = reports.length ? reports.map(report => `
@@ -99,7 +101,7 @@
           </div>
         </article>`).join("") : '<div class="hub-empty"><b>No open reports</b><span>Reported content will appear here for review.</span></div>';
     } catch (error) {
-      if (!/administrator|access is required/i.test(error.message)) status(error.message, "error");
+      if (generation === identityGeneration && !/administrator|access is required/i.test(error.message)) status(error.message, "error");
     }
   }
   async function submitPost(form) {
