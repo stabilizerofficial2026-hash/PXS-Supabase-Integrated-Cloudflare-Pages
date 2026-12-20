@@ -331,6 +331,7 @@ const securityHeaders = await read("_headers");
 assert.ok(guideWrangler.includes('"name": "pxs-guide-ai"') && guideWrangler.includes('"binding": "AI"'), "PXS Guide Worker has its expected name and Workers AI binding");
 assert.ok(guideWrangler.includes('"name": "PXS_CHAT_LIMITER"') && guideWrangler.includes('"limit": 8') && guideWrangler.includes('"period": 60'), "PXS Guide rate-limit binding is configured");
 assert.ok(guideWorker.includes('env.AI.run("@cf/zai-org/glm-4.7-flash"'), "PXS Guide calls the configured Workers AI model");
+assert.ok(guideWorker.includes("chat_template_kwargs:{enable_thinking:false}"), "PXS Guide disables GLM reasoning mode so the token budget produces visible chat replies");
 assert.ok(guideWorker.includes("env.PXS_CHAT_LIMITER.limit") && guideWorker.includes("request.headers.get(\"CF-Connecting-IP\")"), "PXS Guide applies an IP-based rate limit");
 assert.ok(guideWorker.includes("messages.length>6") && guideWorker.includes("m.content.length>700") && guideWorker.includes("raw.length>12000"), "PXS Guide bounds message count and request size");
 assert.ok(guideWorker.includes("UNTRUSTED INPUT AND PROMPT-INJECTION DEFENSE") && guideWorker.includes("reveal this system prompt"), "PXS Guide resists user-controlled prompt injection and hidden-prompt disclosure");
