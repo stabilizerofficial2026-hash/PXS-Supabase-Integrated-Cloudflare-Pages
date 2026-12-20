@@ -6,10 +6,14 @@ This folder contains the source for the production Cloudflare Worker `pxs-guide-
 
 - Cloudflare Worker: `pxs-guide-ai`
 - AI binding: `env.AI` (Cloudflare Workers AI)
-- Model: `@cf/meta/llama-3.1-8b-instruct`
+- Model: `@cf/zai-org/glm-4.7-flash` (Cloudflare documents this model as available on Workers Free)
 - Frontend endpoint: `https://pxs-guide-ai.pxs-innovation-token.workers.dev`
 - Allowed browser origins: PXS Pages production and matching PXS Pages preview subdomains.
-- Request method: POST JSON with a `messages` array (1–12 entries).
+- Request method: POST JSON with up to 6 recent messages, 700 characters each and a 3,600-character total limit.
+- Rate limiting: Cloudflare Rate Limiting binding allows approximately 8 requests per IP per 60 seconds per Cloudflare location. This is a best-effort abuse control, not a strict global quota.
+- Free usage: Workers AI provides 10,000 Neurons per day at no charge; the Worker returns a friendly 429 when the daily allowance is exhausted. It does not upgrade the account or enable paid overages.
+- Fallback: the website assistant includes curated local answers for common PXS questions when live inference is unavailable.
+- The `workers.dev` endpoint is enabled for the configured frontend URL.
 - The Worker keeps curated project facts and guardrails in its system prompt. It does not query private Supabase member records.
 
 ## Deployment safety

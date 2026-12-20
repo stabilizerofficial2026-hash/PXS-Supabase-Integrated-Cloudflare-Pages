@@ -3,18 +3,30 @@ export default {
  async fetch(request, env) {
   const origin=request.headers.get("Origin")||"";
   const allowed=/^https:\/\/[a-z0-9-]+\.pxs-innovation-frontend-git\.pages\.dev$/.test(origin)||origin==="https://pxs-innovation-frontend-git.pages.dev";
-  const headers={"Content-Type":"application/json; charset=utf-8","Vary":"Origin"};
+  const headers={"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","Vary":"Origin"};
   if(allowed)headers["Access-Control-Allow-Origin"]=origin;
   if(request.method==="OPTIONS")return new Response(null,{status:204,headers:{...headers,"Access-Control-Allow-Methods":"POST, OPTIONS","Access-Control-Allow-Headers":"Content-Type","Access-Control-Max-Age":"86400"}});
   if(request.method!=="POST")return new Response(JSON.stringify({error:"Use POST"}),{status:405,headers});
   if(!allowed)return new Response(JSON.stringify({error:"Origin not allowed"}),{status:403,headers});
+  if(Number(request.headers.get("Content-Length")||0)>12000)return new Response(JSON.stringify({error:"Message is too large. Please shorten it."}),{status:413,headers});
   try{
-   const body=await request.json();
-   if(!Array.isArray(body.messages)||body.messages.length<1||body.messages.length>12)return new Response(JSON.stringify({error:"Send 1–12 messages."}),{status:400,headers});
-   const messages=body.messages.map(m=>({role:m.role==="assistant"?"assistant":"user",content:String(m.content||"").slice(0,1200)}));
-   if(messages.some(m=>!m.content.trim()))return new Response(JSON.stringify({error:"Empty message"}),{status:400,headers});
-   const result=await env.AI.run("@cf/meta/llama-3.1-8b-instruct",{messages:[{role:"system",content:SYSTEM},...messages],max_tokens:700,temperature:0.25});
-   return new Response(JSON.stringify({answer:result.response||"Please try again."}),{headers});
-  }catch(e){return new Response(JSON.stringify({error:"PXS Guide is temporarily unavailable. Please try again shortly."}),{status:502,headers});}
+   const ip=request.headers.get("CF-Connecting-IP")||"unknown";
+   const rate=await env.PXS_CHAT_LIMITER.limit({key:ip});
+   if(!rate.success)return new Response(JSON.stringify({error:"You're sending messages too quickly. Please wait a minute and try again."}),{status:429,headers:{...headers,"Retry-After":"60"}});
+   if(!request.headers.get("Content-Type")?.toLowerCase().includes("application/json"))return new Response(JSON.stringify({error:"Send a JSON request."}),{status:415,headers});
+   const raw=await request.text();
+   if(raw.length>12000)return new Response(JSON.stringify({error:"Message is too large. Please shorten it."}),{status:413,headers});
+   const body=JSON.parse(raw);
+   if(!Array.isArray(body.messages)||body.messages.length<1||body.messages.length>6)return new Response(JSON.stringify({error:"Send up to 6 recent messages."}),{status:400,headers});
+   const messages=body.messages.map(m=>({role:m.role==="assistant"?"assistant":"user",content:String(m.content||"").trim()}));
+   if(messages.some(m=>!m.content||m.content.length>700)||messages.reduce((n,m)=>n+m.content.length,0)>3600)return new Response(JSON.stringify({error:"Please shorten your message or conversation."}),{status:400,headers});
+   if(messages[messages.length-1].role!=="user")return new Response(JSON.stringify({error:"The latest message must be from you."}),{status:400,headers});
+   const result=await env.AI.run("@cf/zai-org/glm-4.7-flash",{messages:[{role:"system",content:SYSTEM},...messages],max_tokens:400,temperature:0.25});
+   return new Response(JSON.stringify({answer:String(result.response||"Please try again.").slice(0,5000)}),{headers});
+  }catch(e){
+   const message=String(e?.message||e||"");
+   if(/3036|account limited|daily free allocation|neurons/i.test(message))return new Response(JSON.stringify({error:"The free daily AI allowance has been reached. Quick PXS help is still available; live AI will be available again after the daily reset."}),{status:429,headers});
+   return new Response(JSON.stringify({error:"PXS Guide is temporarily unavailable. Please try again shortly."}),{status:503,headers});
+  }
  }
 };
