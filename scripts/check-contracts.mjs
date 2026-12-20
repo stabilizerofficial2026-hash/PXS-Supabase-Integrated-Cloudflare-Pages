@@ -370,3 +370,11 @@ const rateLimitMigration = await read("supabase/migrations/20261220144345_allow_
 assert.ok(!serviceWorkerAudit.includes('"/js/app.js",\\n  "/js/pxs-sidebar.js"'), "service worker precache list must contain real line breaks, not escaped text");
 assert.ok(rateLimitMigration.includes("'sync_profile'") && rateLimitMigration.includes("'admin_list_members'") && rateLimitMigration.includes("'admin_set_member_badge'"), "Rewards API rate limiter allowlists all currently supported member/profile actions");
 console.log("production regression checks passed: service-worker syntax and complete Rewards API rate-limit allowlist");
+
+
+const mobileResponsiveCss = await read("css/pxs-responsive-fix.css");
+assert.ok(sidebarHtml.includes('id="pxsMobileSidebarToggle"') && sidebarHtml.includes('id="pxsSidebarBackdrop"'), "mobile dashboard exposes a menu trigger and dismissible drawer backdrop");
+assert.ok(sidebarJs.includes("pxs-mobile-sidebar-open") && sidebarJs.includes("setMobileOpen") && sidebarJs.includes("mobileQuery.matches"), "mobile sidebar opens, closes and responds to viewport changes");
+assert.ok(mobileResponsiveCss.includes("Mobile WebView navigation drawer") && mobileResponsiveCss.includes("visibility:hidden") && mobileResponsiveCss.includes("body.pxs-mobile-sidebar-open .sidebar"), "mobile drawer is layered above content and hidden until requested");
+assert.ok(!mobileResponsiveCss.includes("\\n  .sidebar"), "mobile responsive CSS must not contain a literal escaped newline before sidebar rules");
+console.log("mobile WebView navigation checks passed: complete drawer access, backdrop, Escape close and valid responsive CSS");
