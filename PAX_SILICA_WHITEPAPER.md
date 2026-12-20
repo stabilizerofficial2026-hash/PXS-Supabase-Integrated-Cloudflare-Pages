@@ -29,11 +29,11 @@ Proposed strategic objectives:
 - Expand financial inclusion while protecting consumers.
 
 2. Background and relationship to Pax Silica
-The international Pax Silica initiative is a strategic economic-security and supply-chain cooperation initiative involving governments and industry.
-Its areas of interest include critical minerals, energy, semiconductors, AI infrastructure, advanced manufacturing, and logistics.
-This proposal takes inspiration from those areas but introduces a separate hypothetical digital economic network.
-There is no claim that the international initiative has approved this network, adopted its token structure, or authorized anyone to issue a Pax Silica cryptocurrency.
-The proposed network would require its own legal entity, governance structure, partners, funding, technology, and regulatory approvals.
+The international Pax Silica initiative is a U.S.-led government/industry strategic economic-security and technology supply-chain partnership launched in December 2025. Its scope spans critical minerals and materials, energy, advanced manufacturing, semiconductors, AI and digital infrastructure, connectivity, software, logistics and trusted technology ecosystems. The Philippines joined as the 13th signatory on April 16, 2026. The U.S.-Philippines announcement also described plans for a 4,000-acre Economic Security Zone/industrial hub in the Luzon Economic Corridor.
+
+This PS-GDEN whitepaper is a separate, owner-created concept proposal inspired by overlapping subject areas. It is not the official international initiative, a signatory, a government program or an approved Pax Silica project. The Philippines' participation in the international initiative does not imply endorsement of PXS or PS-GDEN. No official endorsement, adoption, authorization, funding, token approval, partnership or regulatory approval for PS-GDEN is established. This proposal must establish its own legal entity, governance, partners, funding, technology and regulatory approvals. It is not an investment offer or token launch announcement.
+
+Official background: U.S. Department of State, Pax Silica (https://www.state.gov/pax-silica/); U.S.-Philippines April 16, 2026 announcement (https://www.state.gov/releases/office-of-the-spokesperson/2026/04/the-united-states-and-the-philippines-launch-plans-for-4000-acre-economic-security-zone-to-shore-up-supply-chains/); Philippine Presidential Communications Office, July 27, 2026 (https://pco.gov.ph/news_releases/pax-silica-hub-to-boost-ph-role-in-global-ai-value-chain/).
 
 3. Mission, Vision, and Core Principles
 Mission: To develop trusted digital infrastructure connecting strategic resources, manufacturing, international trade, investment, and accessible financial services.
