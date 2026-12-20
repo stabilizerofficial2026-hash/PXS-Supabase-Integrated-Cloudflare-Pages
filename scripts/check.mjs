@@ -13,7 +13,8 @@ const browserScripts = [
   "js/pwa.js",
   "js/pxs-cinematic-intro.js",
   "js/pxs-intro-gallery.js",
-  "js/pxs-pow-worker.js"
+  "js/pxs-pow-worker.js",
+  "js/pxs-ai-assistant.js"
 ];
 
 for (const file of browserScripts) {
