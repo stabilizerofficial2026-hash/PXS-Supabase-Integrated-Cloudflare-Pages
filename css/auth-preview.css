@@ -134,11 +134,6 @@
 }
 
 
-/* Cloudflare Turnstile CAPTCHA for Supabase Auth. */
-.pxs-turnstile { display:flex; justify-content:center; align-items:center; min-height:65px; margin:12px 0 14px; }
-.pxs-auth-card.is-register .pxs-turnstile { margin:10px 0 12px; }
-.pxs-auth-card.is-forgot .pxs-turnstile { margin-top:16px; }
-
 
 /* Email verification confirmation dialog */
 .pxs-email-confirm-dialog{width:min(92vw,420px);border:1px solid rgba(91,190,255,.35);border-radius:22px;padding:0;background:#071a30;color:#edf7ff;box-shadow:0 24px 80px rgba(0,0,0,.55)}
