@@ -15,7 +15,7 @@ The previously discussed 1,000,000 PXS-TEST quantity is only an illustrative pos
 ## 2. Community utility priorities
 
 1. **Academy achievement badges:** non-transferable, automatically derived recognition of lesson completion and knowledge-check performance. Current criteria: First Steps (1 lesson), Curious Learner (3 lessons), Academy Explorer (5 lessons), and Knowledge Check (best quiz score of at least 4/5). These badges are informational profile markers only—not accreditation, employment qualification, financial eligibility, points, rewards, or token entitlements. They use existing Academy progress records; no separate badge balance or reward ledger is created.
-2. **Advisory polls:** collect member feedback on educational subjects and proposed product features. Polls are not binding governance, shareholder votes, or legal decisions.
+2. **Advisory polls:** signed-in members may cast one non-changeable vote per poll on educational subjects and proposed product features. Results are shown as aggregate counts. Owner/admin accounts create and close polls. Polls are advisory feedback only—not binding governance, shareholder votes, financial decisions, token allocation votes, or legal decisions. No points, rewards, or token eligibility are issued for voting.
 3. **Contributor recognition:** recognize reviewed research, documentation, translations, useful bug reports, and community support using published criteria.
 4. **Early feature testing:** invite volunteers to test prototypes and documentation. Clearly label experiments, minimize personal data, and keep production account records safe.
 5. **Blockchain learning sandbox:** deferred. If later approved, use a separate Base Sepolia test environment with valueless testnet assets, separate test wallets, and no production wallet/reward integration.
@@ -63,7 +63,7 @@ No tokenomics, allocations, supply, vesting, airdrop eligibility, or launch date
 
 1. Improve existing Academy, documentation, and Community Hub experiences.
 2. Define recognition criteria and moderation before issuing new badges.
-3. Design advisory polls with privacy safeguards and non-governance language before enabling voting.
+3. Run moderated advisory polls with one vote per member, aggregate-only results, and clear non-governance language.
 4. Run volunteer feature tests without touching production balances or rewards.
 5. Revisit the isolated Base Sepolia testnet sandbox later.
 6. Obtain qualified legal and security review before considering any real token or public distribution.
