@@ -144,19 +144,7 @@
 <div class="pxs-market-row"><b>◆</b><span><strong>BNB</strong><small>BNB · Digital asset</small></span><strong>Loading…</strong><i>—</i></div>
 <div class="pxs-market-row"><b>◎</b><span><strong>Solana</strong><small>SOL · Digital asset</small></span><strong>Loading…</strong><i>—</i></div>
 <div class="pxs-market-row"><b>Ξ</b><span><strong>Ethereum</strong><small>ETH · Digital asset</small></span><strong>Loading…</strong><i>—</i></div>
-<div class="pxs-market-row"><b>✦</b><span><strong>Cronos</strong><small>CRO · Digital asset</small></span><strong>Loading…</strong><i>—</i></div></div><footer>USD reference prices · 24-hour change <span id="pxsMarketUpdated">Waiting for first update</span></footer>
-<section class="pxs-commodity-market" aria-label="Live commodities and precious metals">
-<header><div><small>ENERGY &amp; STRATEGIC MATERIALS</small><h3>Commodities &amp; Precious Metals</h3></div><span id="pxsCommodityStatus">Connecting feed…</span></header>
-<div class="pxs-commodity-grid" id="pxsCommodityAssets">
-<article class="pxs-commodity-card" data-commodity="CL=F"><div><b>CL</b><span><strong>WTI Crude Oil</strong><small>USD / barrel</small></span></div><strong class="pxs-commodity-price">Loading…</strong><i class="pxs-commodity-change">—</i></article>
-<article class="pxs-commodity-card" data-commodity="BZ=F"><div><b>BZ</b><span><strong>Brent Crude Oil</strong><small>USD / barrel</small></span></div><strong class="pxs-commodity-price">Loading…</strong><i class="pxs-commodity-change">—</i></article>
-<article class="pxs-commodity-card" data-commodity="GC=F"><div><b>Au</b><span><strong>Gold</strong><small>USD / troy oz</small></span></div><strong class="pxs-commodity-price">Loading…</strong><i class="pxs-commodity-change">—</i></article>
-<article class="pxs-commodity-card" data-commodity="SI=F"><div><b>Ag</b><span><strong>Silver</strong><small>USD / troy oz</small></span></div><strong class="pxs-commodity-price">Loading…</strong><i class="pxs-commodity-change">—</i></article>
-<article class="pxs-commodity-card" data-commodity="PL=F"><div><b>Pt</b><span><strong>Platinum</strong><small>USD / troy oz</small></span></div><strong class="pxs-commodity-price">Loading…</strong><i class="pxs-commodity-change">—</i></article>
-<article class="pxs-commodity-card" data-commodity="PA=F"><div><b>Pd</b><span><strong>Palladium</strong><small>USD / troy oz</small></span></div><strong class="pxs-commodity-price">Loading…</strong><i class="pxs-commodity-change">—</i></article>
-<article class="pxs-commodity-card" data-commodity="RH"><div><b>Rh</b><span><strong>Rhodium</strong><small>Indicative spot · no verified free live feed</small></span></div><strong class="pxs-commodity-price">Unavailable</strong><i class="pxs-commodity-change pxs-neutral">SOURCE NEEDED</i></article>
-</div><footer>Yahoo Finance public chart feed · exchange delays may apply. Rhodium is not simulated. <span id="pxsCommodityUpdated">Waiting for first update</span></footer>
-</section></section>
+<div class="pxs-market-row"><b>✦</b><span><strong>Cronos</strong><small>CRO · Digital asset</small></span><strong>Loading…</strong><i>—</i></div></div><footer>USD reference prices · 24-hour change <span id="pxsMarketUpdated">Waiting for first update</span></footer></section>
 <div class="pxs-wallet-bottom"><article><small>ASSET SECURITY</small><h3>Ownership &amp; connection</h3><p>Your linked wallet is associated with your signed-in PXS account after signature verification. It does not establish token ownership or airdrop eligibility.</p><div>Detected EVM address <b id="pxsEvmWalletAddressSummary">Not linked</b></div></article><article><small>ACTIVITY</small><h3>Recent transactions</h3><div class="pxs-wallet-empty">◇<b>No transactions yet</b><span>On-chain transaction history is not connected.</span></div></article></div>
 <p class="pxs-wallet-disclaimer">Market prices are public exchange reference data, not balances, offers, investment advice, or executable quotes. USDT is shown at its $1.00 peg reference and may trade above or below that value. PXS_CREDIT is separate from PXS tokens. No transfers, swaps, trades, or staking are currently enabled.</p></div>
 <div class="pxs-wallet-view" data-wallet-panel="send" role="tabpanel" hidden><div class="pxs-wallet-locked"><b>↗</b><small>SECURE TRANSFER PROTOCOL</small><h3>Send assets</h3><p>Send will be enabled after supported networks, verified token contracts, transaction signing, address screening, and secure transfer infrastructure are ready.</p><strong>FEATURE LOCKED</strong><button data-wallet-tab="overview">Return to wallet overview</button></div></div>
@@ -350,270 +338,68 @@
   let walletMarketTimer=null,walletMarketLoading=false;
   const walletMarketAssets=[{symbol:'BTC',pair:'BTCUSDT',name:'Bitcoin',mark:'₿'},{symbol:'BNB',pair:'BNBUSDT',name:'BNB',mark:'◆'},{symbol:'SOL',pair:'SOLUSDT',name:'Solana',mark:'◎'},{symbol:'ETH',pair:'ETHUSDT',name:'Ethereum',mark:'Ξ'},{symbol:'CRO',pair:'CROUSDT',name:'Cronos',mark:'✦'}];
   const walletCommodityAssets=[{symbol:'CL=F',name:'WTI Crude Oil',unit:'USD / barrel'},{symbol:'BZ=F',name:'Brent Crude Oil',unit:'USD / barrel'},{symbol:'GC=F',name:'Gold',unit:'USD / troy oz'},{symbol:'SI=F',name:'Silver',unit:'USD / troy oz'},{symbol:'PL=F',name:'Platinum',unit:'USD / troy oz'},{symbol:'PA=F',name:'Palladium',unit:'USD / troy oz'}];
-  function walletMoney(v){const n=Number(v);return Number.isFinite(n)?'
-  function setWalletTab(tab){const app=document.querySelector('.pxs-wallet-app');if(!app)return;const selected=app.querySelector('[data-wallet-panel="'+tab+'"]')?tab:'overview';app.querySelectorAll('[data-wallet-tab]').forEach(b=>{const active=b.dataset.walletTab===selected;b.classList.toggle('is-active',active);if(b.getAttribute('role')==='tab')b.setAttribute('aria-selected',String(active));});app.querySelectorAll('[data-wallet-panel]').forEach(p=>p.hidden=p.dataset.walletPanel!==selected);if(selected==='overview')loadWalletMarket();}
-  function startWalletMarket(){if(walletMarketTimer)clearInterval(walletMarketTimer);loadWalletMarket();walletMarketTimer=setInterval(()=>{if(document.querySelector('.pxs-wallet-app'))loadWalletMarket();else{clearInterval(walletMarketTimer);walletMarketTimer=null;}},60000);}
-  function renderPage(page) {
-    const selected = pageInfo[page] ? page : 'overview';
-    if (selected === 'admin' && !window.PXSApp?.isAdmin?.()) { if (typeof window.notify === 'function') window.notify('Owner administration access required.'); return; }
-    const info = pageInfo[selected];
-    document.getElementById('page-title').textContent = info[0];
-    document.getElementById('page-subtitle').textContent = info[1];
-    syncNavigation(selected);
-    const overview = selected === 'overview';
-    originalOverviewSections.forEach(section => { section.hidden = !overview; });
-    pageHost.hidden = overview;
-    pageHost.innerHTML = overview ? '' : (views[selected] ? views[selected]() : '');
-    pageHost.dataset.page = selected;
-    if (selected === 'wallet') { updateEvmWalletPanel(); setWalletTab('overview'); startWalletMarket(); }
-    window.PXSApp?.onPageRender(selected);
-    main.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }
-
-  function showModal(title, body, footer = '') {
-    closeModal();
-    const wrap = document.createElement('div');
-    wrap.className = 'pxs-modal-backdrop';
-    wrap.id = 'pxsModalBackdrop';
-    wrap.innerHTML = `<section class="pxs-modal" role="dialog" aria-modal="true" aria-labelledby="pxsModalTitle"><button class="pxs-modal-close" type="button" data-action="close-modal" aria-label="Close dialog">×</button><span class="eyebrow">PXS INNOVATION TOKEN</span><h2 id="pxsModalTitle">${title}</h2><div class="pxs-modal-body">${body}</div>${footer ? `<div class="pxs-modal-footer">${footer}</div>` : ''}</section>`;
-    document.body.appendChild(wrap);
-    wrap.querySelector('.pxs-modal-close').focus();
-  }
-  function closeModal() { document.getElementById('pxsModalBackdrop')?.remove(); }
-  function informationModal(title, message) {
-    showModal(title, `<p>${message}</p><p class="pxs-modal-note">Frontend preview only. No transaction or account operation has been performed.</p>`, '<button class="primary-btn" data-action="close-modal" type="button">Understood</button>');
-  }
-
-  function handleAction(action, actionEl = null) {
-    switch (action) {
-      case 'send': informationModal('Send PXS', 'A wallet connection and verified transaction service are not configured. Sending tokens is unavailable.'); break;
-      case 'receive': informationModal('Receive PXS', 'No wallet is connected, so there is no receiving address or QR code to display.'); break;
-      case 'swap-info': informationModal('Swap unavailable', 'A token exchange service, price quote and connected wallet are not configured. No swap can be previewed or executed.'); break;
-      case 'swap-direction': if (typeof window.notify === 'function') window.notify('Swap direction preview only — no tokens are connected.'); break;
-      case 'connect':
-      case 'connect-wallet': connectEvmWallet(actionEl || document.getElementById('pxsConnectWallet')); break;
-      case 'mining-info': informationModal('PXS proof-of-work participation', 'The browser solves a server-issued SHA-256 challenge. This is a participation task, not consensus-network mining or transferable token issuance.'); break;
-      case 'participation-start': window.PXSApp?.startParticipation(); break;
-      case 'participation-complete': window.PXSApp?.completeParticipation(); break;
-      case 'task-submit': window.PXSApp?.submitTask(actionEl?.dataset.taskCode, actionEl); break;
-      case 'admin-badge-save': {
-        const card = actionEl?.closest('[data-member-id]');
-        const id = actionEl?.dataset.memberId;
-        const badge = card?.querySelector('[data-member-badge]')?.value;
-        const reason = card?.querySelector('[data-member-reason]')?.value?.trim() || '';
-        if (!id || !['Copper','Bronze','Silver','Gold','Diamond'].includes(badge) || !window.PXSApp?.isAdmin?.()) break;
-        if (reason.length < 5 || reason.length > 500) { window.notify?.('Enter a badge decision reason between 5 and 500 characters.'); card?.querySelector('[data-member-reason]')?.focus(); break; }
-        actionEl.disabled = true; actionEl.textContent = 'Saving…';
-        window.PXSApp.adminSetMemberBadge(id, badge, reason).then(async () => {
-          if (card?.querySelector('[data-member-reason]')) card.querySelector('[data-member-reason]').value = '';
-          await window.PXSApp.adminRefresh();
-          window.notify?.('Member badge updated and audit record saved.');
-        }).catch(error => {
-          if (actionEl?.isConnected) { actionEl.disabled = false; actionEl.textContent = 'Save badge'; }
-          window.notify?.('Badge update failed: ' + (error?.message || 'Administration service error'));
-        });
-        break;
-      }
-      case 'admin-task-review': {
-        const id = actionEl?.dataset.submissionId;
-        const status = actionEl?.dataset.reviewStatus;
-        if (!id || !['approved','rejected'].includes(status) || !window.PXSApp?.isAdmin?.()) break;
-        actionEl.disabled = true; actionEl.textContent = 'Saving…';
-        window.PXSApp.adminReviewTaskSubmission(id, status).then(async () => {
-          await window.PXSApp.adminRefresh();
-          window.notify?.(status === 'approved' ? 'Task approved. Credits remain subject to policy.' : 'Task rejected and recorded.');
-        }).catch(error => {
-          if (actionEl?.isConnected) { actionEl.disabled = false; actionEl.textContent = status === 'approved' ? 'Approve' : 'Reject'; }
-          window.notify?.('Task review failed: ' + (error?.message || 'Rewards service error'));
-        });
-        break;
-      }
-      case 'claim-daily': window.PXSApp?.claimDaily(); break;
-      case 'pxs-signout': window.PXSApp?.signOut(); break;
-      case 'copy-referral': window.PXSApp?.copyReferral(); break;
-      case 'admin-refresh': window.PXSApp?.adminRefresh().catch(error => window.notify?.(error.message)); break;
-      case 'admin-qualify': {
-        const id = actionEl?.dataset.referralId;
-        if (!id || !window.PXSApp?.isAdmin?.()) break;
-        // The explicit Qualify button click is the confirmation. Avoid the native
-        // confirm() dialog, which can be suppressed by embedded/mobile browsers.
-        // Keep the button locked while the server records the decision.
-        if (actionEl) {
-          actionEl.disabled = true;
-          actionEl.textContent = 'Saving…';
-        }
-        window.PXSApp.adminSetReferralStatus(id, 'qualified')
-          .then(async result => {
-            try {
-              await window.PXSApp.adminRefresh();
-              window.notify?.(result?.unchanged
-                ? 'This referral was already qualified.'
-                : 'Referral qualified. No credits or tokens were issued.');
-            } catch (refreshError) {
-              window.notify?.('Referral decision was saved, but the panel could not refresh. Use Refresh data.');
-            }
-          })
-          .catch(error => {
-            if (actionEl?.isConnected) {
-              actionEl.disabled = false;
-              actionEl.textContent = 'Qualify';
-            }
-            window.notify?.(`Qualification failed: ${error?.message || 'Rewards service error'}`);
-          });
-        break;
-      }
-      case 'admin-reject': {
-        const id = actionEl?.dataset.referralId;
-        if (!id || !window.PXSApp?.isAdmin?.()) break;
-        showModal(
-          'Reject referral',
-          '<p>Enter a reason for rejecting this referral. The decision will be recorded in the administration audit log.</p><label class="pxs-field" for="pxsRejectReason">Reason (5–500 characters)<textarea class="pxs-input" id="pxsRejectReason" rows="4" maxlength="500" placeholder="Explain why this referral is rejected"></textarea></label><p id="pxsRejectError" class="pxs-disclaimer" role="alert" hidden></p>',
-          `<button class="outline-btn" type="button" data-action="close-modal">Cancel</button><button class="primary-btn" type="button" data-action="admin-reject-submit" data-referral-id="${escapeHtml(id)}">Reject referral</button>`
-        );
-        break;
-      }
-      case 'admin-reject-submit': {
-        const id = actionEl?.dataset.referralId;
-        const reason = document.getElementById('pxsRejectReason')?.value?.trim() || '';
-        if (!id || !window.PXSApp?.isAdmin?.()) break;
-        if (reason.length < 5 || reason.length > 500) {
-          const error = document.getElementById('pxsRejectError');
-          if (error) {
-            error.textContent = 'Enter a reason between 5 and 500 characters.';
-            error.hidden = false;
-          }
-          document.getElementById('pxsRejectReason')?.focus();
-          break;
-        }
-        actionEl.disabled = true;
-        actionEl.textContent = 'Saving…';
-        window.PXSApp.adminSetReferralStatus(id, 'rejected', reason)
-          .then(async result => {
-            closeModal();
-            try {
-              await window.PXSApp.adminRefresh();
-              window.notify?.(result?.unchanged
-                ? 'This referral was already rejected.'
-                : 'Referral rejected and recorded. No credits or tokens were issued.');
-            } catch (_) {
-              window.notify?.('Referral rejection was saved, but the panel could not refresh. Use Refresh data.');
-            }
-          })
-          .catch(error => {
-            if (actionEl?.isConnected) {
-              actionEl.disabled = false;
-              actionEl.textContent = 'Reject referral';
-            }
-            window.notify?.(`Rejection failed: ${error?.message || 'Rewards service error'}`);
-          });
-        break;
-      }
-      case 'notifications': renderPage('settings'); break;
-      case 'profile': if (window.PXSApp?.showProfile) window.PXSApp.showProfile(showModal); else showModal('PXS account', '<p>Checking account connection…</p>', '<a class="primary-btn pxs-modal-link" href="login.html">Sign in</a>'); break;
-      case 'close-modal': closeModal(); break;
-    }
-  }
-
-
-  document.addEventListener('click', event => {
-    const walletTab=event.target.closest('[data-wallet-tab]');
-    if(walletTab){event.preventDefault();event.stopImmediatePropagation();setWalletTab(walletTab.dataset.walletTab);return;}
-    const nav = event.target.closest('[data-page], [data-go]');
-    if (nav) {
-      event.preventDefault();
-      event.stopImmediatePropagation();
-      renderPage(nav.dataset.page || nav.dataset.go);
-      return;
-    }
-    const actionEl = event.target.closest('[data-action]');
-    if (actionEl) {
-      event.preventDefault();
-      event.stopImmediatePropagation();
-      handleAction(actionEl.dataset.action, actionEl);
-      return;
-    }
-    if (event.target.closest('#connectBtn')) {
-      event.preventDefault(); event.stopImmediatePropagation(); handleAction('connect'); return;
-    }
-    if (event.target.closest('.icon-btn')) {
-      event.preventDefault(); event.stopImmediatePropagation(); handleAction('notifications'); return;
-    }
-    if (event.target.closest('.profile-btn')) {
-      event.preventDefault(); event.stopImmediatePropagation(); handleAction('profile'); return;
-    }
-    if (event.target.id === 'pxsModalBackdrop') closeModal();
-    const toggle = event.target.closest('[data-toggle]');
-    if (toggle) {
-      const isOn = toggle.getAttribute('aria-pressed') !== 'true';
-      toggle.setAttribute('aria-pressed', String(isOn));
-      toggle.classList.toggle('is-on', isOn);
-      if (toggle.dataset.toggle === 'compact') document.body.classList.toggle('pxs-compact-mode', isOn);
-      if (toggle.dataset.toggle === 'motion') document.body.classList.toggle('pxs-reduced-motion', isOn);
-      if (typeof window.notify === 'function') window.notify(`${toggle.dataset.toggle} preference ${isOn ? 'enabled' : 'disabled'} locally.`);
-    }
-  }, true);
-
-  document.addEventListener('input', event => {
-    if (event.target.id !== 'pxsAdminMemberSearch') return;
-    const query = event.target.value.trim().toLowerCase();
-    document.querySelectorAll('#pxsAdminMembers [data-member-id]').forEach(card => {
-      card.hidden = query && !card.textContent.toLowerCase().includes(query);
-    });
-  });
-
-  document.addEventListener('change', event => {
-    if (event.target.id === 'pxsAdminReferralFilter') {
-      if (window.PXSApp?.isAdmin?.()) {
-        window.PXSApp.adminSetFilter?.(event.target.value);
-        window.PXSApp.adminRefresh?.().catch(error => window.notify?.(error.message));
-      }
-    }
-  });
-
-  document.addEventListener('keydown', event => {
-    if (event.key === 'Escape') closeModal();
-  });
-
-  // The original app.js keeps its overview as the default. These additions do not
-  // replace or redraw it; they only enable separate destinations when selected.
-  syncNavigation('overview');
-  const requestedPage = new URLSearchParams(location.search).get('page');
-  if (requestedPage && pageInfo[requestedPage]) renderPage(requestedPage);
-})();
-+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:n>=100?2:6}):'—';}
+  function walletMoney(v){const n=Number(v);return Number.isFinite(n)?new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',minimumFractionDigits:2,maximumFractionDigits:n>=100?2:6}).format(n):'—';}
   async function loadWalletMarket(){
     if(walletMarketLoading||!document.querySelector('.pxs-wallet-app'))return;
     walletMarketLoading=true;
     try{
-      const symbols=walletMarketAssets.map(x=>x.pair),url='https://api.binance.com/api/v3/ticker/24hr?symbols='+encodeURIComponent(JSON.stringify(symbols));
+      const symbols=walletMarketAssets.map(x=>x.pair);
+      const url='https://api.binance.com/api/v3/ticker/24hr?symbols='+encodeURIComponent(JSON.stringify(symbols));
       const response=await fetch(url,{headers:{Accept:'application/json'},cache:'no-store'});
       if(!response.ok)throw Error('Crypto market feed unavailable');
-      const rows=await response.json(),map=new Map(rows.map(x=>[x.symbol,x])),host=document.getElementById('pxsWalletMarketAssets');
+      const rows=await response.json();
+      const map=new Map(rows.map(x=>[x.symbol,x]));
+      const host=document.getElementById('pxsWalletMarketAssets');
       if(host){
         const usdt='<div class="pxs-market-row"><b>₮</b><span><strong>Tether</strong><small>USDT · Stablecoin</small></span><strong>$1.00</strong><i class="pxs-neutral">PEG REF.</i></div>';
-        host.innerHTML=usdt+walletMarketAssets.map(x=>{const r=map.get(x.pair);if(!r)return '';const n=Number(r.priceChangePercent),up=n>=0;return '<div class="pxs-market-row"><b>'+x.mark+'</b><span><strong>'+x.name+'</strong><small>'+x.symbol+' · USDT market</small></span><strong>'+walletMoney(r.lastPrice)+'</strong><i class="'+(up?'pxs-up':'pxs-down')+'">'+(up?'+':'')+n.toFixed(2)+'%</i></div>';}).join('');
+        host.innerHTML=usdt+walletMarketAssets.map(x=>{
+          const quote=map.get(x.pair);
+          if(!quote)return '';
+          const change=Number(quote.priceChangePercent);
+          const up=change>=0;
+          return '<div class="pxs-market-row"><b>'+x.mark+'</b><span><strong>'+x.name+'</strong><small>'+x.symbol+' · USDT market</small></span><strong>'+walletMoney(quote.lastPrice)+'</strong><i class="'+(up?'pxs-up':'pxs-down')+'">'+(up?'+':'')+change.toFixed(2)+'%</i></div>';
+        }).join('');
       }
-      const s=document.getElementById('pxsMarketStatus');if(s)s.textContent='LIVE · Binance public ticker';
-      const u=document.getElementById('pxsMarketUpdated');if(u)u.textContent='Updated '+new Date().toLocaleTimeString();
-    }catch(e){const s=document.getElementById('pxsMarketStatus');if(s)s.textContent='Crypto feed unavailable';}
+      const cryptoStatus=document.getElementById('pxsMarketStatus');
+      if(cryptoStatus)cryptoStatus.textContent='LIVE · Binance public ticker';
+      const cryptoUpdated=document.getElementById('pxsMarketUpdated');
+      if(cryptoUpdated)cryptoUpdated.textContent='Updated '+new Date().toLocaleTimeString();
+    }catch(error){
+      const cryptoStatus=document.getElementById('pxsMarketStatus');
+      if(cryptoStatus)cryptoStatus.textContent='Crypto feed unavailable';
+    }
     try{
       const response=await fetch('https://pxs-guide-ai.pxs-innovation-token.workers.dev/market',{headers:{Accept:'application/json'},cache:'no-store'});
       if(!response.ok)throw Error('Commodity market feed unavailable');
-      const payload=await response.json(),quotes=new Map((payload.assets||[]).map(x=>[x.symbol,x]));
+      const payload=await response.json();
+      const quotes=new Map((payload.assets||[]).map(x=>[x.symbol,x]));
       walletCommodityAssets.forEach(asset=>{
-        const card=document.querySelector('[data-commodity="'+asset.symbol+'"]'),quote=quotes.get(asset.symbol);
+        const card=document.querySelector('[data-commodity="'+asset.symbol+'"]');
+        const quote=quotes.get(asset.symbol);
         if(!card)return;
-        const price=Number(quote?.price),change=Number(quote?.changePercent);
+        const price=Number(quote&&quote.price);
+        const change=Number(quote&&quote.changePercent);
         card.querySelector('.pxs-commodity-price').textContent=Number.isFinite(price)?walletMoney(price):'Unavailable';
         const changeEl=card.querySelector('.pxs-commodity-change');
-        if(Number.isFinite(change)){changeEl.textContent=(change>=0?'+':'')+change.toFixed(2)+'%';changeEl.className='pxs-commodity-change '+(change>=0?'pxs-up':'pxs-down');}
-        else{changeEl.textContent='CHANGE N/A';changeEl.className='pxs-commodity-change pxs-neutral';}
-        card.querySelector('small').textContent=asset.unit+' · '+(quote?.exchange||'Yahoo Finance');
+        if(Number.isFinite(change)){
+          changeEl.textContent=(change>=0?'+':'')+change.toFixed(2)+'%';
+          changeEl.className='pxs-commodity-change '+(change>=0?'pxs-up':'pxs-down');
+        }else{
+          changeEl.textContent='CHANGE N/A';
+          changeEl.className='pxs-commodity-change pxs-neutral';
+        }
+        card.querySelector('small').textContent=asset.unit+' · '+(quote&&quote.exchange||'Yahoo Finance');
       });
-      const status=document.getElementById('pxsCommodityStatus');if(status)status.textContent='FEED CONNECTED · MAY BE DELAYED';
-      const updated=document.getElementById('pxsCommodityUpdated');if(updated)updated.textContent='Checked '+new Date().toLocaleTimeString();
-    }catch(e){const status=document.getElementById('pxsCommodityStatus');if(status)status.textContent='Commodity feed unavailable';}
-    finally{walletMarketLoading=false;}
+      const commodityStatus=document.getElementById('pxsCommodityStatus');
+      if(commodityStatus)commodityStatus.textContent='FEED CONNECTED · MAY BE DELAYED';
+      const commodityUpdated=document.getElementById('pxsCommodityUpdated');
+      if(commodityUpdated)commodityUpdated.textContent='Checked '+new Date().toLocaleTimeString();
+    }catch(error){
+      const commodityStatus=document.getElementById('pxsCommodityStatus');
+      if(commodityStatus)commodityStatus.textContent='Commodity feed unavailable';
+    }finally{
+      walletMarketLoading=false;
+    }
   }
   function setWalletTab(tab){const app=document.querySelector('.pxs-wallet-app');if(!app)return;const selected=app.querySelector('[data-wallet-panel="'+tab+'"]')?tab:'overview';app.querySelectorAll('[data-wallet-tab]').forEach(b=>{const active=b.dataset.walletTab===selected;b.classList.toggle('is-active',active);if(b.getAttribute('role')==='tab')b.setAttribute('aria-selected',String(active));});app.querySelectorAll('[data-wallet-panel]').forEach(p=>p.hidden=p.dataset.walletPanel!==selected);if(selected==='overview')loadWalletMarket();}
   function startWalletMarket(){if(walletMarketTimer)clearInterval(walletMarketTimer);loadWalletMarket();walletMarketTimer=setInterval(()=>{if(document.querySelector('.pxs-wallet-app'))loadWalletMarket();else{clearInterval(walletMarketTimer);walletMarketTimer=null;}},60000);}
