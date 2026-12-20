@@ -95,7 +95,7 @@
       let profile = summary.profile || {};
       try {
         const identity = await auth.getMemberProfile();
-        profile = {...profile, display_name: identity.nickname, nickname: identity.nickname, avatar_url: identity.avatar_url, badge_name: identity.badge_name, country: identity.country, uid_number: identity.uid_number};
+        profile = {...profile, display_name: identity.display_name || identity.nickname, nickname: identity.nickname, avatar_url: identity.avatar_url, badge_name: identity.badge_name, country: identity.country, uid_number: identity.uid_number};
         summary.profile = profile;
       } catch (_) {}
       setText("pxsWalletCredits", `${fmt(summary.credit_balance)} PXS_CREDIT`);
@@ -237,7 +237,7 @@
     }).join('') : '<div class="empty-state"><b>No task submissions</b><span>Member submissions will appear here for review.</span></div>');
     const members = membersResponse.members || [];
     setHTML("pxsAdminMembers", members.length ? members.map(member => {
-      const badge = ["Copper", "Bronze", "Silver", "Gold", "Diamond"].includes(member.badge_name) ? member.badge_name : "Copper";
+      const badge = ["Copper", "Bronze", "Silver", "Gold", "Diamond", "Platinum"].includes(member.badge_name) ? member.badge_name : "Copper";
       const avatar = member.avatar_url ? '<img class="pxs-admin-member-avatar" src="' + escapeHtml(member.avatar_url) + '" alt="" loading="lazy">' : '<span class="pxs-admin-member-avatar pxs-admin-member-placeholder">P</span>';
       return '<article class="pxs-admin-referral pxs-admin-member" data-member-id="' + escapeHtml(member.id) + '">' +
         '<div class="pxs-admin-referral-top"><div class="pxs-admin-member-ident">' + avatar + '<div><b>' + escapeHtml(member.nickname || "PXS Member") + '</b><small>' + escapeHtml(member.uid_number || "UID unavailable") + ' · ' + escapeHtml(member.country || "Country not set") + '</small></div></div><span class="pxs-admin-status pxs-status-qualified">' + escapeHtml(badge) + '</span></div>' +
