@@ -21,7 +21,10 @@
         const referralCode = new URLSearchParams(location.search).get('ref') || (() => { try { return sessionStorage.getItem('pxs_pending_referral'); } catch (_) { return null; } })();
         const { data, error } = await client.auth.signUp({
           email, password,
-          options: { data: { full_name: fullName, referral_code: referralCode || null } }
+          options: {
+            data: { full_name: fullName, referral_code: referralCode || null },
+            emailRedirectTo: `${location.origin}/login.html`
+          }
         });
         if (error) throw error;
         try { sessionStorage.removeItem('pxs_pending_referral'); } catch (_) {}
