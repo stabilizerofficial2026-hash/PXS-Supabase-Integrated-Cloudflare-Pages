@@ -57,7 +57,7 @@
         if (error) throw error;
         return { message: 'Password updated. You can now sign in.', redirect: false };
       }
-      const { error } = await client.auth.signInWithPassword({ email, password }, { captchaToken });
+      const { error } = await client.auth.signInWithPassword({ email, password, options: { captchaToken } });
       if (error) throw error;
       return { message: 'Signed in. Opening your PXS dashboard.', redirect: true };
     },
