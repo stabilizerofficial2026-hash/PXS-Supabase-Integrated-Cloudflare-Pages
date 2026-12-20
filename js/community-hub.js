@@ -11,19 +11,22 @@
   let session = null;
   let busy = false;
   let refreshTimer = null;
+  let identityGeneration = 0;
+  let activeUserId = null;
 
   function status(message, kind = "info") {
     const node = $("#communityStatus");
     if (node) { node.textContent = message; node.dataset.kind = kind; }
   }
   async function api(action, values = {}) {
-    if (!session?.access_token) throw new Error("Sign in to use the Community Hub.");
+    const activeSession = session;
+    if (!activeSession?.access_token) throw new Error("Sign in to use the Community Hub.");
     const response = await fetch(config.rewardsUrl + "/functions/v1/pxs-community-api", {
       method:"POST",
       headers:{
         "Content-Type":"application/json",
         "apikey":config.rewardsKey,
-        "Authorization":"Bearer " + session.access_token
+        "Authorization":"Bearer " + activeSession.access_token
       },
       body:JSON.stringify({action,...values})
     });
@@ -56,29 +59,35 @@
   }
   async function loadFeed(quiet = false) {
     if (busy) return;
+    const generation = identityGeneration;
     busy = true;
     if (!quiet) status("Loading community posts…");
     try {
       const data = await api("feed");
+      if (generation !== identityGeneration) return;
       const posts = data.posts || [];
       const ids = [...new Set(posts.flatMap(post => [post.user_id, ...(post.comments || []).map(comment => comment.user_id)]))];
       const rows = await auth.getPublicMemberProfiles(ids);
+      if (generation !== identityGeneration) return;
       const profiles = new Map(rows.map(row => [row.id, row]));
       const enriched = posts.map(post => {
         const p = profiles.get(post.user_id) || {};
         return {...post, member_name:p.nickname || post.member_name, member_badge:p.badge_name || "Copper", member_country:p.country || "", member_uid:p.uid_number || "", member_avatar:p.avatar_url || null,
           comments:(post.comments || []).map(comment => { const cp=profiles.get(comment.user_id)||{}; return {...comment,member_name:cp.nickname||comment.member_name,member_badge:cp.badge_name||"Copper"}; })};
       });
+      if (generation !== identityGeneration) return;
       renderFeed(enriched);
       if (!quiet) status("Community feed updated " + time(data.refreshed_at));
     } catch (error) {
       if (!quiet) status(error.message, "error");
-    } finally { busy = false; }
+    } finally { if (generation === identityGeneration) busy = false; }
   }
   async function loadModeration() {
     const panel = $("#communityModeration");
+    const generation = identityGeneration;
     try {
       const data = await api("admin_reports");
+      if (generation !== identityGeneration) return;
       panel.hidden = false;
       const reports = data.reports || [];
       $("#communityReports").innerHTML = reports.length ? reports.map(report => `
@@ -92,7 +101,7 @@
           </div>
         </article>`).join("") : '<div class="hub-empty"><b>No open reports</b><span>Reported content will appear here for review.</span></div>';
     } catch (error) {
-      if (!/administrator|access is required/i.test(error.message)) status(error.message, "error");
+      if (generation === identityGeneration && !/administrator|access is required/i.test(error.message)) status(error.message, "error");
     }
   }
   async function submitPost(form) {
@@ -164,6 +173,47 @@
     } catch (error) { status(error.message,"error"); }
   });
 
+  async function applySession(nextSession) {
+    const nextUserId = nextSession?.user?.id || null;
+    const changed = nextUserId !== activeUserId;
+    session = nextSession || null;
+    if (!changed) return;
+    activeUserId = nextUserId;
+    identityGeneration += 1;
+    busy = false;
+    if (refreshTimer) { clearInterval(refreshTimer); refreshTimer = null; }
+    const composerAvatar = $(".hub-composer-top .hub-avatar");
+    if (composerAvatar) composerAvatar.textContent = "P";
+    $("#communityMemberName").textContent = "PXS Member";
+    $("#communityFeed").innerHTML = '<div class="hub-empty">Loading posts…</div>';
+    $("#communityMemberArea").hidden = !session;
+    $("#communitySignIn").hidden = Boolean(session);
+    if (!session) {
+      status("Sign in to publish posts, reply and report content.");
+      return;
+    }
+    const generation = identityGeneration;
+    try {
+      const profile = await auth.getMemberProfile();
+      if (generation !== identityGeneration) return;
+      $("#communityMemberName").textContent = profile.nickname || "PXS Member";
+      if (composerAvatar) {
+        composerAvatar.textContent = "P";
+        if (profile.avatar_url) composerAvatar.innerHTML = '<img src="' + esc(profile.avatar_url) + '" alt="">';
+      }
+    } catch (_) {
+      if (generation === identityGeneration) $("#communityMemberName").textContent = "PXS Member";
+    }
+    if (generation !== identityGeneration) return;
+    await loadFeed();
+    if (generation !== identityGeneration) return;
+    await loadModeration();
+    if (generation !== identityGeneration) return;
+    refreshTimer = window.setInterval(() => {
+      if (!document.hidden && generation === identityGeneration) loadFeed(true);
+    }, 20000);
+  }
+
   async function start() {
     if (!auth?.configured || !config.rewardsUrl || !config.rewardsKey) {
       $("#communitySignIn").hidden = false;
@@ -171,32 +221,14 @@
       return;
     }
     try {
+      auth.client.auth.onAuthStateChange((_event,nextSession) => {
+        applySession(nextSession).catch(error => status(error.message || "Could not refresh account identity.","error"));
+      });
       const {data,error} = await auth.getSession();
       if (error) throw error;
-      session = data?.session || null;
-      if (!session) {
-        $("#communitySignIn").hidden = false;
-        status("Sign in to publish posts, reply and report content.");
-        return;
-      }
-      $("#communityMemberArea").hidden = false;
-      try {
-        const profile = await auth.getMemberProfile();
-        $("#communityMemberName").textContent = profile.nickname || "PXS Member";
-        const composerAvatar = $(".hub-composer-top .hub-avatar");
-        if (composerAvatar && profile.avatar_url) composerAvatar.innerHTML = '<img src="' + esc(profile.avatar_url) + '" alt="">';
-      } catch (_) { $("#communityMemberName").textContent = session.user?.user_metadata?.nickname || "PXS Member"; }
-      await loadFeed();
-      await loadModeration();
-      refreshTimer = window.setInterval(() => {
-        if (!document.hidden) loadFeed(true);
-      }, 20000);
+      await applySession(data?.session || null);
       document.addEventListener("visibilitychange", () => {
-        if (!document.hidden) { loadFeed(true); loadModeration(); }
-      });
-      auth.client.auth.onAuthStateChange((_event,nextSession) => {
-        session = nextSession;
-        if (!session) location.href = "login.html";
+        if (!document.hidden && session) { loadFeed(true); loadModeration(); }
       });
     } catch (error) { status(error.message || "Could not initialize Community Hub.","error"); }
   }
