@@ -58,6 +58,17 @@
         </div>
         <div class="hub-feed-heading"><h3>Community discussion</h3><span>Refreshes automatically</span><button type="button" id="communityRefresh">Refresh</button></div>
         <div id="communityFeed" class="hub-feed" aria-live="polite"><div class="hub-empty">Loading posts…</div></div>
+<section class="community-polls" aria-labelledby="communityPollsTitle">
+<div class="community-polls-heading"><span class="community-polls-kicker">ADVISORY COMMUNITY POLLS</span><h3 id="communityPollsTitle">Help shape what we learn next.</h3><p>One vote per signed-in member for each poll. Results are visible for transparency. Polls are non-binding feedback only—not legal governance, financial decisions or token allocation votes.</p></div>
+<form id="communityPollCreateForm" class="community-poll-create" hidden>
+<h4>Create an advisory poll · Admin only</h4>
+<label>Question <input name="question" maxlength="240" minlength="12" required placeholder="What should the PXS Academy explore next?"></label>
+<label>Context (optional) <textarea name="description" rows="2" maxlength="600" placeholder="Explain the purpose of this feedback poll."></textarea></label>
+<div class="community-poll-option-inputs"><label>Option 1 <input name="option1" data-poll-option maxlength="100" required></label><label>Option 2 <input name="option2" data-poll-option maxlength="100" required></label><label>Option 3 <input name="option3" data-poll-option maxlength="100"></label><label>Option 4 <input name="option4" data-poll-option maxlength="100"></label></div>
+<button type="submit">Publish advisory poll</button><small>Publishing opens the poll immediately. You can close it later. No points or rewards are issued for voting.</small>
+</form>
+<div id="communityPolls" class="community-polls-list" aria-live="polite"><div class="hub-empty">Loading advisory polls…</div></div>
+</section>
         <section id="communityModeration" class="hub-moderation" hidden><div class="hub-feed-heading"><h3>Moderation queue</h3><span>Owner / admin only</span></div><div id="communityReports"></div></section>
       </div>
       <div class="hub-safety-note"><b>Community rules</b><span>No spam, impersonation, personal data, threats, harassment, scams or promises of guaranteed financial returns. Posts can be hidden or removed by moderators. Community Points and PXS token balances are not awarded for posting or replying.</span></div>
@@ -114,6 +125,7 @@
   <script src="/js/pxs-config.js"></script>
   <script src="/js/pxs-auth.js"></script>
   <script src="/js/community-hub.js"></script>
+  <script src="/js/community-polls.js" defer></script>
   <script src="/js/pwa.js"></script>
 </body>
 </html>
