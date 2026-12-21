@@ -1,4 +1,4 @@
-const CACHE_NAME = "pxs-shell-v44";
+const CACHE_NAME = "pxs-shell-v45";
 const CORE_FILES = [
   "/index.html",
   "/intro.html",
@@ -16,6 +16,10 @@ const CORE_FILES = [
   "/assets/icons/png/pxs-icon-180.png",
   "/assets/icons/png/pxs-icon-192.png",
   "/assets/icons/png/pxs-icon-512.png",
+  "/job-fair.html",
+  "/js/job-fair.js",
+  "/js/job-fair-talent.js",
+  "/css/talent-portal.css",
   "/robots.txt",
   "/404.html",
   "/css/pwa.css",
