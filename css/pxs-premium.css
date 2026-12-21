@@ -1,0 +1,91 @@
+/* PXS premium pass (final layer).
+   Loaded last on the member app. Unifies cards, type, buttons and the mobile
+   bottom bar, and keeps the PXS Guide launcher clear of the navigation. */
+
+:root {
+  --pxs-premium-radius: 18px;
+  --pxs-premium-line: rgba(120, 190, 230, .18);
+  --pxs-premium-glow: 0 14px 36px rgba(0, 0, 0, .28);
+  --pxs-premium-cyan: #2fc8ff;
+}
+
+/* Cards and panels share one surface */
+.panel,
+.card,
+.pxs-card,
+.pxs-wallet-market,
+.pxs-commodity-market,
+.pxs-wallet-balance-card,
+.pxs-wallet-connect-card {
+  border: 1px solid var(--pxs-premium-line);
+  border-radius: var(--pxs-premium-radius);
+  box-shadow: var(--pxs-premium-glow);
+}
+
+/* Section eyebrows: one size, one tracking */
+.eyebrow,
+.panel-head .eyebrow,
+.pxs-wallet-market header small,
+.pxs-commodity-market>header>div>small {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+
+/* Buttons: same height and radius everywhere */
+.primary-btn,
+.outline-btn,
+.pxs-btn-primary {
+  min-height: 48px;
+  border-radius: 14px;
+  font-weight: 600;
+}
+.text-btn { min-height: 44px; }
+
+/* Bottom navigation: one row, aligned labels, clear active state */
+@media (max-width: 900px) {
+  .mobile-nav {
+    height: 72px;
+    align-items: center;
+    padding-top: 6px;
+    padding-bottom: max(6px, env(safe-area-inset-bottom));
+    background: rgba(3, 14, 29, .97);
+    border-top: 1px solid var(--pxs-premium-line);
+  }
+  .mobile-link {
+    min-height: 52px;
+    border-radius: 14px;
+    justify-items: center;
+    align-content: center;
+    gap: 5px;
+  }
+  .mobile-link img,
+  .mobile-link svg { width: 20px; height: 20px; }
+  .mobile-link span {
+    font-size: 8px;
+    line-height: 1.2;
+    letter-spacing: 0;
+    max-width: 100%;
+    overflow-wrap: normal;
+    text-align: center;
+    white-space: normal;
+  }
+  .mobile-link[aria-current="page"],
+  .mobile-link.active {
+    background: linear-gradient(180deg, rgba(47, 200, 255, .18), rgba(47, 200, 255, .04));
+    box-shadow: inset 0 0 0 1px rgba(47, 200, 255, .35);
+  }
+
+  /* Keep the PXS Guide launcher above the bottom bar, not on top of "More" */
+  #pxs-ai-assistant { bottom: calc(92px + env(safe-area-inset-bottom)) !important; }
+}
+
+/* Page rhythm on phones */
+@media (max-width: 700px) {
+  .pxs-main,
+  main { padding-left: 16px; padding-right: 16px; }
+  .panel,
+  .card,
+  .pxs-card { padding: 16px; }
+}
