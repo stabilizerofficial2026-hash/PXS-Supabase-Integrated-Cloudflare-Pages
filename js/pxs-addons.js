@@ -151,7 +151,7 @@
 <article class="pxs-commodity-card" data-commodity="RH"><div><b><img src="assets/wallet/pxs-silver-3.webp" alt="Rhodium" width="32" height="32" loading="lazy" decoding="async"></b><span><strong>Rhodium</strong><small>Last Kitco bid · Dec 20, 2026 · USD / troy oz</small><a class="pxs-commodity-source" href="https://www.kitco.com/charts/rhodium" target="_blank" rel="noopener noreferrer">Open Kitco dealer quote ↗</a></span></div><strong class="pxs-commodity-price" title="Last published Kitco bid on December 20, 2026">$7,950.00</strong><i class="pxs-commodity-change pxs-neutral">DEALER QUOTE · DEC 20</i></article>
 </div><footer>Yahoo Finance public chart feed · exchange delays may apply. Rhodium shows the last published Kitco dealer bid, not a continuous exchange feed. <span id="pxsCommodityUpdated">Waiting for first update</span></footer>
 </section>
-<section class="pxs-wallet-market"><header><div><small>DIGITAL ASSET REFERENCES</small><h3>Digital Assets</h3></div><span id="pxsMarketStatus">Unavailable</span></header><div class="pxs-launch-countdown"><small>PXS LAUNCH COUNTDOWN</small><div class="pxs-countdown-grid" id="pxsLaunchCountdown"><span><b>--</b><em>Days</em></span><span><b>--</b><em>Hours</em></span><span><b>--</b><em>Min</em></span><span><b>--</b><em>Sec</em></span></div><p id="pxsLaunchNote">Launch date to be announced</p></div><div id="pxsWalletMarketAssets"><div class="pxs-token-coin-wrap"><img class="pxs-token-coin" src="assets/logos/pxs-token-coin.jpg" alt="PXS token coin" width="168" height="168" decoding="async"></div><div class="pxs-market-row"><b><img src="assets/wallet/pxs-usdt.webp" alt="" width="32" height="32" loading="lazy" decoding="async"></b><span><strong>Tether</strong><small>USDT · Stablecoin</small></span><strong>Unavailable</strong><i class="pxs-neutral">NO FEED</i></div><div class="pxs-market-row"><b><img src="assets/wallet/pxs-btc.webp" alt="" width="32" height="32" loading="lazy" decoding="async"></b><span><strong>Bitcoin</strong><small>BTC · Digital asset</small></span><strong>Unavailable</strong><i class="pxs-neutral">NO FEED</i></div><div class="pxs-market-row"><b><img src="assets/wallet/pxs-bnb.webp" alt="" width="32" height="32" loading="lazy" decoding="async"></b><span><strong>BNB</strong><small>BNB · Digital asset</small></span><strong>Unavailable</strong><i class="pxs-neutral">NO FEED</i></div><div class="pxs-market-row"><b><img src="assets/wallet/pxs-sol.webp" alt="" width="32" height="32" loading="lazy" decoding="async"></b><span><strong>Solana</strong><small>SOL · Digital asset</small></span><strong>Unavailable</strong><i class="pxs-neutral">NO FEED</i></div><div class="pxs-market-row"><b><img src="assets/wallet/pxs-eth.webp" alt="" width="32" height="32" loading="lazy" decoding="async"></b><span><strong>Ethereum</strong><small>ETH · Digital asset</small></span><strong>Unavailable</strong><i class="pxs-neutral">NO FEED</i></div><div class="pxs-market-row"><b><img src="assets/wallet/pxs-cro.webp" alt="" width="32" height="32" loading="lazy" decoding="async"></b><span><strong>Cronos</strong><small>CRO · Digital asset</small></span><strong>Unavailable</strong><i class="pxs-neutral">NO FEED</i></div></div><footer>Values unavailable until a verified price feed is connected</footer></section>
+<section class="pxs-wallet-market"><header><div><small>DIGITAL ASSET REFERENCES</small><h3>Digital Assets</h3></div><span id="pxsMarketStatus">Connecting…</span></header><div class="pxs-launch-countdown"><small>PXS LAUNCH COUNTDOWN</small><div class="pxs-countdown-grid" id="pxsLaunchCountdown"><span><b>--</b><em>Days</em></span><span><b>--</b><em>Hours</em></span><span><b>--</b><em>Min</em></span><span><b>--</b><em>Sec</em></span></div><p id="pxsLaunchNote">Launch date to be announced</p></div><div id="pxsWalletMarketAssets"><div class="pxs-market-row pxs-token-row"><b><img src="assets/logos/pxs-token-coin.webp" alt="" width="32" height="32" loading="lazy" decoding="async"></b><span><strong>PXS Token</strong><small>PXS · Pre-launch</small></span><strong>$0.00</strong><i class="pxs-neutral">LAUNCH SOON</i></div><div id="pxsCryptoRows"><div class="pxs-market-row"><b><img src="assets/wallet/pxs-usdt.webp" alt="" width="32" height="32" loading="lazy" decoding="async"></b><span><strong>Tether</strong><small>USDT · Stablecoin</small></span><strong>$1.00</strong><i>PEG REF.</i></div></div></div><footer>Crypto: public exchange spot tickers · <span id="pxsMarketUpdated">Waiting for first update</span></footer></section>
 <div class="pxs-wallet-bottom"><article><small>ASSET SECURITY</small><h3>Ownership &amp; connection</h3><p>Your linked wallet is associated with your signed-in PXS account after an EIP-191 signature verifies control of the address. This signature does not authorize transactions or move funds. It does not establish token ownership or airdrop eligibility.</p><div>Detected EVM address <b id="pxsEvmWalletAddressSummary">Not linked</b></div></article><article><small>ACTIVITY</small><h3>Recent transactions</h3><div class="pxs-wallet-empty">◇<b>No transactions yet</b><span>On-chain transaction history is not connected.</span></div></article></div>
 <p class="pxs-wallet-disclaimer">Market prices are public exchange reference data, not balances, offers, investment advice, or executable quotes. USDT is shown at its $1.00 peg reference and may trade above or below that value. PXS_CREDIT is separate from PXS tokens. No transfers, swaps, trades, or staking are currently enabled.</p>
 </div>
@@ -351,6 +351,26 @@
       if(!response.ok)throw new Error('Market service returned '+response.status);
       const payload=await response.json();
 
+      const cryptoHost=document.getElementById('pxsCryptoRows');
+      const cryptoQuotes=new Map((payload.cryptoAssets||[]).map(q=>[q.symbol,q]));
+      if(cryptoHost){
+        const tether='<div class="pxs-market-row"><b><img src="assets/wallet/pxs-usdt.webp" alt="" width="32" height="32" loading="lazy" decoding="async"></b><span><strong>Tether</strong><small>USDT · Stablecoin</small></span><strong>$1.00</strong><i class="pxs-neutral">PEG REF.</i></div>';
+        cryptoHost.innerHTML=tether+walletMarketAssets.map(asset=>{
+          const quote=cryptoQuotes.get(asset.symbol);
+          const price=Number(quote?.price);
+          const change=Number(quote?.changePercent);
+          if(!quote||!Number.isFinite(price)||price<=0){
+            return '<div class="pxs-market-row"><b><img src="'+asset.icon+'" alt="" width="32" height="32"></b><span><strong>'+asset.name+'</strong><small>'+asset.symbol+' · Quote unavailable</small></span><strong>Unavailable</strong><i class="pxs-neutral">NO FEED</i></div>';
+          }
+          const up=Number.isFinite(change)&&change>=0;
+          return '<div class="pxs-market-row"><b><img src="'+asset.icon+'" alt="" width="32" height="32"></b><span><strong>'+asset.name+'</strong><small>'+asset.symbol+' · '+(quote.source||'Exchange')+' spot reference</small></span><strong>'+walletMoney(price)+'</strong><i class="'+(up?'pxs-up':'pxs-down')+'">'+(Number.isFinite(change)?(up?'+':'')+change.toFixed(2)+'%':'CHANGE N/A')+'</i></div>';
+        }).join('');
+      }
+      const cryptoCount=(payload.cryptoAssets||[]).filter(q=>Number.isFinite(Number(q.price))&&Number(q.price)>0).length;
+      const cryptoStatus=document.getElementById('pxsMarketStatus');
+      if(cryptoStatus)cryptoStatus.textContent=cryptoCount===walletMarketAssets.length?'LIVE · EXCHANGE FEED':'PARTIAL · '+cryptoCount+'/'+walletMarketAssets.length+' QUOTES';
+      const cryptoUpdated=document.getElementById('pxsMarketUpdated');
+      if(cryptoUpdated)cryptoUpdated.textContent='Checked '+new Date(payload.updatedAt||Date.now()).toLocaleTimeString();
       const commodityQuotes=new Map((payload.assets||[]).map(q=>[q.symbol,q]));
       let commodityCount=0;
       walletCommodityAssets.forEach(asset=>{
@@ -390,7 +410,7 @@
       if(cryptoStatus)cryptoStatus.textContent='MARKET FEED UNAVAILABLE';
       const commodityStatus=document.getElementById('pxsCommodityStatus');
       if(commodityStatus)commodityStatus.textContent='MARKET FEED UNAVAILABLE';
-      document.querySelectorAll('#pxsWalletMarketAssets .pxs-market-row:not(:first-child)').forEach(row=>{
+      document.querySelectorAll('#pxsCryptoRows .pxs-market-row').forEach(row=>{
         const price=row.querySelector('strong:last-of-type');
         const change=row.querySelector('i');
         if(price)price.textContent='Unavailable';
