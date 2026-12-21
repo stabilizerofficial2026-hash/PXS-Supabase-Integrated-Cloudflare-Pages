@@ -20,6 +20,8 @@ const publicFiles = [
   "community-programs.html",
   "member-profile.html",
   "community.html",
+  "job-fair.html",
+  "install.html",
   "whitepaper.html",
   "knowledge.html",
   "academy.html",
@@ -48,6 +50,8 @@ for (const name of publicFiles) {
 // accidentally removed from the published artifact in a future change.
 const requiredOutputFiles = [
   "community.html",
+  "job-fair.html",
+  "install.html",
   "community-programs.html",
   "knowledge.html",
   "academy.html",
