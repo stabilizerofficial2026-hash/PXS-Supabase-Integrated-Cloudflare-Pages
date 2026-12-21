@@ -1,8 +1,8 @@
 {
   "id": "/dashboard.html",
-  "name": "PXS Innovation",
+  "name": "PXS",
   "short_name": "PXS",
-  "description": "PXS Innovation mobile web application",
+  "description": "PXS mobile application",
   "start_url": "/dashboard.html",
   "scope": "/",
   "display": "standalone",
