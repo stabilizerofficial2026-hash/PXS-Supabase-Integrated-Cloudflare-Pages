@@ -241,7 +241,7 @@
     statTotalOpenings.textContent = filteredTotal.toLocaleString();
     statOpeningsSub.textContent =
       filtered.length === countries.length && activeCategory === 'all'
-        ? 'Fixed 27-entity coalition sum'
+        ? 'Planned 27-entity coalition sum, not confirmed'
         : activeCategory !== 'all'
           ? `Filtered: ${SHORT_ROLE_LABELS[activeCategory]}`
           : `Filtered across ${filtered.length} entities`;
