@@ -9,6 +9,8 @@ on:
       - 'capacitor.config.json'
       - 'js/pxs-addons.js'
       - 'scripts/check-contracts.mjs'
+      - 'job-fair.html'
+      - 'assets/icons/png/pxs-icon-512.png'
 
 permissions:
   contents: read
@@ -40,6 +42,52 @@ jobs:
         run: |
           npx cap add android
           npx cap sync android
+
+      - name: Apply official PXS Android launcher icon
+        run: |
+          python3 -m pip install --user Pillow
+          python3 - <<'PY'
+          from PIL import Image
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+
+          source = Image.open("assets/icons/png/pxs-icon-512.png").convert("RGBA")
+          root = Path("android/app/src/main/res")
+          sizes = {
+              "mipmap-mdpi": 48,
+              "mipmap-hdpi": 72,
+              "mipmap-xhdpi": 96,
+              "mipmap-xxhdpi": 144,
+              "mipmap-xxxhdpi": 192,
+          }
+          for folder, size in sizes.items():
+              target = root / folder
+              target.mkdir(parents=True, exist_ok=True)
+              icon = source.resize((size, size), Image.Resampling.LANCZOS)
+              icon.save(target / "ic_launcher.png", optimize=True)
+              icon.save(target / "ic_launcher_round.png", optimize=True)
+
+          foreground = root / "drawable-nodpi"
+          foreground.mkdir(parents=True, exist_ok=True)
+          source.save(foreground / "ic_launcher_foreground.png", optimize=True)
+
+          adaptive = root / "mipmap-anydpi-v26"
+          adaptive.mkdir(parents=True, exist_ok=True)
+          xml = '''<?xml version="1.0" encoding="utf-8"?>
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+              <background android:drawable="@color/pxs_launcher_background"/>
+              <foreground android:drawable="@drawable/ic_launcher_foreground"/>
+          </adaptive-icon>
+          '''
+          (adaptive / "ic_launcher.xml").write_text(xml)
+          (adaptive / "ic_launcher_round.xml").write_text(xml)
+
+          colors = root / "values"
+          colors.mkdir(parents=True, exist_ok=True)
+          (colors / "pxs_launcher_colors.xml").write_text('''<?xml version="1.0" encoding="utf-8"?>
+          <resources><color name="pxs_launcher_background">#061426</color></resources>
+          ''')
+          PY
 
       - name: Set up Java
         uses: actions/setup-java@v4
