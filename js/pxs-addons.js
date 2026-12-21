@@ -151,13 +151,7 @@
 <article class="pxs-commodity-card" data-commodity="RH"><div><b><img src="assets/wallet/pxs-silver-3.webp" alt="Rhodium" width="32" height="32" loading="lazy" decoding="async"></b><span><strong>Rhodium</strong><small>Last Kitco bid · Dec 20, 2026 · USD / troy oz</small><a class="pxs-commodity-source" href="https://www.kitco.com/charts/rhodium" target="_blank" rel="noopener noreferrer">Open Kitco dealer quote ↗</a></span></div><strong class="pxs-commodity-price" title="Last published Kitco bid on December 20, 2026">$7,950.00</strong><i class="pxs-commodity-change pxs-neutral">DEALER QUOTE · DEC 20</i></article>
 </div><footer>Yahoo Finance public chart feed · exchange delays may apply. Rhodium shows the last published Kitco dealer bid, not a continuous exchange feed. <span id="pxsCommodityUpdated">Waiting for first update</span></footer>
 </section>
-<section class="pxs-wallet-market"><header><div><small>DIGITAL ASSET REFERENCES</small><h3>Digital Assets</h3></div><span id="pxsMarketStatus">Connecting…</span></header><div id="pxsWalletMarketAssets">
-<div class="pxs-market-row"><b><img src="assets/wallet/pxs-usdt.webp" alt="" width="32" height="32" loading="lazy" decoding="async"></b><span><strong>Tether</strong><small>USDT · Stablecoin</small></span><strong>$1.00</strong><i>PEG REF.</i></div>
-<div class="pxs-market-row"><b><img src="assets/wallet/pxs-btc.webp" alt="" width="32" height="32" loading="lazy" decoding="async"></b><span><strong>Bitcoin</strong><small>BTC · Digital asset</small></span><strong>Loading…</strong><i>—</i></div>
-<div class="pxs-market-row"><b><img src="assets/wallet/pxs-bnb.webp" alt="" width="32" height="32" loading="lazy" decoding="async"></b><span><strong>BNB</strong><small>BNB · Digital asset</small></span><strong>Loading…</strong><i>—</i></div>
-<div class="pxs-market-row"><b><img src="assets/wallet/pxs-sol.webp" alt="" width="32" height="32" loading="lazy" decoding="async"></b><span><strong>Solana</strong><small>SOL · Digital asset</small></span><strong>Loading…</strong><i>—</i></div>
-<div class="pxs-market-row"><b><img src="assets/wallet/pxs-eth.webp" alt="" width="32" height="32" loading="lazy" decoding="async"></b><span><strong>Ethereum</strong><small>ETH · Digital asset</small></span><strong>Loading…</strong><i>—</i></div>
-<div class="pxs-market-row"><b><img src="assets/wallet/pxs-cro.webp" alt="" width="32" height="32" loading="lazy" decoding="async"></b><span><strong>Cronos</strong><small>CRO · Digital asset</small></span><strong>Loading…</strong><i>—</i></div></div><footer>USD reference prices · 24-hour change <span id="pxsMarketUpdated">Waiting for first update</span></footer></section>
+<section class="pxs-wallet-market"><header><div><small>DIGITAL ASSET REFERENCES</small><h3>Digital Assets</h3></div><span id="pxsMarketStatus">Unavailable</span></header><div class="pxs-launch-countdown"><small>PXS LAUNCH COUNTDOWN</small><div class="pxs-countdown-grid" id="pxsLaunchCountdown"><span><b>--</b><em>Days</em></span><span><b>--</b><em>Hours</em></span><span><b>--</b><em>Min</em></span><span><b>--</b><em>Sec</em></span></div><p id="pxsLaunchNote">Launch date to be announced</p></div><div id="pxsWalletMarketAssets"><div class="pxs-token-coin-wrap"><img class="pxs-token-coin" src="assets/logos/pxs-token-coin.jpg" alt="PXS token coin" width="168" height="168" decoding="async"></div><div class="pxs-market-row"><b><img src="assets/wallet/pxs-usdt.webp" alt="" width="32" height="32" loading="lazy" decoding="async"></b><span><strong>Tether</strong><small>USDT · Stablecoin</small></span><strong>Unavailable</strong><i class="pxs-neutral">NO FEED</i></div><div class="pxs-market-row"><b><img src="assets/wallet/pxs-btc.webp" alt="" width="32" height="32" loading="lazy" decoding="async"></b><span><strong>Bitcoin</strong><small>BTC · Digital asset</small></span><strong>Unavailable</strong><i class="pxs-neutral">NO FEED</i></div><div class="pxs-market-row"><b><img src="assets/wallet/pxs-bnb.webp" alt="" width="32" height="32" loading="lazy" decoding="async"></b><span><strong>BNB</strong><small>BNB · Digital asset</small></span><strong>Unavailable</strong><i class="pxs-neutral">NO FEED</i></div><div class="pxs-market-row"><b><img src="assets/wallet/pxs-sol.webp" alt="" width="32" height="32" loading="lazy" decoding="async"></b><span><strong>Solana</strong><small>SOL · Digital asset</small></span><strong>Unavailable</strong><i class="pxs-neutral">NO FEED</i></div><div class="pxs-market-row"><b><img src="assets/wallet/pxs-eth.webp" alt="" width="32" height="32" loading="lazy" decoding="async"></b><span><strong>Ethereum</strong><small>ETH · Digital asset</small></span><strong>Unavailable</strong><i class="pxs-neutral">NO FEED</i></div><div class="pxs-market-row"><b><img src="assets/wallet/pxs-cro.webp" alt="" width="32" height="32" loading="lazy" decoding="async"></b><span><strong>Cronos</strong><small>CRO · Digital asset</small></span><strong>Unavailable</strong><i class="pxs-neutral">NO FEED</i></div></div><footer>Values unavailable until a verified price feed is connected</footer></section>
 <div class="pxs-wallet-bottom"><article><small>ASSET SECURITY</small><h3>Ownership &amp; connection</h3><p>Your linked wallet is associated with your signed-in PXS account after an EIP-191 signature verifies control of the address. This signature does not authorize transactions or move funds. It does not establish token ownership or airdrop eligibility.</p><div>Detected EVM address <b id="pxsEvmWalletAddressSummary">Not linked</b></div></article><article><small>ACTIVITY</small><h3>Recent transactions</h3><div class="pxs-wallet-empty">◇<b>No transactions yet</b><span>On-chain transaction history is not connected.</span></div></article></div>
 <p class="pxs-wallet-disclaimer">Market prices are public exchange reference data, not balances, offers, investment advice, or executable quotes. USDT is shown at its $1.00 peg reference and may trade above or below that value. PXS_CREDIT is separate from PXS tokens. No transfers, swaps, trades, or staking are currently enabled.</p>
 </div>
@@ -356,26 +350,6 @@
       const response=await fetch(endpoint,{headers:{Accept:'application/json'},cache:'no-store'});
       if(!response.ok)throw new Error('Market service returned '+response.status);
       const payload=await response.json();
-      const cryptoHost=document.getElementById('pxsWalletMarketAssets');
-      const cryptoQuotes=new Map((payload.cryptoAssets||[]).map(q=>[q.symbol,q]));
-      if(cryptoHost){
-        const tether='<div class="pxs-market-row"><b><img src="assets/wallet/pxs-usdt.webp" alt="" width="32" height="32" loading="lazy" decoding="async"></b><span><strong>Tether</strong><small>USDT · Stablecoin</small></span><strong>$1.00</strong><i class="pxs-neutral">PEG REF.</i></div>';
-        cryptoHost.innerHTML=tether+walletMarketAssets.map(asset=>{
-          const quote=cryptoQuotes.get(asset.symbol);
-          const price=Number(quote?.price);
-          const change=Number(quote?.changePercent);
-          if(!quote||!Number.isFinite(price)||price<=0){
-            return '<div class="pxs-market-row"><b><img src="'+asset.icon+'" alt="" width="32" height="32"></b><span><strong>'+asset.name+'</strong><small>'+asset.symbol+' · Quote unavailable</small></span><strong>Unavailable</strong><i class="pxs-neutral">NO FEED</i></div>';
-          }
-          const up=Number.isFinite(change)&&change>=0;
-          return '<div class="pxs-market-row"><b><img src="'+asset.icon+'" alt="" width="32" height="32"></b><span><strong>'+asset.name+'</strong><small>'+asset.symbol+' · '+(quote.source||'Exchange')+' spot reference</small></span><strong>'+walletMoney(price)+'</strong><i class="'+(up?'pxs-up':'pxs-down')+'">'+(Number.isFinite(change)?(up?'+':'')+change.toFixed(2)+'%':'CHANGE N/A')+'</i></div>';
-        }).join('');
-      }
-      const cryptoCount=(payload.cryptoAssets||[]).filter(q=>Number.isFinite(Number(q.price))&&Number(q.price)>0).length;
-      const cryptoStatus=document.getElementById('pxsMarketStatus');
-      if(cryptoStatus)cryptoStatus.textContent=cryptoCount===walletMarketAssets.length?'LIVE · EXCHANGE FEED':'PARTIAL · '+cryptoCount+'/'+walletMarketAssets.length+' QUOTES';
-      const cryptoUpdated=document.getElementById('pxsMarketUpdated');
-      if(cryptoUpdated)cryptoUpdated.textContent='Checked '+new Date(payload.updatedAt||Date.now()).toLocaleTimeString();
 
       const commodityQuotes=new Map((payload.assets||[]).map(q=>[q.symbol,q]));
       let commodityCount=0;
@@ -437,7 +411,28 @@
     }
   }
   function setWalletTab(tab){const app=document.querySelector('.pxs-wallet-app');if(!app)return;const selected=app.querySelector('[data-wallet-panel="'+tab+'"]')?tab:'overview';app.querySelectorAll('[data-wallet-tab]').forEach(b=>{const active=b.dataset.walletTab===selected;b.classList.toggle('is-active',active);if(b.getAttribute('role')==='tab')b.setAttribute('aria-selected',String(active));});app.querySelectorAll('[data-wallet-panel]').forEach(p=>p.hidden=p.dataset.walletPanel!==selected);if(selected==='overview')loadWalletMarket();}
-  function startWalletMarket(){if(walletMarketTimer)clearInterval(walletMarketTimer);loadWalletMarket();walletMarketTimer=setInterval(()=>{if(document.querySelector('.pxs-wallet-app'))loadWalletMarket();else{clearInterval(walletMarketTimer);walletMarketTimer=null;}},60000);}
+  // Set to the launch moment as an ISO string with timezone, e.g. '2027-03-01T00:00:00+08:00'. null = date to be announced.
+  const PXS_LAUNCH_AT=null;
+  let launchCountdownTimer=null;
+  function startLaunchCountdown(){
+    if(launchCountdownTimer)clearInterval(launchCountdownTimer);
+    const grid=document.getElementById('pxsLaunchCountdown');
+    const note=document.getElementById('pxsLaunchNote');
+    if(!grid)return;
+    const target=PXS_LAUNCH_AT?Date.parse(PXS_LAUNCH_AT):NaN;
+    if(!Number.isFinite(target)){if(note)note.textContent='Launch date to be announced';return;}
+    const parts=grid.querySelectorAll('b');
+    const tick=()=>{
+      const left=Math.max(0,target-Date.now());
+      const d=Math.floor(left/86400000),h=Math.floor(left/3600000)%24,m=Math.floor(left/60000)%60,sec=Math.floor(left/1000)%60;
+      [d,h,m,sec].forEach((v,i)=>{if(parts[i])parts[i].textContent=String(v).padStart(2,'0');});
+      if(note)note.textContent=left>0?'Countdown to PXS launch':'PXS launch window reached';
+      if(left<=0&&launchCountdownTimer){clearInterval(launchCountdownTimer);launchCountdownTimer=null;}
+    };
+    tick();
+    launchCountdownTimer=setInterval(tick,1000);
+  }
+  function startWalletMarket(){if(walletMarketTimer)clearInterval(walletMarketTimer);loadWalletMarket();startLaunchCountdown();walletMarketTimer=setInterval(()=>{if(document.querySelector('.pxs-wallet-app'))loadWalletMarket();else{clearInterval(walletMarketTimer);walletMarketTimer=null;}},60000);}
   function renderPage(page) {
     const selected = pageInfo[page] ? page : 'overview';
     if (selected === 'admin' && !window.PXSApp?.isAdmin?.()) { if (typeof window.notify === 'function') window.notify('Owner administration access required.'); return; }
