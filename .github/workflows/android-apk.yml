@@ -12,6 +12,14 @@ on:
       - 'scripts/check-contracts.mjs'
       - 'job-fair.html'
       - 'assets/icons/apk/**'
+      - 'css/**'
+      - 'dashboard.html'
+      - 'index.html'
+      - 'intro.html'
+      - 'login.html'
+      - 'js/**'
+      - 'assets/**'
+      - 'service-worker.js'
 
 permissions:
   contents: write
