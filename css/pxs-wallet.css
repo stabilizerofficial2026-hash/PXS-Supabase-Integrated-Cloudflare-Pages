@@ -746,3 +746,7 @@ a:focus-visible {
 .pxs-wallet-assets-only .pxs-commodity-market{margin:0}
 .pxs-wallet-assets-only .pxs-wallet-disclaimer{margin:0;padding:13px 15px;border:1px solid #2b526a;border-top:0;border-radius:0 0 16px 16px;background:#0a1d30;color:#9ab4c5;font-size:9px;line-height:1.6}
 .pxs-wallet-assets-only .pxs-commodity-market + .pxs-wallet-market{border-radius:0}
+
+/* PXS token coin above the Digital Assets (crypto price) block */
+.pxs-token-coin-wrap{display:flex;justify-content:center;align-items:center;margin:6px 0 2px}
+.pxs-token-coin{width:168px;height:168px;max-width:46vw;object-fit:contain;filter:drop-shadow(0 10px 24px rgba(0,147,220,.35));pointer-events:none}
