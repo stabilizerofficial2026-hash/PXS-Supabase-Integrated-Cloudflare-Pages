@@ -392,7 +392,7 @@ console.log("mobile PWA cache check passed: responsive navigation assets refresh
 const walletHtml = await read("dashboard.html");
 const walletSource = await read("js/pxs-addons.js");
 const walletStyles = await read("css/pxs-wallet.css");
-assert.ok(walletHtml.includes("css/pxs-wallet.css") && walletSource.includes('data-wallet-tab="send"') && walletSource.includes('data-wallet-tab="receive"') && walletSource.includes('data-wallet-tab="swap"') && walletSource.includes('data-wallet-tab="trade"') && walletSource.includes('data-wallet-tab="stake"'), "PXS wallet exposes its dedicated feature navigation");
+assert.ok(walletHtml.includes("css/pxs-wallet.css") && walletSource.includes('data-action="send"') && walletSource.includes('data-action="receive"') && walletSource.includes('data-action="swap-info"') && walletSource.includes('data-action="trade-info"') && walletSource.includes('data-action="stake-info"'), "PXS wallet exposes its dedicated feature navigation");
 assert.ok(walletSource.includes("BTCUSDT") && walletSource.includes("BNBUSDT") && walletSource.includes("SOLUSDT") && walletSource.includes("ETHUSDT") && walletSource.includes("CROUSDT") && walletSource.includes("USDT"), "wallet market board includes the requested asset references");
 assert.ok(walletSource.includes("FEATURE LOCKED") && walletSource.includes("COMING SOON") && walletStyles.includes(".pxs-wallet-app"), "wallet transactions remain locked while the premium wallet UI is present");
 console.log("PXS Innovation Wallet checks passed: dedicated navigation, market references, and locked transaction screens");
