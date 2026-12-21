@@ -1,6 +1,6 @@
 {
   "appId": "com.pxsinnovation.app",
-  "appName": "PXS Innovation",
+  "appName": "PXS",
   "webDir": "dist",
   "server": {
     "androidScheme": "https"
