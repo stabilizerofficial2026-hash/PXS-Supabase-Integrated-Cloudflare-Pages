@@ -738,3 +738,11 @@ a:focus-visible {
  .pxs-commodity-market + .pxs-wallet-market .pxs-market-row>b{width:36px;height:36px}
  .pxs-commodity-market + .pxs-wallet-market .pxs-market-row>b img{width:29px;height:29px}
 }
+
+
+/* Assets-first wallet: remove the overview/actions chrome and lead with markets. */
+.pxs-wallet-assets-only{display:block;max-width:100%;padding-top:4px}
+.pxs-wallet-assets-only>.pxs-wallet-view{display:block;width:100%;margin:0}
+.pxs-wallet-assets-only .pxs-commodity-market{margin:0}
+.pxs-wallet-assets-only .pxs-wallet-disclaimer{margin:0;padding:13px 15px;border:1px solid #2b526a;border-top:0;border-radius:0 0 16px 16px;background:#0a1d30;color:#9ab4c5;font-size:9px;line-height:1.6}
+.pxs-wallet-assets-only .pxs-commodity-market + .pxs-wallet-market{border-radius:0}
