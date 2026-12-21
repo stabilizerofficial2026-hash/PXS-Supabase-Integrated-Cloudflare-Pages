@@ -432,7 +432,7 @@
   }
   function setWalletTab(tab){const app=document.querySelector('.pxs-wallet-app');if(!app)return;const selected=app.querySelector('[data-wallet-panel="'+tab+'"]')?tab:'overview';app.querySelectorAll('[data-wallet-tab]').forEach(b=>{const active=b.dataset.walletTab===selected;b.classList.toggle('is-active',active);if(b.getAttribute('role')==='tab')b.setAttribute('aria-selected',String(active));});app.querySelectorAll('[data-wallet-panel]').forEach(p=>p.hidden=p.dataset.walletPanel!==selected);if(selected==='overview')loadWalletMarket();}
   // Set to the launch moment as an ISO string with timezone, e.g. '2027-03-01T00:00:00+08:00'. null = date to be announced.
-  const PXS_LAUNCH_AT=null;
+  const PXS_LAUNCH_AT='2027-03-21T20:10:00+08:00';
   let launchCountdownTimer=null;
   function startLaunchCountdown(){
     if(launchCountdownTimer)clearInterval(launchCountdownTimer);
