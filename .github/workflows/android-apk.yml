@@ -57,6 +57,11 @@ jobs:
           foreground_src = Image.open("assets/icons/apk/PXS-adaptive-foreground-432.png").convert("RGB")
 
           root = Path("android/app/src/main/res")
+          # Capacitor's template ships its own launcher icons, including the Android robot-head
+          # vector in drawable-v24 that Android prefers on newer devices. Remove every template
+          # launcher resource first so only the PXS icon can be used.
+          for stale in root.rglob("ic_launcher*"):
+              stale.unlink()
           sizes = {
               "mipmap-mdpi": 48,
               "mipmap-hdpi": 72,
@@ -71,6 +76,10 @@ jobs:
               icon.save(target / "ic_launcher.png", optimize=True)
               icon.save(target / "ic_launcher_round.png", optimize=True)
 
+          # Guard: the only launcher foreground left must be the PXS PNG.
+          leftovers = [p for p in root.rglob("ic_launcher*") if p.suffix in (".xml", ".webp") and p.parent.name != "mipmap-anydpi-v26"]
+          assert not leftovers, f"template launcher resources remain: {leftovers}"
+          assert not any(root.rglob("ic_launcher_foreground.xml")), "template vector foreground still present"
           drawable = root / "drawable-nodpi"
           drawable.mkdir(parents=True, exist_ok=True)
           foreground_src.save(drawable / "ic_launcher_foreground.png", optimize=True)
