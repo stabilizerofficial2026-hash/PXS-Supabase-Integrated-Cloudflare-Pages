@@ -411,7 +411,8 @@
       const commodityStatus=document.getElementById('pxsCommodityStatus');
       if(commodityStatus)commodityStatus.textContent='MARKET FEED UNAVAILABLE';
       document.querySelectorAll('#pxsCryptoRows .pxs-market-row').forEach(row=>{
-        const price=row.querySelector('strong:last-of-type');
+        if(row.querySelector('i')?.textContent==='PEG REF.')return;
+        const price=row.querySelector(':scope > strong:last-of-type');
         const change=row.querySelector('i');
         if(price)price.textContent='Unavailable';
         if(change){change.textContent='NO FEED';change.className='pxs-neutral';}
