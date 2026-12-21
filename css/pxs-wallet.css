@@ -750,3 +750,13 @@ a:focus-visible {
 /* PXS token coin above the Digital Assets (crypto price) block */
 .pxs-token-coin-wrap{display:flex;justify-content:center;align-items:center;margin:6px 0 2px}
 .pxs-token-coin{width:168px;height:168px;max-width:46vw;object-fit:contain;filter:drop-shadow(0 10px 24px rgba(0,147,220,.35));pointer-events:none}
+
+/* PXS launch countdown inside the Digital Assets block */
+.pxs-launch-countdown{margin:6px 0 10px;padding:12px 13px;border:1px solid #2b526a;border-radius:14px;background:rgba(0,147,220,.08);text-align:center}
+.pxs-launch-countdown>small{display:block;font-size:9px;letter-spacing:.14em;color:#8fd6f5}
+.pxs-countdown-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0 6px}
+.pxs-countdown-grid span{display:flex;flex-direction:column;align-items:center;padding:8px 2px;border-radius:10px;background:#071726;border:1px solid #1f4a66}
+.pxs-countdown-grid b{font-size:20px;font-weight:700;color:#eaf7ff;font-variant-numeric:tabular-nums}
+.pxs-countdown-grid em{font-style:normal;font-size:8px;letter-spacing:.1em;color:#8fb3c9;text-transform:uppercase}
+.pxs-launch-countdown p{margin:0;font-size:10px;color:#8fb3c9}
+#pxsWalletMarketAssets .pxs-token-coin-wrap{display:flex;justify-content:center;margin:4px 0 6px}
