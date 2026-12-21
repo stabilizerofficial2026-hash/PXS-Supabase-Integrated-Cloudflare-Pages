@@ -3,6 +3,34 @@
   const config = window.PXS_SUPABASE_CONFIG || {};
   const sdk = window.supabase;
   const configured = Boolean(config.url && config.anonKey && sdk?.createClient);
+  // Free, browser-side breach check (Have I Been Pwned Pwned Passwords, k-anonymity).
+  // Only the first 5 characters of the SHA-1 hash leave the browser. If the check
+  // cannot run (offline, blocked), sign-up is not blocked; the rule still applies to the
+  // password itself, which the user chooses.
+  const MIN_PASSWORD_LENGTH = 8;
+  async function assertPasswordAcceptable(password) {
+    if (typeof password !== 'string' || password.length < MIN_PASSWORD_LENGTH) {
+      throw new Error(`Password must be at least ${MIN_PASSWORD_LENGTH} characters.`);
+    }
+    if (!window.crypto?.subtle) return;
+    try {
+      const digest = await crypto.subtle.digest('SHA-1', new TextEncoder().encode(password));
+      const hex = Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('').toUpperCase();
+      const prefix = hex.slice(0, 5);
+      const suffix = hex.slice(5);
+      const res = await fetch(`https://api.pwnedpasswords.com/range/${prefix}`, {
+        headers: { 'Add-Padding': 'true' },
+        credentials: 'omit',
+      });
+      if (!res.ok) return;
+      const body = await res.text();
+      const found = body.split('\n').some((line) => line.split(':')[0].trim() === suffix && Number(line.split(':')[1]) > 0);
+      if (found) throw new Error('This password appears in a known data breach. Please choose a different password.');
+    } catch (err) {
+      if (err instanceof Error && /breach|at least/.test(err.message)) throw err;
+      // Network or service failure: do not block the member.
+    }
+  }
   if (!configured) {
     window.PXSAuth = { configured: false };
     return;
@@ -18,6 +46,7 @@
     client,
     async submit({ mode, email, password, fullName }) {
       if (mode === 'register') {
+        await assertPasswordAcceptable(password);
         // Registration must never inherit the currently signed-in owner's session.
         // Supabase signUp may return no new session when email confirmation is enabled;
         // without this local sign-out, the previous account can remain active and
@@ -51,6 +80,7 @@
         return { message: 'If the address is registered, a password reset email has been sent.' };
       }
       if (mode === 'update') {
+        await assertPasswordAcceptable(password);
         const { error } = await client.auth.updateUser({ password });
         if (error) throw error;
         return { message: 'Password updated. You can now sign in.', redirect: false };
