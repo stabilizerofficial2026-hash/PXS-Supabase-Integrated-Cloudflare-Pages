@@ -761,3 +761,55 @@ a:focus-visible {
 .pxs-token-row b{background:transparent;border:0;box-shadow:none}
 .pxs-token-row img{width:32px;height:32px;object-fit:contain}
 .pxs-wallet-market footer{font-size:9px}
+
+/* ===== Premium aligned market system (final) =====
+   One grid for every crypto and commodity row: large icon tile | name | value.
+   Commodity cards use display:contents on their icon wrapper so the same three
+   columns align across both lists. */
+.pxs-wallet-market.pxs-wallet-market .pxs-market-row,
+.pxs-commodity-market.pxs-commodity-market .pxs-commodity-card{
+  display:grid;grid-template-columns:60px minmax(0,1fr) auto;grid-template-rows:auto auto;
+  align-items:center;column-gap:14px;row-gap:4px;min-height:88px;margin:0 0 10px;padding:12px 14px;
+  border:1px solid #2b5874;border-radius:16px;
+  background:linear-gradient(140deg,#133552 0%,#0a1d31 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 8px 20px rgba(0,0,0,.18);
+  box-sizing:border-box;min-width:0;
+}
+.pxs-commodity-card>div{display:contents}
+.pxs-wallet-market.pxs-wallet-market .pxs-market-row>b,
+.pxs-commodity-card>div>b{
+  grid-column:1;grid-row:1/3;width:60px;height:60px;display:grid;place-items:center;
+  border:1px solid #3d7394;border-radius:16px;
+  background:radial-gradient(circle at 50% 35%,#1d4a6b 0%,#0e2a42 100%);padding:0;overflow:hidden;
+}
+.pxs-wallet-market.pxs-wallet-market .pxs-market-row>b img,
+.pxs-commodity-card>div>b img{width:46px;height:46px;object-fit:contain;display:block}
+.pxs-wallet-market.pxs-wallet-market .pxs-market-row>span,
+.pxs-commodity-card>div>span{
+  grid-column:2;grid-row:1/3;min-width:0;display:grid;gap:4px;align-content:center;
+}
+.pxs-wallet-market.pxs-wallet-market .pxs-market-row>span strong,
+.pxs-commodity-card>div>span strong{font:600 15px/1.2 'Space Grotesk',sans-serif;color:#eef9ff;overflow-wrap:anywhere}
+.pxs-wallet-market.pxs-wallet-market .pxs-market-row>span small,
+.pxs-commodity-card>div>span small{font:400 11px/1.35 'DM Sans',sans-serif;color:#8fb0c5;overflow-wrap:anywhere}
+.pxs-wallet-market.pxs-wallet-market .pxs-market-row>strong,
+.pxs-commodity-card>.pxs-commodity-price{
+  grid-column:3;grid-row:1;align-self:end;justify-self:end;text-align:right;
+  font:600 16px/1.2 'Space Grotesk',sans-serif;color:#f2fbff;white-space:nowrap;
+}
+.pxs-wallet-market.pxs-wallet-market .pxs-market-row>i,
+.pxs-commodity-card>.pxs-commodity-change{
+  grid-column:3;grid-row:2;align-self:start;justify-self:end;text-align:right;
+  font:600 11px/1.2 'DM Sans',sans-serif;font-style:normal;color:#8fb0c5;white-space:nowrap;
+}
+.pxs-commodity-card .pxs-commodity-source{font-size:10px}
+.pxs-token-row b{background:transparent;border-color:transparent}
+.pxs-token-row img{width:50px;height:50px}
+.pxs-wallet-market>header,.pxs-commodity-market>header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.pxs-wallet-market footer,.pxs-commodity-market footer{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.1);font-size:10px;line-height:1.5;color:#829eb3}
+@media (max-width:390px){
+  .pxs-wallet-market.pxs-wallet-market .pxs-market-row,.pxs-commodity-market.pxs-commodity-market .pxs-commodity-card{grid-template-columns:52px minmax(0,1fr) auto;column-gap:11px;min-height:80px;padding:10px 11px}
+  .pxs-wallet-market.pxs-wallet-market .pxs-market-row>b,.pxs-commodity-card>div>b{width:52px;height:52px}
+  .pxs-wallet-market.pxs-wallet-market .pxs-market-row>b img,.pxs-commodity-card>div>b img{width:40px;height:40px}
+  .pxs-wallet-market.pxs-wallet-market .pxs-market-row>strong,.pxs-commodity-card>.pxs-commodity-price{font-size:14px}
+}
