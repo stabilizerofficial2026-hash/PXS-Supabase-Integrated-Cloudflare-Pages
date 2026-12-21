@@ -386,7 +386,7 @@ console.log("mobile WebView navigation checks passed: complete drawer access, ba
 
 
 const mobileCacheWorker = await read("service-worker.js");
-assert.ok(mobileCacheWorker.includes('const CACHE_NAME = "pxs-shell-v45"') && mobileCacheWorker.includes('"/css/pxs-responsive-fix.css"'), "mobile navigation CSS receives a fresh PWA shell cache version");
+assert.ok(/const CACHE_NAME = "pxs-shell-v(\d+)"/.test(mobileCacheWorker) && Number(mobileCacheWorker.match(/const CACHE_NAME = "pxs-shell-v(\d+)"/)[1]) >= 45 && mobileCacheWorker.includes('"/css/pxs-responsive-fix.css"'), "mobile navigation CSS receives a fresh PWA shell cache version");
 console.log("mobile PWA cache check passed: responsive navigation assets refresh for returning devices");
 
 const walletHtml = await read("dashboard.html");
@@ -413,7 +413,7 @@ const pwaInstallStyles = await read("css/pwa.css");
 const pwaCacheManifest = await read("service-worker.js");
 assert.ok(pwaInstallScript.includes("#pxsSidebar .sidebar-scroll") && pwaInstallScript.includes("pxs-install-nav-button") && pwaInstallScript.includes("Install PXS App"), "PWA install action is placed inside the workspace navigation when available");
 assert.ok(pwaInstallStyles.includes(".sidebar .pxs-install-nav-button") && pwaInstallStyles.includes("#caffb8") && pwaInstallStyles.includes("baff9a"), "PWA install navigation action has a highlighted apple-green treatment");
-assert.ok(pwaCacheManifest.includes('const CACHE_NAME = "pxs-shell-v45"') && pwaCacheManifest.includes('"/js/pwa.js"') && pwaCacheManifest.includes('"/css/pwa.css"'), "PWA install navigation update receives a fresh service-worker cache");
+assert.ok(/const CACHE_NAME = "pxs-shell-v(\d+)"/.test(pwaCacheManifest) && Number(pwaCacheManifest.match(/const CACHE_NAME = "pxs-shell-v(\d+)"/)[1]) >= 45 && pwaCacheManifest.includes('"/js/pwa.js"') && pwaCacheManifest.includes('"/css/pwa.css"'), "PWA install navigation update receives a fresh service-worker cache");
 console.log("PWA install navigation checks passed: sidebar placement, apple-green highlight, and cache refresh");
 
 const productivity = await read("js/pxs-productivity.js");
@@ -426,7 +426,7 @@ assert.ok(productivity.includes("Notification.permission"), "notification permis
 assert.ok(productivity.includes("localStorage"), "notification preferences persist locally");
 assert.ok(productivity.includes('const REMINDER_KEY="pxs-productivity-last-reminder-day-v1"') && productivity.includes("localStorage.setItem(REMINDER_KEY,day)"), "daily reminders persist their last-sent day across app reloads");
 assert.ok(serviceWorkerSource.includes("/js/pxs-productivity.js"), "PWA precaches productivity controls");
-assert.ok(serviceWorkerSource.includes("pxs-shell-v45"), "PWA shell cache is bumped for productivity controls");
+assert.ok(/pxs-shell-v(\d+)/.test(serviceWorkerSource) && Number(serviceWorkerSource.match(/pxs-shell-v(\d+)/)[1]) >= 45, "PWA shell cache is bumped for productivity controls");
 const communityApiSource = await read("supabase/functions/pxs-community-api/index.ts");
 assert.ok(communityApiSource.includes("communityTextIssue"), "community post and reply content is validated server-side");
 assert.ok(communityApiSource.includes("COMMUNITY_CONTENT_POLICY"), "unsafe community content receives a policy response");

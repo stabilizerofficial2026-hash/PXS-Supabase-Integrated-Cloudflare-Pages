@@ -411,7 +411,7 @@ a:focus-visible {
 .pxs-addon-stack .pxs-info-row { overflow-wrap: anywhere; }
 @media (max-width: 700px) {
   .mobile-nav {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(8, minmax(0, 1fr));
     align-items: stretch;
     width: 100%;
     padding-left: max(3px, env(safe-area-inset-left));
