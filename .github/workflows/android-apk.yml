@@ -11,7 +11,7 @@ on:
       - 'js/pxs-addons.js'
       - 'scripts/check-contracts.mjs'
       - 'job-fair.html'
-      - 'assets/icons/png/pxs-icon-512.png'
+      - 'assets/icons/apk/**'
 
 permissions:
   contents: write
@@ -51,7 +51,11 @@ jobs:
           from PIL import Image
           from pathlib import Path
 
-          source = Image.open("assets/icons/png/pxs-icon-512.png").convert("RGBA")
+          # Official PXS APK icon (cube on black). Master is square 512px.
+          master = Image.open("assets/icons/apk/PXS-apk-icon-512.png").convert("RGB")
+          # Adaptive foreground is pre-sized to Android's 66% safe zone (432px).
+          foreground_src = Image.open("assets/icons/apk/PXS-adaptive-foreground-432.png").convert("RGB")
+
           root = Path("android/app/src/main/res")
           sizes = {
               "mipmap-mdpi": 48,
@@ -63,16 +67,15 @@ jobs:
           for folder, size in sizes.items():
               target = root / folder
               target.mkdir(parents=True, exist_ok=True)
-              icon = source.resize((size, size), Image.Resampling.LANCZOS)
+              icon = master.resize((size, size), Image.Resampling.LANCZOS)
               icon.save(target / "ic_launcher.png", optimize=True)
               icon.save(target / "ic_launcher_round.png", optimize=True)
 
-          foreground = root / "drawable-nodpi"
-          foreground.mkdir(parents=True, exist_ok=True)
-          source.save(foreground / "ic_launcher_foreground.png", optimize=True)
+          drawable = root / "drawable-nodpi"
+          drawable.mkdir(parents=True, exist_ok=True)
+          foreground_src.save(drawable / "ic_launcher_foreground.png", optimize=True)
 
           adaptive = root / "mipmap-anydpi-v26"
-          adaptive.mkdir(parents=True, exist_ok=True)
           adaptive.mkdir(parents=True, exist_ok=True)
           xml = '''<?xml version="1.0" encoding="utf-8"?>
           <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
@@ -85,8 +88,9 @@ jobs:
 
           colors = root / "values"
           colors.mkdir(parents=True, exist_ok=True)
+          # Match the icon's own black field so the launcher mask shows no seam.
           (colors / "pxs_launcher_colors.xml").write_text('''<?xml version="1.0" encoding="utf-8"?>
-          <resources><color name="pxs_launcher_background">#061426</color></resources>
+          <resources><color name="pxs_launcher_background">#000000</color></resources>
           ''')
           PY
 
@@ -102,16 +106,16 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
 
-      - name: Prepare APK and checksum
+      - name: Prepare PXS.apk and checksum
         run: |
           mkdir -p release
-          cp android/app/build/outputs/apk/debug/app-debug.apk release/PXS-Innovation-Android.apk
-          sha256sum release/PXS-Innovation-Android.apk > release/SHA256SUMS.txt
+          cp android/app/build/outputs/apk/debug/app-debug.apk release/PXS.apk
+          sha256sum release/PXS.apk > release/SHA256SUMS.txt
 
       - name: Upload installable test APK
         uses: actions/upload-artifact@v4
         with:
-          name: PXS-Innovation-Android-debug-APK
+          name: PXS-Android-debug-APK
           path: release/*
           if-no-files-found: error
           retention-days: 30
@@ -122,6 +126,6 @@ jobs:
           tag_name: pxs-android-${{ github.run_number }}
           name: PXS Android ${{ github.run_number }}
           files: |
-            release/PXS-Innovation-Android.apk
+            release/PXS.apk
             release/SHA256SUMS.txt
           fail_on_unmatched_files: true
