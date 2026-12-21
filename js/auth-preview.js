@@ -48,7 +48,7 @@
     document.getElementById('acceptTerms').required = mode === 'register';
     password.minLength = ['register', 'update'].includes(mode) ? 8 : 0;
     password.autocomplete = ['register', 'update'].includes(mode) ? 'new-password' : 'current-password';
-    document.title = mode === 'register' ? 'PXS | Register Preview' : mode === 'forgot' ? 'PXS | Password Reset Preview' : 'PXS | Login Preview';
+    document.title = mode === 'register' ? 'PXS | Register' : mode === 'forgot' ? 'PXS | Password Reset' : 'PXS | Login';
 
     if (mode === 'register') {
       title.textContent = 'Create your account';

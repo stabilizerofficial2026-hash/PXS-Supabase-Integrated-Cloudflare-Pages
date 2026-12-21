@@ -23,6 +23,7 @@ assert.ok(authSource.includes("If this address can be registered, check your inb
 assert.ok(authSource.includes("If you already have an account, log in or use Forgot password."), "signup success state gives a safe path for existing accounts");
 const authUiSource = await read("js/auth-preview.js");
 assert.ok(authUiSource.includes("project-wide hourly sending limit"), "email rate-limit guidance must describe the variable project-wide limit");
+assert.ok(!/PXS \| (?:Register|Password Reset|Login) Preview/.test(authUiSource), "production authentication modes must not be labelled as previews");
 assert.doesNotMatch(authUiSource, /only 2 authentication emails per hour/i, "email guidance must not hardcode a stale SMTP quota");
 assert.match(config, /sb_publishable_/);
 assert.doesNotMatch(config, /service_role|SUPABASE_SERVICE_ROLE_KEY|eyJ[A-Za-z0-9_-]{20,}\./i);
