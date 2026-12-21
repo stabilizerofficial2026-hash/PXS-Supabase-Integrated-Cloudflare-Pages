@@ -7,6 +7,8 @@ on:
     paths:
       - '.github/workflows/android-apk.yml'
       - 'capacitor.config.json'
+      - 'js/pxs-addons.js'
+      - 'scripts/check-contracts.mjs'
 
 permissions:
   contents: read
