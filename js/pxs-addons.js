@@ -29,7 +29,7 @@
     wallet: ['PXS Innovation Wallet.', 'A dedicated premium wallet with live market references and locked transaction features.'],
     swap: ['PXS swap.', 'Review the swap interface; token exchange is not connected.'],
     market: ['Pax Silica ecosystem.', 'Explore the PXS ecosystem interface and availability status.'],
-    analytics: ['Hash data dashboard.', 'Review hashrate, node activity and participation data when verified telemetry is connected.'],
+    analytics: ['Analytics dashboard.', 'Review hashrate, node activity and participation data when verified telemetry is connected.'],
     settings: ['Account settings.', 'Manage preview preferences and review account options.'],
     admin: ['Owner administration.', 'Review referral registrations and protected reward controls.']
   };
