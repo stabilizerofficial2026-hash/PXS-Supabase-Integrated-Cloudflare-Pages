@@ -386,7 +386,7 @@ console.log("mobile WebView navigation checks passed: complete drawer access, ba
 
 
 const mobileCacheWorker = await read("service-worker.js");
-assert.ok(mobileCacheWorker.includes('const CACHE_NAME = "pxs-shell-v44"') && mobileCacheWorker.includes('"/css/pxs-responsive-fix.css"'), "mobile navigation CSS receives a fresh PWA shell cache version");
+assert.ok(mobileCacheWorker.includes('const CACHE_NAME = "pxs-shell-v45"') && mobileCacheWorker.includes('"/css/pxs-responsive-fix.css"'), "mobile navigation CSS receives a fresh PWA shell cache version");
 console.log("mobile PWA cache check passed: responsive navigation assets refresh for returning devices");
 
 const walletHtml = await read("dashboard.html");
@@ -413,7 +413,7 @@ const pwaInstallStyles = await read("css/pwa.css");
 const pwaCacheManifest = await read("service-worker.js");
 assert.ok(pwaInstallScript.includes("#pxsSidebar .sidebar-scroll") && pwaInstallScript.includes("pxs-install-nav-button") && pwaInstallScript.includes("Install PXS App"), "PWA install action is placed inside the workspace navigation when available");
 assert.ok(pwaInstallStyles.includes(".sidebar .pxs-install-nav-button") && pwaInstallStyles.includes("#caffb8") && pwaInstallStyles.includes("baff9a"), "PWA install navigation action has a highlighted apple-green treatment");
-assert.ok(pwaCacheManifest.includes('const CACHE_NAME = "pxs-shell-v44"') && pwaCacheManifest.includes('"/js/pwa.js"') && pwaCacheManifest.includes('"/css/pwa.css"'), "PWA install navigation update receives a fresh service-worker cache");
+assert.ok(pwaCacheManifest.includes('const CACHE_NAME = "pxs-shell-v45"') && pwaCacheManifest.includes('"/js/pwa.js"') && pwaCacheManifest.includes('"/css/pwa.css"'), "PWA install navigation update receives a fresh service-worker cache");
 console.log("PWA install navigation checks passed: sidebar placement, apple-green highlight, and cache refresh");
 
 const productivity = await read("js/pxs-productivity.js");
@@ -426,7 +426,7 @@ assert.ok(productivity.includes("Notification.permission"), "notification permis
 assert.ok(productivity.includes("localStorage"), "notification preferences persist locally");
 assert.ok(productivity.includes('const REMINDER_KEY="pxs-productivity-last-reminder-day-v1"') && productivity.includes("localStorage.setItem(REMINDER_KEY,day)"), "daily reminders persist their last-sent day across app reloads");
 assert.ok(serviceWorkerSource.includes("/js/pxs-productivity.js"), "PWA precaches productivity controls");
-assert.ok(serviceWorkerSource.includes("pxs-shell-v44"), "PWA shell cache is bumped for productivity controls");
+assert.ok(serviceWorkerSource.includes("pxs-shell-v45"), "PWA shell cache is bumped for productivity controls");
 const communityApiSource = await read("supabase/functions/pxs-community-api/index.ts");
 assert.ok(communityApiSource.includes("communityTextIssue"), "community post and reply content is validated server-side");
 assert.ok(communityApiSource.includes("COMMUNITY_CONTENT_POLICY"), "unsafe community content receives a policy response");
@@ -438,3 +438,13 @@ console.log("productivity, timezone, notification, PWA and community safety chec
 assert.ok(pwaInstallScript.includes("installButton.hidden = true"), "PWA install action is hidden outside the sidebar instead of floating");
 assert.ok(!pwaInstallScript.includes("document.body.append(installButton, help)"), "PWA install button is never appended as a floating action");
 assert.ok(pwaInstallStyles.includes(".pxs-install-button:not(.pxs-install-nav-button){display:none!important}"), "floating PWA install button is suppressed by CSS");
+
+// CSP guard: _headers sets script-src 'self' with no 'unsafe-inline', so an inline <script> block
+// is silently blocked in production. Job Fair and install page logic must live in external files.
+{
+  const { readFileSync } = await import("node:fs");
+  for (const page of ["job-fair.html", "install.html"]) {
+    const html = readFileSync(new URL(`../${page}`, import.meta.url), "utf8");
+    assert.ok(!/<script>/.test(html), `${page} must not use an inline <script> block (blocked by script-src 'self')`);
+  }
+}
