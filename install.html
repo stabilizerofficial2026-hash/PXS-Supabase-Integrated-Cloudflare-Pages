@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#061426">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Install PXS Innovation</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/assets/icons/pxs-app-icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/icons/png/pxs-icon-180.png">
+  <style>
+    :root{color-scheme:dark;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;background:#061426;color:#eef8ff}
+    *{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 0%,#123d60 0,transparent 48%),linear-gradient(145deg,#061426,#030a15)}
+    main{width:min(100%,430px);text-align:center;padding:38px 25px 30px;border:1px solid #1e5273;border-radius:26px;background:rgba(7,24,43,.92);box-shadow:0 24px 80px #0008}
+    img{width:94px;height:94px;object-fit:contain;filter:drop-shadow(0 0 24px #24baff55)}
+    .eyebrow{margin:22px 0 9px;color:#63cfff;font-size:11px;font-weight:800;letter-spacing:.22em}
+    h1{margin:0;font-size:30px;letter-spacing:-.04em}.sub{margin:12px auto 26px;max-width:310px;color:#a9bfd1;line-height:1.6;font-size:14px}
+    button{width:100%;min-height:54px;border:0;border-radius:14px;background:linear-gradient(100deg,#168bca,#42c7ff);color:#031426;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 10px 28px #1da9e744}
+    button:focus-visible{outline:3px solid white;outline-offset:4px}
+    #message{min-height:44px;margin:18px 0 0;color:#a9bfd1;font-size:13px;line-height:1.55}
+    .foot{margin-top:24px;color:#65839a;font-size:10px;letter-spacing:.14em}
+  </style>
+</head>
+<body>
+  <main>
+    <img src="/assets/icons/pxs-app-icon.svg" alt="PXS Innovation app icon">
+    <p class="eyebrow">PXS INNOVATION</p>
+    <h1>Install the PXS App</h1>
+    <p class="sub">Add PXS to your device and open it in its own app window.</p>
+    <button id="install" type="button">Install PXS App</button>
+    <p id="message" role="status" aria-live="polite">Tap Install to continue. Your device may ask you to confirm.</p>
+    <p class="foot">SECURE INSTALL · OFFICIAL PXS APP ENTRY</p>
+  </main>
+  <script>
+  (() => {
+    const button = document.getElementById("install");
+    const message = document.getElementById("message");
+    let deferredPrompt = null;
+    const standalone = () => window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+    if (standalone()) {
+      button.textContent = "PXS App is installed";
+      button.disabled = true;
+      message.textContent = "PXS is already installed on this device.";
+    }
+    window.addEventListener("beforeinstallprompt", event => {
+      event.preventDefault();
+      deferredPrompt = event;
+      message.textContent = "Ready to install. Tap the button to open your device's install confirmation.";
+    });
+    button.addEventListener("click", async () => {
+      if (standalone()) return;
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        const choice = await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        if (choice && choice.outcome === "accepted") {
+          button.textContent = "Installing PXS…";
+          message.textContent = "Follow the confirmation shown by your device.";
+        } else {
+          message.textContent = "Installation was cancelled. You can tap Install to try again when prompted.";
+        }
+        return;
+      }
+      const ua = navigator.userAgent || "";
+      if (/iphone|ipad|ipod/i.test(ua)) {
+        message.textContent = "In Safari, tap Share, then choose Add to Home Screen.";
+      } else if (/android/i.test(ua)) {
+        message.textContent = "In Chrome, open the ⋮ menu and choose Install app (or Add to Home screen).";
+      } else {
+        message.textContent = "Use your browser's Install app option to add PXS to your device.";
+      }
+    });
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => navigator.serviceWorker.register("/service-worker.js", {scope:"/"}).catch(() => {}));
+    }
+  })();
+  </script>
+</body>
+</html>
