@@ -353,7 +353,7 @@ const buildScript = await read("scripts/build.mjs");
 assert.ok(guideWorker.includes("EMPTY_AI_RESPONSE") && guideWorker.includes('console.error("PXS Guide AI request failed"'), "PXS Guide reports empty model responses and logs actionable server-side diagnostics");
 assert.ok(guideUi.includes("panel.hidden=false;launch.setAttribute('aria-expanded','true')") && guideUi.includes("Service status:"), "bot click opens the chat and displays useful fallback status");
 assert.ok(officialNews.includes("https://www.state.gov/pax-silica") && officialNews.includes("setInterval") && officialNews.includes("data-next"), "official Pax Silica news carousel has the official source, auto-advance and manual controls");
-assert.ok(officialNews.includes("20260416_105302-1024x768.jpg") && officialNews.includes("20260416_111340-1024x768.jpg"), "news carousel uses the original Philippine Embassy photo-release thumbnails");
+assert.ok(officialNews.includes("20260416_105302-1024x768.jpg") && !officialNews.includes("20260416_111340-1024x768.jpg"), "news carousel uses the confirmed Philippine Embassy photo-release thumbnail only");
 assert.ok(introHtml.includes("data-pxs-news") && introHtml.includes("/js/pxs-official-news.js"), "intro page displays the official news carousel");
 assert.ok(serviceWorker.includes("/js/pxs-official-news.js") && buildScript.includes("js/pxs-official-news.js"), "news carousel is precached and verified in the Pages build");
 console.log("PXS news and assistant interaction checks passed");
