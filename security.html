@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Security · PXS Innovation</title>
+  <meta name="description" content="How PXS Innovation protects member accounts and data.">
+  <link rel="stylesheet" href="css/pxs-design-system.css">
+  <link rel="stylesheet" href="css/app.css">
+  <style>
+    body{margin:0;background:#050b14;color:#e8f4ff;font-family:"Segoe UI",Helvetica,Arial,sans-serif;line-height:1.55}
+    main{max-width:760px;margin:0 auto;padding:32px 16px 56px}
+    h1{font-size:30px;margin:8px 0 10px}
+    h2{font-size:18px;margin:26px 0 8px;color:#2fc8ff}
+    p,li{color:#c4d8e6;font-size:15px}
+    ul{padding-left:20px}
+    .card{border:1px solid rgba(47,200,255,.22);border-radius:16px;padding:18px;margin:12px 0;background:rgba(255,255,255,.03)}
+    .eyebrow{font-size:12px;letter-spacing:.18em;color:#2fc8ff;font-weight:700}
+    a{color:#2fc8ff}
+    .muted{font-size:13px;color:#8fa6b8}
+  </style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">PXS INNOVATION · TRUST</div>
+  <h1>How we protect your account</h1>
+  <p>A plain summary of the protections that are in place today. We describe only what is implemented and do not promise more than that.</p>
+
+  <div class="card">
+    <h2>Connections and pages</h2>
+    <ul>
+      <li>All pages load over HTTPS, and browsers are told to use HTTPS only for this site.</li>
+      <li>The site blocks loading of scripts from unknown sources and cannot be embedded in other websites.</li>
+      <li>Pages are served with strict content rules that limit what a page can load or run.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>Passwords</h2>
+    <ul>
+      <li>Passwords must be at least 8 characters.</li>
+      <li>New passwords are checked against known breaches. Only a short fingerprint of the password is sent to the checking service, never the password itself.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>Your data</h2>
+    <ul>
+      <li>Member data is stored in a managed database with row-level security, so each record is restricted to the rules set for it.</li>
+      <li>Public pages only show public member details. Internal records, such as audit logs and rate-limit counters, are not readable by members or visitors.</li>
+      <li>Admin actions are checked on the server against the admin role, not only in the browser.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>What we do not do</h2>
+    <ul>
+      <li>We do not ask for your password by email or chat.</li>
+      <li>Community Points, PXS_CREDIT and test tokens are not transferable and cannot be withdrawn.</li>
+      <li>No transfers, swaps or trades are enabled in the app.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>If something looks wrong</h2>
+    <p>Do not share your password with anyone, including people who say they are from PXS. Report suspicious messages or pages through the Community reporting tools or the official contact on the site.</p>
+  </div>
+
+  <p class="muted">Protections described here reflect the app as it is today and may change. This page is informational and is not a security certification.</p>
+  <p><a href="login.html">Back to sign in</a></p>
+</main>
+</body>
+</html>
