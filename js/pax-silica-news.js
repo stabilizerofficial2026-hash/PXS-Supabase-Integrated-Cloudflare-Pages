@@ -12,7 +12,7 @@
   var track=root.querySelector('.ps-track'),dots=root.querySelector('.ps-dots');
   var i=0,timer=null,reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
-  var FEED_URL='https://pax-silica-news.innovation-token.workers.dev/';
+  var FEED_URL='https://pax-silica-news.pax-silica.workers.dev/';
   function build(list){
   ITEMS=list;
   track.innerHTML=ITEMS.map(function(it,n){
