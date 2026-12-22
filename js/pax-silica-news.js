@@ -12,6 +12,9 @@
   var track=root.querySelector('.ps-track'),dots=root.querySelector('.ps-dots');
   var i=0,timer=null,reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  var FEED_URL='https://pax-silica-news.pxs-innovation-token.workers.dev/';
+  function build(list){
+  ITEMS=list;
   track.innerHTML=ITEMS.map(function(it,n){
     return '<article class="ps-slide" data-i="'+n+'" aria-roledescription="slide" aria-label="'+(n+1)+' of '+ITEMS.length+'">'+
       '<div class="ps-meta"><span class="ps-tag">'+esc(it.tag)+'</span><span>'+esc(it.date)+'</span></div>'+
@@ -19,6 +22,8 @@
       '<a href="'+esc(it.url)+'" target="_blank" rel="noopener noreferrer">Read at '+esc(it.source)+' ↗</a></article>';
   }).join('');
   dots.innerHTML=ITEMS.map(function(_,n){return '<button type="button" aria-label="Show update '+(n+1)+'" data-go="'+n+'"></button>';}).join('');
+  i=0;show(0);
+  }
   function show(n){
     i=(n+ITEMS.length)%ITEMS.length;
     track.style.transform='translateX(-'+(i*100)+'%)';
@@ -34,5 +39,10 @@
   var sx=null;
   root.addEventListener('touchstart',function(e){sx=e.touches[0].clientX;stop();},{passive:true});
   root.addEventListener('touchend',function(e){if(sx!==null){var dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>40)show(i+(dx<0?1:-1));}sx=null;start();});
-  show(0);start();
+  build(ITEMS);start();
+  if(window.fetch){fetch(FEED_URL,{headers:{Accept:'application/json'}}).then(function(r){return r.ok?r.json():null;}).then(function(d){
+    if(!d||!Array.isArray(d.items)||d.items.length<3)return;
+    var live=d.items.slice(0,8).map(function(x){return {date:x.date||'Latest',tag:'NEWS',title:x.title,text:'Recent coverage of Pax Silica.',url:x.url,source:x.source||'Google News'};});
+    stop();build(live);start();
+  }).catch(function(){});}
 })();
