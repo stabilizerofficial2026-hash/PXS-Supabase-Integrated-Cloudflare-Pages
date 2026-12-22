@@ -157,3 +157,16 @@
   border: 1px solid rgba(47, 200, 255, .3);
   background: rgba(47, 200, 255, .08);
 }
+
+/* New-member start guide (Home) */
+.start-guide{margin:0 0 18px;padding:20px;border-radius:var(--pxs-premium-radius,18px);border:1px solid rgba(47,200,255,.28);background:linear-gradient(180deg,rgba(14,36,56,.92),rgba(8,20,35,.92))}
+.start-guide-head small{display:block;font-size:11px;letter-spacing:.2em;color:#2fc8ff;font-weight:700}
+.start-guide-head h2{margin:6px 0 6px;font-size:22px;line-height:1.2}
+.start-guide-head p{margin:0 0 14px;font-size:14px;line-height:1.5;color:#9fbccd}
+.start-guide-steps{display:grid;grid-template-columns:1fr;gap:10px}
+.start-guide-steps button{display:grid;grid-template-columns:44px 1fr;gap:4px 12px;align-items:center;text-align:left;padding:14px;border-radius:14px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03);color:inherit;cursor:pointer;font:inherit}
+.start-guide-steps button:hover,.start-guide-steps button:focus-visible{border-color:rgba(47,200,255,.5);outline:none}
+.sg-num{grid-row:span 2;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(47,200,255,.14);color:#2fc8ff;font-weight:800;font-size:14px}
+.start-guide-steps b{font-size:16px}
+.start-guide-steps small{font-size:13px;line-height:1.45;color:#9fbccd}
+@media (min-width:700px){.start-guide-steps{grid-template-columns:repeat(3,minmax(0,1fr))}}
