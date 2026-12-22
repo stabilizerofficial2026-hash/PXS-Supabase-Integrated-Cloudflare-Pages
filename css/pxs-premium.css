@@ -184,3 +184,8 @@
 .pxs-anti-grid p{margin:0;font-size:13px;line-height:1.5;color:#c4d8e6}
 .pxs-anti-note{font-size:12px;line-height:1.5;color:#9fbccd;border-top:1px solid rgba(255,255,255,.08);padding-top:10px}
 @media (min-width:700px){.pxs-anti-grid{grid-template-columns:1fr 1fr}}
+
+/* Anti-matter box: logo as a faint background watermark */
+.pxs-antimatter{position:relative;overflow:hidden}
+.pxs-antimatter::before{content:"";position:absolute;inset:0;background:url("../assets/wallet/anti-matter-logo.webp") center 38%/68% no-repeat;opacity:.22;pointer-events:none;z-index:0}
+.pxs-antimatter>*{position:relative;z-index:1}
