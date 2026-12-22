@@ -453,7 +453,7 @@
     tick();
     launchCountdownTimer=setInterval(tick,1000);
   }
-  function startWalletMarket(){if(walletMarketTimer)clearInterval(walletMarketTimer);loadWalletMarket();startLaunchCountdown();walletMarketTimer=setInterval(()=>{if(document.querySelector('.pxs-wallet-app'))loadWalletMarket();else{clearInterval(walletMarketTimer);walletMarketTimer=null;}},60000);}
+  function startWalletMarket(){if(walletMarketTimer)clearInterval(walletMarketTimer);loadWalletMarket();startLaunchCountdown();walletMarketTimer=setInterval(()=>{if(document.querySelector(".pxs-wallet-app"))loadWalletMarket();else{clearInterval(walletMarketTimer);walletMarketTimer=null;}},12000);}
   function renderPage(page) {
     const selected = pageInfo[page] ? page : 'overview';
     if (selected === 'admin' && !window.PXSApp?.isAdmin?.()) { if (typeof window.notify === 'function') window.notify('Owner administration access required.'); return; }
