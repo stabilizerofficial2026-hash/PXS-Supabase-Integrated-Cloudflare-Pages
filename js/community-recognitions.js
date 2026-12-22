@@ -19,7 +19,7 @@
  }
  async function refresh(){
   if(busy||!session)return;busy=true;
-  try{const [data,feed]=await Promise.all([api("recognitions"),api("feed")]);canManage=Boolean(feed.can_moderate);if(form)form.hidden=!canManage;render(data.recognitions||[]);}
+  try{const [data,feed]=await Promise.all([api("recognitions"),(window.PXSCommunityFeed?window.PXSCommunityFeed():api("feed"))]);canManage=Boolean(feed.can_moderate);if(form)form.hidden=!canManage;render(data.recognitions||[]);}
   catch(e){if(list)list.innerHTML='<div class="hub-empty">'+esc(e.message)+'</div>';}
   finally{busy=false;}
  }

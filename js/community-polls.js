@@ -28,7 +28,7 @@
   async function refresh() {
     if(busy||!session)return;busy=true;
     try {
-      const [pollData,feedData]=await Promise.all([api("polls"),api("feed")]);
+      const [pollData,feedData]=await Promise.all([api("polls"),(window.PXSCommunityFeed?window.PXSCommunityFeed():api("feed"))]);
       canManage=Boolean(feedData.can_moderate);
       if(form)form.hidden=!canManage;
       render(pollData.polls||[]);

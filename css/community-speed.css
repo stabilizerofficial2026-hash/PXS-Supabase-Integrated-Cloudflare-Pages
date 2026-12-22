@@ -1,0 +1,5 @@
+/* Community feed skeleton while posts load */
+.hub-skeleton i{display:block;height:96px;border-radius:16px;margin:0 0 12px;background:linear-gradient(90deg,rgba(255,255,255,.04),rgba(255,255,255,.1),rgba(255,255,255,.04));background-size:200% 100%;animation:pxsShimmer 1.4s infinite}
+@keyframes pxsShimmer{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){.hub-skeleton i{animation:none}}
+.pxs-sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
