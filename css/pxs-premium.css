@@ -170,3 +170,17 @@
 .start-guide-steps b{font-size:16px}
 .start-guide-steps small{font-size:13px;line-height:1.45;color:#9fbccd}
 @media (min-width:700px){.start-guide-steps{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* Antimatter reference box (wallet) */
+.pxs-antimatter{margin:16px 0;padding:20px;border-radius:18px;border:1px solid rgba(190,120,255,.35);background:linear-gradient(180deg,rgba(40,20,70,.6),rgba(8,20,35,.92));color:#e8f4ff}
+.pxs-antimatter header small{display:block;font-size:11px;letter-spacing:.18em;color:#d9a6ff;font-weight:700}
+.pxs-antimatter header h3{margin:4px 0 10px;font-size:22px}
+.pxs-anti-price{display:flex;flex-direction:column;gap:2px;padding:14px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);margin-bottom:12px}
+.pxs-anti-price b{font-size:26px}
+.pxs-anti-price span{font-size:13px;color:#9fbccd}
+.pxs-antimatter>p{font-size:14px;line-height:1.5;color:#c4d8e6;margin:0 0 12px}
+.pxs-anti-grid{display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:12px}
+.pxs-anti-grid h4{margin:0 0 4px;font-size:14px;color:#d9a6ff}
+.pxs-anti-grid p{margin:0;font-size:13px;line-height:1.5;color:#c4d8e6}
+.pxs-anti-note{font-size:12px;line-height:1.5;color:#9fbccd;border-top:1px solid rgba(255,255,255,.08);padding-top:10px}
+@media (min-width:700px){.pxs-anti-grid{grid-template-columns:1fr 1fr}}
