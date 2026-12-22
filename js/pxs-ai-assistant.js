@@ -31,7 +31,7 @@ async function send(q){
  const wait=document.createElement('div');wait.className='pxs-ai-message pxs-ai-bot';wait.textContent='Thinking…';msgs.append(wait);msgs.scrollTop=msgs.scrollHeight;
  history.push({role:'user',content:q});
  try{
-  const response=await fetch('https://pxs-guide-ai.pxs-innovation-token.workers.dev',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:history.slice(-6)})});
+  const response=await fetch('https://pxs-guide-ai.innovation-token.workers.dev',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:history.slice(-6)})});
   const data=await response.json().catch(()=>({}));
   if(!response.ok){const error=new Error(data.error||'Live AI is temporarily unavailable.');error.status=response.status;error.code=data.code;throw error}
   const answer=String(data.answer||'').trim();

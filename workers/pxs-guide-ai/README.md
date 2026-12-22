@@ -7,7 +7,7 @@ This folder contains the source for the production Cloudflare Worker `pxs-guide-
 - Cloudflare Worker: `pxs-guide-ai`
 - AI binding: `env.AI` (Cloudflare Workers AI)
 - Model: `@cf/zai-org/glm-4.7-flash` (Cloudflare documents this model as available on Workers Free)
-- Frontend endpoint: `https://pxs-guide-ai.pxs-innovation-token.workers.dev`
+- Frontend endpoint: `https://pxs-guide-ai.innovation-token.workers.dev`
 - Allowed browser origins: PXS Pages production and matching PXS Pages preview subdomains.
 - Request method: POST JSON with up to 6 recent messages, 700 characters each and a 3,600-character total limit.
 - Rate limiting: Cloudflare Rate Limiting binding allows approximately 8 requests per IP per 60 seconds per Cloudflare location. This is a best-effort abuse control, not a strict global quota.
