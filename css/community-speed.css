@@ -3,3 +3,8 @@
 @keyframes pxsShimmer{to{background-position:-200% 0}}
 @media (prefers-reduced-motion:reduce){.hub-skeleton i{animation:none}}
 .pxs-sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Community page background: robot and team as a faint hero watermark */
+.community-wrap{position:relative;isolation:isolate}
+.community-wrap::before{content:"";position:absolute;left:50%;top:0;width:100vw;transform:translateX(-50%);height:min(120vw,820px);background:url("../assets/community/robot-hero.webp") center top/min(100%,640px) auto no-repeat;opacity:.26;pointer-events:none;z-index:-1}
+.community-wrap::after{content:"";position:absolute;left:50%;top:0;width:100vw;transform:translateX(-50%);height:min(120vw,820px);background:linear-gradient(180deg,rgba(5,11,20,.2) 0%,rgba(5,11,20,.75) 70%,#050b14 100%);pointer-events:none;z-index:-1}
