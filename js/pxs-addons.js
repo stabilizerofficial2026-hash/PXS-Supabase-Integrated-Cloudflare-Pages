@@ -346,7 +346,7 @@
   async function loadWalletMarket(){
     if(walletMarketLoading||!document.querySelector('.pxs-wallet-app'))return;
     walletMarketLoading=true;
-    const endpoint='https://pxs-market.innovation-token.workers.dev/market';
+    const endpoint='https://pxs-market.pax-silica.workers.dev/market';
     try{
       const response=await fetch(endpoint,{headers:{Accept:'application/json'},cache:'no-store'});
       if(!response.ok)throw new Error('Market service returned '+response.status);
