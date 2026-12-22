@@ -398,7 +398,7 @@ assert.ok(walletSource.includes("Transaction services are being prepared.") && w
 console.log("PXS Innovation Wallet checks passed: dedicated navigation, market references, and locked transaction screens");
 const walletSourceForMarkets = await read("js/pxs-addons.js");
 const marketWorkerSource = await read("workers/pxs-guide-ai/worker.js");
-assert.ok(walletSourceForMarkets.includes("BTCUSDT") && walletSourceForMarkets.includes("pxs-guide-ai.innovation-token.workers.dev/market"), "wallet combines live crypto and commodity quote feeds");
+assert.ok(walletSourceForMarkets.includes("BTCUSDT") && walletSourceForMarkets.includes("pxs-market.innovation-token.workers.dev/market"), "wallet combines live crypto and commodity quote feeds");
 assert.ok(walletSourceForMarkets.includes("cryptoAssets") && walletSourceForMarkets.includes("quote.source||'Exchange'") && marketWorkerSource.includes("api.crypto.com/exchange/v1/public/get-tickers") && marketWorkerSource.includes("api.gateio.ws/api/v4/spot/tickers") && marketWorkerSource.includes('headers["Access-Control-Allow-Origin"]="*"'), "public crypto market feed uses two server-side exchange sources and supports mobile WebViews");
 assert.ok(walletStyles.includes(".pxs-wallet-view:not([hidden])") && walletStyles.includes(".pxs-commodity-grid{grid-template-columns:minmax(0,1fr)!important}"), "wallet market panels remain visible and single-column on narrow phone screens");
 assert.ok(walletSourceForMarkets.includes("WTI Crude Oil") && walletSourceForMarkets.includes("Palladium") && walletSourceForMarkets.includes("Rhodium"), "wallet market terminal includes energy and precious-metal references");
