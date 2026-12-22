@@ -25,7 +25,7 @@ The concept's six sectors: strategic resources; advanced manufacturing; AI and d
 
 ## App architecture
 - Cloudflare Pages hosts the static web frontend. Production site: https://pxs-innovation-frontend-git.pages.dev
-- GitHub repository: stabilizerofficial2026-hash/PXS-Supabase-Integrated-Cloudflare-Pages.
+- GitHub repository: stabilizerofficial2026-hash/Pax-Silica.
 - Supabase Project A (Pxs-Users; project ref erwampzcvcsmftfqjwyi) owns authentication and canonical user identity.
 - Supabase Project B (PXS-Rewards-Engine; project ref marhvonpjcovnfhhvisk) owns reward profiles, participation sessions, daily claims, referrals and the reward ledger.
 - Browser signs in through Project A and sends the A-issued access token to B's pxs-rewards-api Edge Function. B verifies the token against A and uses its service-role key server-side. Reward tables remain RLS-protected with no direct browser table policies.
