@@ -340,9 +340,9 @@ assert.ok(guideWorker.includes("UNTRUSTED INPUT AND PROMPT-INJECTION DEFENSE") &
 assert.ok(guideWorker.includes("INVALID_MESSAGE_SHAPE") && guideWorker.includes('["user","assistant"].includes(m.role)') && guideWorker.includes('typeof m.content!=="string"'), "PXS Guide rejects malformed or unsupported conversation message roles");
 assert.ok(guideWorker.includes('origin==="https://pxs-innovation-frontend-git.pages.dev"') && guideWorker.includes("pxs-innovation-frontend-git\\.pages\\.dev"), "PXS Guide CORS only allows the production Pages origin and its previews");
 assert.doesNotMatch(guideWorker, /SUPABASE_SERVICE_ROLE_KEY|service_role|supabase\.co\/rest/i, "PXS Guide must not expose or call private Supabase APIs");
-assert.ok(guideUi.includes("https://pxs-guide-ai.pxs-innovation-token.workers.dev") && guideUi.includes("/assets/pxs-ai-bot-avatar.webp"), "browser assistant uses the documented Worker endpoint and bot avatar");
+assert.ok(guideUi.includes("https://pxs-guide-ai.innovation-token.workers.dev") && guideUi.includes("/assets/pxs-ai-bot-avatar.webp"), "browser assistant uses the documented Worker endpoint and bot avatar");
 assert.ok(guideUi.includes("function localAnswer") && guideUi.includes("localAnswer(q)") && guideUi.includes("pxsBotFloat") && guideUi.includes("prefers-reduced-motion"), "assistant keeps curated fallback answers, floating animation and reduced-motion support");
-assert.ok(securityHeaders.includes("https://pxs-guide-ai.pxs-innovation-token.workers.dev"), "Content Security Policy allows the PXS Guide Worker endpoint");
+assert.ok(securityHeaders.includes("https://pxs-guide-ai.innovation-token.workers.dev"), "Content Security Policy allows the PXS Guide Worker endpoint");
 assert.ok(guideKnowledge.includes("separate independent") && guideKnowledge.includes("does not imply endorsement") && guideKnowledge.includes("PAX-S") && guideKnowledge.includes("PAX-ID"), "PXS knowledge clearly separates the international initiative and independent proposal");
 assert.ok(guideKnowledge.includes("https://asean.usmission.gov/pax-silica-initiative/") && guideKnowledge.includes("https://pco.gov.ph/"), "PXS knowledge retains official Pax Silica reference links");
 console.log("PXS Guide AI contract checks passed: Worker bindings, rate limits, request bounds, CORS, CSP, safe data boundary, fallback UI and knowledge separation");
@@ -398,7 +398,7 @@ assert.ok(walletSource.includes("Transaction services are being prepared.") && w
 console.log("PXS Innovation Wallet checks passed: dedicated navigation, market references, and locked transaction screens");
 const walletSourceForMarkets = await read("js/pxs-addons.js");
 const marketWorkerSource = await read("workers/pxs-guide-ai/worker.js");
-assert.ok(walletSourceForMarkets.includes("BTCUSDT") && walletSourceForMarkets.includes("pxs-guide-ai.pxs-innovation-token.workers.dev/market"), "wallet combines live crypto and commodity quote feeds");
+assert.ok(walletSourceForMarkets.includes("BTCUSDT") && walletSourceForMarkets.includes("pxs-guide-ai.innovation-token.workers.dev/market"), "wallet combines live crypto and commodity quote feeds");
 assert.ok(walletSourceForMarkets.includes("cryptoAssets") && walletSourceForMarkets.includes("quote.source||'Exchange'") && marketWorkerSource.includes("api.crypto.com/exchange/v1/public/get-tickers") && marketWorkerSource.includes("api.gateio.ws/api/v4/spot/tickers") && marketWorkerSource.includes('headers["Access-Control-Allow-Origin"]="*"'), "public crypto market feed uses two server-side exchange sources and supports mobile WebViews");
 assert.ok(walletStyles.includes(".pxs-wallet-view:not([hidden])") && walletStyles.includes(".pxs-commodity-grid{grid-template-columns:minmax(0,1fr)!important}"), "wallet market panels remain visible and single-column on narrow phone screens");
 assert.ok(walletSourceForMarkets.includes("WTI Crude Oil") && walletSourceForMarkets.includes("Palladium") && walletSourceForMarkets.includes("Rhodium"), "wallet market terminal includes energy and precious-metal references");
