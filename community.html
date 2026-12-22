@@ -34,6 +34,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <link rel="stylesheet" href="/css/pwa.css">
 <meta name="pxs-assistant" content="no-cost-local-help"><script src="/js/pxs-ai-assistant.js" defer></script>
+<link rel="stylesheet" href="/css/community-speed.css">
 </head>
 <body class="pxs-community">
   <header class="community-topbar">
@@ -70,7 +71,7 @@
           <form id="communityPostForm"><label class="sr-only" for="communityPostBody">Write a community post</label><textarea id="communityPostBody" name="body" rows="4" maxlength="2000" minlength="1" placeholder="Share an update, question, suggestion or useful idea…" required></textarea><div class="hub-compose-foot"><span>1–2,000 characters · Respectful posts only. External links are disabled.</span><button type="submit">Publish post</button></div></form>
         </div>
         <div class="hub-feed-heading"><h3>Community discussion</h3><span>Refreshes automatically</span><button type="button" id="communityRefresh">Refresh</button></div>
-        <div id="communityFeed" class="hub-feed" aria-live="polite"><div class="hub-empty">Loading posts…</div></div>
+        <div id="communityFeed" class="hub-feed" aria-live="polite" aria-busy="true"><div class="hub-skeleton" aria-hidden="true"><i></i><i></i><i></i></div><span class="pxs-sr-only">Loading posts…</span></div>
 <section class="community-polls" aria-labelledby="communityPollsTitle">
 <div class="community-polls-heading"><span class="community-polls-kicker">ADVISORY COMMUNITY POLLS</span><h3 id="communityPollsTitle">Help shape what we learn next.</h3><p>One vote per signed-in member for each poll. Results are visible for transparency. Polls are non-binding feedback only—not legal governance, financial decisions or token allocation votes.</p></div>
 <form id="communityPollCreateForm" class="community-poll-create" hidden>

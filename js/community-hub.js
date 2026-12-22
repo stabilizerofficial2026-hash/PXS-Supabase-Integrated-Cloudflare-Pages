@@ -59,13 +59,24 @@
         <form class="hub-reply-form" data-reply-post="${esc(post.id)}"><label class="sr-only" for="reply-${esc(post.id)}">Write a reply</label><input id="reply-${esc(post.id)}" name="body" maxlength="1000" placeholder="Write a thoughtful reply…" required><button type="submit">Reply</button></form>
       </article>`).join("");
   }
+  let feedMemo = null;
+  const profileCache = new Map();
+  function getFeedCached(force) {
+    const now = Date.now();
+    if (!force && feedMemo && feedMemo.gen === identityGeneration && now - feedMemo.at < 6000) return feedMemo.promise;
+    const memo = { at: now, gen: identityGeneration, promise: api("feed") };
+    memo.promise.catch(() => { if (feedMemo === memo) feedMemo = null; });
+    feedMemo = memo;
+    return memo.promise;
+  }
+  window.PXSCommunityFeed = function () { return getFeedCached(false); };
   async function loadFeed(quiet = false) {
     if (busy) return;
     const generation = identityGeneration;
     busy = true;
     if (!quiet) status("Loading community posts…");
     try {
-      const data = await api("feed");
+      const data = await getFeedCached(true);
       if (generation !== identityGeneration) return;
       const posts = data.posts || [];
       const currentPostIds = new Set(posts.map(post => String(post.id)));
@@ -75,9 +86,13 @@
       }
       previousPostIds = currentPostIds;
       const ids = [...new Set(posts.flatMap(post => [post.user_id, ...(post.comments || []).map(comment => comment.user_id)]))];
-      const rows = await auth.getPublicMemberProfiles(ids);
-      if (generation !== identityGeneration) return;
-      const profiles = new Map(rows.map(row => [row.id, row]));
+      const missing = ids.filter(id => !profileCache.has(id));
+      if (missing.length) {
+        const rows = await auth.getPublicMemberProfiles(missing);
+        if (generation !== identityGeneration) return;
+        rows.forEach(row => profileCache.set(row.id, row));
+      }
+      const profiles = new Map(ids.filter(id => profileCache.has(id)).map(id => [id, profileCache.get(id)]));
       const enriched = posts.map(post => {
         const p = profiles.get(post.user_id) || {};
         return {...post, member_name:p.display_name || p.nickname || post.member_name, member_badge:p.badge_name || "Copper", member_country:p.country || "", member_uid:p.uid_number || "", member_avatar:p.avatar_url || null, can_moderate:Boolean(data.can_moderate),
@@ -237,9 +252,7 @@
       if (generation === identityGeneration) $("#communityMemberName").textContent = "PXS Member";
     }
     if (generation !== identityGeneration) return;
-    await loadFeed();
-    if (generation !== identityGeneration) return;
-    await loadModeration();
+    await Promise.all([loadFeed(), loadModeration()]);
     if (generation !== identityGeneration) return;
     refreshTimer = window.setInterval(() => {
       if (!document.hidden && generation === identityGeneration) loadFeed(true);
