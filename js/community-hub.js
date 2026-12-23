@@ -48,7 +48,7 @@
       return;
     }
     feed.innerHTML = posts.map(post => `
-      <article class="hub-post" data-post-id="${esc(post.id)}">
+      <article class="hub-post" data-post-id="${esc(post.id)}" data-created="${esc(post.created_at)}">
         <div class="hub-post-head"><div class="hub-avatar">${post.member_avatar ? '<img src="' + esc(post.member_avatar) + '" alt="">' : esc((post.member_name || "P").trim().charAt(0).toUpperCase())}</div><div class="hub-author"><b>${esc(post.member_name || "PXS Member")} <span class="hub-member-badge">${esc(post.member_badge || "Copper")}</span></b><small>${esc(post.member_country || "")}${post.member_uid ? " · " + esc(post.member_uid) : ""}</small><time>${esc(time(post.created_at))}</time></div><button class="hub-report" type="button" data-report-type="post" data-report-id="${esc(post.id)}">Report</button></div>
         <p class="hub-post-body">${esc(post.body)}</p>
         <div class="hub-post-foot"><span>${post.comments.length} ${post.comments.length === 1 ? "reply" : "replies"}</span>${post.user_id === session.user.id ? '<button type="button" class="hub-delete" data-delete-post="' + esc(post.id) + '">Remove your post</button>' : ""}${post.can_moderate ? '<button type="button" class="hub-delete" data-mod-inline data-target-type="post" data-target-id="' + esc(post.id) + '">Moderator remove</button>' : ""}</div>
@@ -110,6 +110,8 @@
     const composer = $("#communityComposerWrap");
     const notice = $("#communityAdminOnly");
     if (composer) composer.hidden = !canPost;
+    const adminBar = $("#cmAdminBar");
+    if (adminBar) adminBar.hidden = !canPost;
     if (notice) notice.hidden = canPost || !session;
   }
   async function loadModeration() {

@@ -31,6 +31,17 @@
       row.append(button);
     });
   };
+  const sort = document.getElementById("cmSort");
+  const applySort = () => {
+    const dir = sort && sort.value === "oldest" ? 1 : -1;
+    const posts = [...feed.querySelectorAll(".hub-post[data-created]")];
+    const ordered = [...posts].sort((a, b) => dir * (Date.parse(a.dataset.created) - Date.parse(b.dataset.created)));
+    const current = posts.map(p => p.dataset.postId).join(",");
+    const next = ordered.map(p => p.dataset.postId).join(",");
+    if (current === next) return;
+    ordered.forEach(p => feed.appendChild(p));
+  };
   search.addEventListener("input", applyFilter);
-  new MutationObserver(() => { addShareButtons(); applyFilter(); }).observe(feed, { childList: true });
+  if (sort) sort.addEventListener("change", applySort);
+  new MutationObserver(() => { addShareButtons(); applySort(); applyFilter(); }).observe(feed, { childList: true });
 })();
