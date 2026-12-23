@@ -456,7 +456,7 @@
   }
   function startWalletMarket(){if(walletMarketTimer)clearInterval(walletMarketTimer);loadWalletMarket();startLaunchCountdown();walletMarketTimer=setInterval(()=>{if(document.querySelector(".pxs-wallet-app"))loadWalletMarket();else{clearInterval(walletMarketTimer);walletMarketTimer=null;}},12000);}
   // Plays the wallet intro clip each time the Wallet page is opened.
-  // Muted and skippable; closes automatically at the end or after a short timeout.
+  // Muted, full-screen and self-closing at the end or after a short timeout.
   function playWalletIntro() {
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     if (document.querySelector('.pxs-wallet-intro')) return;
@@ -471,10 +471,6 @@
     video.playsInline = true;
     video.setAttribute('playsinline', '');
     video.setAttribute('preload', 'auto');
-    const skip = document.createElement('button');
-    skip.type = 'button';
-    skip.className = 'pxs-wallet-intro-skip';
-    skip.textContent = 'Skip intro';
     let timer = null;
     const close = () => {
       clearTimeout(timer);
@@ -483,8 +479,7 @@
     };
     video.addEventListener('ended', close);
     video.addEventListener('error', close);
-    skip.addEventListener('click', close);
-    overlay.append(video, skip);
+    overlay.append(video);
     document.body.append(overlay);
     timer = setTimeout(close, 9000);
     video.play().catch(close);
