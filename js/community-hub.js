@@ -110,8 +110,6 @@
     const composer = $("#communityComposerWrap");
     const notice = $("#communityAdminOnly");
     if (composer) composer.hidden = !canPost;
-    const adminBar = $("#cmAdminBar");
-    if (adminBar) adminBar.hidden = !canPost;
     if (notice) notice.hidden = canPost || !session;
   }
   async function loadModeration() {

@@ -8,8 +8,13 @@ const KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
 if (!DB_URL || !KEY) throw new Error("Community media environment is incomplete.");
 const db = createClient(DB_URL, KEY, { auth: { persistSession: false, autoRefreshToken: false } });
 const BUCKET = "community-media";
-const MAX_BYTES = 2 * 1024 * 1024;
-const TYPES: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
+const TYPES: Record<string, { ext: string; kind: string; max: number }> = {
+  "image/jpeg": { ext: "jpg", kind: "image", max: 2 * 1024 * 1024 },
+  "image/png": { ext: "png", kind: "image", max: 2 * 1024 * 1024 },
+  "image/webp": { ext: "webp", kind: "image", max: 2 * 1024 * 1024 },
+  "video/mp4": { ext: "mp4", kind: "video", max: 50 * 1024 * 1024 },
+  "video/webm": { ext: "webm", kind: "video", max: 50 * 1024 * 1024 },
+};
 const origins = ["https://pxs-innovation-frontend-git.pages.dev"];
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const LINK_RE = /(?:https?:\/\/|www\.|\b(?:[a-z0-9-]+\.)+[a-z]{2,}\b)/i;
@@ -57,7 +62,7 @@ Deno.serve(async (req: Request) => {
   let b: any;
   try {
     const raw = await req.text();
-    if (raw.length > 3_000_000) return out({ error: "Request too large" }, 413, origin);
+    if (raw.length > 100_000) return out({ error: "Request too large" }, 413, origin);
     b = JSON.parse(raw);
     if (!b || typeof b !== "object" || Array.isArray(b)) throw new Error("bad body");
   } catch {
@@ -76,18 +81,34 @@ Deno.serve(async (req: Request) => {
     if (action === "meta") {
       const ids = Array.isArray(b.post_ids) ? b.post_ids.map(String).filter(id => UUID_RE.test(id)).slice(0, 100) : [];
       if (!ids.length) return out({ items: [] }, 200, origin);
-      const { data, error } = await db.from("community_posts").select("id,image_path,image_caption,is_pinned").in("id", ids).eq("status", "published");
+      const { data, error } = await db.from("community_posts")
+        .select("id,image_path,image_caption,is_pinned,media_type").in("id", ids).eq("status", "published");
       if (error) throw error;
       const items = (data || []).map((p: any) => ({
         id: p.id,
-        image_url: p.image_path ? publicUrl(p.image_path) : null,
+        media_type: p.media_type || (p.image_path ? "image" : null),
+        media_url: p.image_path ? publicUrl(p.image_path) : null,
         image_caption: p.image_caption || null,
         is_pinned: !!p.is_pinned,
       }));
       return out({ items }, 200, origin);
     }
 
-    if (action === "upload_post") {
+    if (action === "prepare_upload") {
+      if (!(await isAdmin())) return out({ error: "Owner or administrator access is required." }, 403, origin);
+      const type = TYPES[String(b.mime || "")];
+      if (!type) return out({ error: "Upload a JPG, PNG, WebP, MP4 or WebM file." }, 422, origin);
+      const size = Number(b.size);
+      if (!Number.isFinite(size) || size <= 0 || size > type.max) {
+        return out({ error: type.kind === "video" ? "Videos must be 50 MB or smaller." : "Images must be 2 MB or smaller." }, 413, origin);
+      }
+      const path = `${user.id}/${crypto.randomUUID()}.${type.ext}`;
+      const { data, error } = await db.storage.from(BUCKET).createSignedUploadUrl(path);
+      if (error || !data?.token) throw error || new Error("no token");
+      return out({ path, token: data.token, media_type: type.kind }, 200, origin);
+    }
+
+    if (action === "finalize_post") {
       if (!(await isAdmin())) return out({ error: "Owner or administrator access is required." }, 403, origin);
       const body = String(b.body || "").trim();
       if (!body || body.length > 2000) return out({ error: "Post text must be 1 to 2,000 characters." }, 422, origin);
@@ -95,28 +116,22 @@ Deno.serve(async (req: Request) => {
       if (LINK_RE.test(body) || (caption && LINK_RE.test(caption))) {
         return out({ error: "Links and external addresses are disabled in posts." }, 422, origin);
       }
-      const mime = String(b.mime || "");
-      const ext = TYPES[mime];
-      if (!ext) return out({ error: "Upload a JPG, PNG or WebP image." }, 422, origin);
-      let bytes: Uint8Array;
-      try {
-        const binary = atob(String(b.image_base64 || ""));
-        bytes = Uint8Array.from(binary, c => c.charCodeAt(0));
-      } catch {
-        return out({ error: "The image could not be read. Try another file." }, 422, origin);
-      }
-      if (bytes.byteLength === 0 || bytes.byteLength > MAX_BYTES) return out({ error: "Images must be 2 MB or smaller." }, 413, origin);
-      const path = `${user.id}/${crypto.randomUUID()}.${ext}`;
-      const { error: upError } = await db.storage.from(BUCKET).upload(path, bytes, { contentType: mime, upsert: false });
-      if (upError) throw upError;
+      const path = String(b.path || "");
+      const m = path.match(/^([0-9a-f-]{36})\/([0-9a-f-]{36})\.(jpg|png|webp|mp4|webm)$/i);
+      if (!m || m[1] !== user.id) return out({ error: "Upload not recognised. Try again." }, 422, origin);
+      const ext = m[3].toLowerCase();
+      const mediaType = ext === "mp4" || ext === "webm" ? "video" : "image";
+      const { data: exists, error: listError } = await db.storage.from(BUCKET).list(user.id, { search: m[2] + "." + ext, limit: 1 });
+      if (listError) throw listError;
+      if (!exists || !exists.length) return out({ error: "The upload did not finish. Try again." }, 422, origin);
       const { data: post, error } = await db.from("community_posts")
-        .insert({ user_id: user.id, body, image_path: path, image_caption: caption })
+        .insert({ user_id: user.id, body, image_path: path, image_caption: caption, media_type: mediaType })
         .select("id").single();
       if (error) {
         await db.storage.from(BUCKET).remove([path]);
         throw error;
       }
-      return out({ post_id: post.id, image_url: publicUrl(path) }, 201, origin);
+      return out({ post_id: post.id, media_type: mediaType }, 201, origin);
     }
 
     if (action === "set_pin") {
