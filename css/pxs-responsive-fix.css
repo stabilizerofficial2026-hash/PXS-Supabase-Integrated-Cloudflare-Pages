@@ -76,7 +76,7 @@ html, body { width: 100%; max-width: 100%; overflow-x: clip; }
   .table-head { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); row-gap: 8px; }
   .table-head span:nth-child(n+3) { display: none; }
   .mobile-nav {
-    grid-template-columns: repeat(8, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     align-items: stretch;
     min-height: 64px;
     padding: 7px max(3px, env(safe-area-inset-left)) max(8px, env(safe-area-inset-bottom));

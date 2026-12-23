@@ -25,6 +25,10 @@
     if (toggle) toggle.title = collapsed ? 'Expand sidebar' : 'Collapse sidebar';
   };
   toggle?.addEventListener('click', () => setCollapsed(!document.body.classList.contains('pxs-sidebar-collapsed')));
+  document.getElementById('pxsSidebarBack')?.addEventListener('click', () => {
+    if (mobileQuery.matches) { setMobileOpen(false); mobileToggle?.focus(); }
+    else setCollapsed(true);
+  });
   search?.addEventListener('input', () => {
     const query = search.value.trim().toLocaleLowerCase();
     let visible = 0;

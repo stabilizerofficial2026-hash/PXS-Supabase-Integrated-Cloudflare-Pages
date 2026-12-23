@@ -117,7 +117,7 @@ assert.ok(dashboardHtml.includes('href="/css/pxs-responsive-fix.css"'), "dashboa
 assert.ok(responsiveCss.includes("@media (max-width: 700px)"), "phone layout has a dedicated responsive breakpoint");
 assert.ok(responsiveCss.includes("@media (min-width: 701px) and (max-width: 1050px)"), "tablet layout has a dedicated responsive breakpoint");
 assert.ok(responsiveCss.includes("@media (min-width: 1201px)"), "wide desktop layout has a dedicated responsive breakpoint");
-assert.ok(responsiveCss.includes("grid-template-columns: repeat(8, minmax(0, 1fr))"), "mobile navigation keeps all eight destinations in equal columns");
+assert.ok(responsiveCss.includes("grid-template-columns: repeat(5, minmax(0, 1fr))"), "mobile navigation keeps its five destinations in equal columns");
 assert.ok(responsiveCss.includes("overflow-x: clip"), "responsive layout prevents horizontal page overflow");
 
 const loginHtml = await read("login.html");

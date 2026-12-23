@@ -64,12 +64,14 @@
         <span class="sidebar-brand-copy"><b>PXS WORKSPACE</b><small>INNOVATION CONSOLE</small></span>
         <button class="sidebar-collapse" id="pxsSidebarToggle" type="button" aria-label="Collapse sidebar" aria-expanded="true" title="Collapse sidebar"><span aria-hidden="true">‹</span></button>
       </div>
+      <button class="sidebar-back" id="pxsSidebarBack" type="button"><span aria-hidden="true">←</span> Back</button>
       <label class="sidebar-search-wrap" for="pxsSidebarSearch">
         <img src="assets/icons/analytics.svg" alt="">
         <input id="pxsSidebarSearch" type="search" placeholder="Find a destination…" autocomplete="off">
         <kbd>/</kbd>
       </label>
       <div class="sidebar-scroll">
+        <a class="side-link" href="https://private-x-storage.innovation-token.workers.dev" target="_blank" rel="noopener noreferrer"><img src="assets/icons/shield.svg" alt=""><span>Private X Storage ↗</span></a>
         <div class="sidebar-group">
           <div class="side-caption">YOUR WORKSPACE</div>
           <button class="side-link selected" data-page="overview"><img src="assets/icons/home.svg" alt=""><span>Overview</span><i class="nav-active-dot"></i></button>
@@ -222,13 +224,10 @@
   </div>
   <nav class="mobile-nav" aria-label="Mobile navigation">
     <button class="mobile-link active" data-page="overview"><img src="assets/icons/home.svg" alt=""><span>Home</span></button>
-    <button class="mobile-link" data-page="mining"><img src="assets/icons/pickaxe.svg" alt=""><span>Proof of work</span></button>
     <button class="mobile-link" data-page="tasks"><img src="assets/icons/gift.svg" alt=""><span>Tasks</span></button>
-    <button class="mobile-link" data-page="wallet"><img src="assets/icons/wallet.svg" alt=""><span>Wallet</span></button>
-    <button class="mobile-link" data-page="market"><img src="assets/icons/market.svg" alt=""><span>Explore</span></button>
+    <button class="mobile-link is-featured" data-page="wallet"><img src="assets/icons/wallet.svg" alt=""><span>Wallet</span></button>
     <a class="mobile-link" href="community.html"><img src="assets/icons/nodes.svg" alt=""><span>Community</span></a>
     <a class="mobile-link" href="job-fair.html"><img src="assets/icons/worker-hat.svg" alt=""><span>Job Fair</span></a>
-    <button class="mobile-link" data-page="settings"><img src="assets/icons/settings.svg" alt=""><span>More</span></button>
   </nav>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
