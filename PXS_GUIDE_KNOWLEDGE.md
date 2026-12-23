@@ -1,6 +1,6 @@
 # PXS Guide — Project Knowledge Base
-Version: 1.0
-Last reviewed: 2026-12-20 (official initiative facts checked against cited U.S. and Philippine government sources)
+Version: 1.1
+Last reviewed: 2026-12-23 (official initiative facts checked against cited U.S. and Philippine government sources)
 Audience: PXS website visitors and signed-in members.
 
 ## Identity and purpose
@@ -173,3 +173,12 @@ Maintain two clearly separated tracks: (A) verified facts about the internationa
 - The Worker has an approximate per-IP rate limit of 8 requests per 60 seconds per Cloudflare location, short message/history limits, CORS allowlisting and no access to private member records.
 - The website keeps a curated local FAQ fallback for common questions when the AI quota is exhausted or the service is unavailable. This fallback runs in the visitor's browser and does not use AI inference.
 - No paid Workers plan, prepaid AI credits, external API key or service-role key is required by this configuration.
+
+
+## App guide memory (added 2026-12-23)
+- Job Fair (job-fair.html): members sign in with their verified PXS member identity (PXS UID), choose a role or entity, add a CV and submit an expression of interest. The PXS team reviews it for recruitment coordination. Confirmed vacancies are posted separately. The 809,161 planned-position figure is planned, not confirmed.
+- Wallet (Dashboard > PXS Wallet): shows live public reference prices for crypto, commodities and assets, refreshed about every 12 seconds. The PXS Token row shows a planned launch countdown to 21 March 2027, 8:10 PM Manila time. This is a target, not a confirmed listing or exchange date. The ANTI-MATTER box is a reference estimate, not a market quote. Wallet connection is read-only; withdrawals, transfers and swaps are not enabled.
+- Proof of work: a server-verified browser SHA-256 participation challenge. It is not blockchain mining.
+- Rewards: PXS_CREDIT rewards and PXS_TOKEN distribution are disabled pending approval.
+- Navigation: the phone bottom bar has Home, Tasks, Wallet, Community and Job Fair. Other pages are in the Menu sidebar.
+- Notices the assistant should repeat when relevant: the app is in pre-launch testing; Community Points are internal records with no monetary value, are not tokens and are not transferable; nothing here is investment advice or a price guarantee; Pax Silica government news is independent of PXS; never share passwords, codes, seed phrases or private keys; answers can be wrong, so check official pages.
