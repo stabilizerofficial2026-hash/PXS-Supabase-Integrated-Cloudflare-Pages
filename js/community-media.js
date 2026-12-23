@@ -1,4 +1,4 @@
-// Admin image posts, captions and pins. Decorates feed cards after they render.
+// Admin image and video posts, captions and pins. Decorates feed cards after they render.
 (() => {
   const feed = document.getElementById("communityFeed");
   const form = document.getElementById("communityPostForm");
@@ -9,31 +9,29 @@
   const config = window.PXS_SUPABASE_CONFIG || {};
   const imageInput = document.getElementById("cmImage");
   const captionInput = document.getElementById("cmCaption");
-  const MAX_BYTES = 2 * 1024 * 1024;
+  const BUCKET = "community-media";
+  const LIMITS = { image: 2 * 1024 * 1024, video: 50 * 1024 * 1024 };
   const say = text => { if (statusEl) statusEl.textContent = text; };
   const canPost = () => !composer.hidden;
 
-  async function call(body) {
+  async function token() {
     const { data } = await window.PXSAuth.client.auth.getSession();
-    const token = data?.session?.access_token;
-    if (!token) throw new Error("Sign in to continue.");
+    const value = data?.session?.access_token;
+    if (!value) throw new Error("Sign in to continue.");
+    return value;
+  }
+  async function call(body) {
     const response = await fetch(config.rewardsUrl + "/functions/v1/pxs-community-media", {
       method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + await token() },
       body: JSON.stringify(body)
     });
     const result = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(result.error || "Community media request failed.");
     return result;
   }
-  const readBase64 = file => new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result).split(",")[1] || "");
-    reader.onerror = () => reject(new Error("The image could not be read."));
-    reader.readAsDataURL(file);
-  });
 
-  // With an image attached, admins publish through the media function. Otherwise the existing text flow runs.
+  // Admins publish through three steps: request an upload link, send the file straight to storage, then save the post.
   form.addEventListener("submit", async event => {
     const file = imageInput?.files?.[0];
     if (!canPost() || !file) return;
@@ -42,15 +40,21 @@
     const button = form.querySelector("button[type=submit]");
     const body = form.elements.body.value.trim();
     if (!body) return;
-    if (file.size > MAX_BYTES) { say("Images must be 2 MB or smaller."); return; }
+    const kind = file.type.startsWith("video/") ? "video" : "image";
+    if (file.size > LIMITS[kind]) { say(kind === "video" ? "Videos must be 50 MB or smaller." : "Images must be 2 MB or smaller."); return; }
     button.disabled = true;
     button.textContent = "Publishing…";
     try {
-      await call({ action: "upload_post", body, caption: captionInput?.value.trim() || null, mime: file.type, image_base64: await readBase64(file) });
+      say(kind === "video" ? "Uploading video…" : "Uploading image…");
+      const prepared = await call({ action: "prepare_upload", mime: file.type, size: file.size });
+      const uploadUrl = config.rewardsUrl + "/storage/v1/object/upload/sign/" + BUCKET + "/" + prepared.path + "?token=" + encodeURIComponent(prepared.token);
+      const upload = await fetch(uploadUrl, { method: "PUT", headers: { "Content-Type": file.type, "x-upsert": "false" }, body: file });
+      if (!upload.ok) throw new Error("The file could not be uploaded. Try again.");
+      await call({ action: "finalize_post", path: prepared.path, body, caption: captionInput?.value.trim() || null });
       form.elements.body.value = "";
       imageInput.value = "";
       captionInput.value = "";
-      say("Your post with image has been published.");
+      say("Your post has been published.");
       refresh?.click();
     } catch (error) {
       say(error.message || "Could not publish the post.");
@@ -96,14 +100,23 @@
     const byId = new Map(items.map(item => [item.id, item]));
     cards.forEach(card => {
       const info = byId.get(card.dataset.postId) || {};
-      if (info.image_url) {
+      if (info.media_url) {
         const figure = document.createElement("figure");
         figure.className = "cm-media";
-        const img = document.createElement("img");
-        img.src = info.image_url;
-        img.alt = info.image_caption || "Community image";
-        img.loading = "lazy";
-        figure.append(img);
+        let media;
+        if (info.media_type === "video") {
+          media = document.createElement("video");
+          media.src = info.media_url;
+          media.controls = true;
+          media.playsInline = true;
+          media.preload = "metadata";
+        } else {
+          media = document.createElement("img");
+          media.src = info.media_url;
+          media.alt = info.image_caption || "Community image";
+          media.loading = "lazy";
+        }
+        figure.append(media);
         if (info.image_caption) {
           const caption = document.createElement("figcaption");
           caption.textContent = info.image_caption;

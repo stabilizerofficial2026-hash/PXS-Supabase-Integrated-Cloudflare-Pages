@@ -55,3 +55,5 @@
 .cm-media-field label{font-size:12px;color:#9fbdd3}
 .cm-media-field input{font:inherit;font-size:13px;color:#eaf7ff}
 .cm-media-field input[type=text]{border:1px solid #2a4f6e;border-radius:10px;background:#071a2e;padding:9px 10px}
+
+.cm-media video{display:block;width:100%;height:auto;background:#000}
