@@ -33,9 +33,38 @@
     <div class="mp-detail"><span>Badge</span><b id="mpBadge" class="mp-badge">Copper</b></div>
     <p class="mp-hint">Email is not part of the public profile. Badge levels are assigned by the PXS team according to published eligibility criteria; members cannot select their own badge.</p>
   </section>
+  <section class="mp-card" id="kycCard" aria-labelledby="kycTitle">
+    <div class="mp-eyebrow">IDENTITY VERIFICATION</div><h2 id="kycTitle">Verify your identity</h2>
+    <p class="mp-intro">A light check reviewed by a PXS administrator. Verification does not guarantee any reward, role or eligibility.</p>
+    <p class="mp-status" id="kycStatus" role="status" aria-live="polite">Checking your verification status…</p>
+    <form id="kycForm" hidden>
+      <label>Full legal name<input id="kycName" name="full_legal_name" maxlength="120" autocomplete="name" required></label>
+      <label>Date of birth<input id="kycDob" name="date_of_birth" type="date" required></label>
+      <label>Nationality<input id="kycNationality" name="nationality" maxlength="80" required></label>
+      <label>Country of residence<input id="kycCountry" name="country" maxlength="80" required></label>
+      <label>Address<textarea id="kycAddress" name="address" maxlength="300" rows="3" required></textarea></label>
+      <label>ID type
+        <select id="kycIdType" name="id_type" required>
+          <option value="passport">Passport</option>
+          <option value="national_id">National ID</option>
+          <option value="driver_license">Driver’s licence</option>
+          <option value="other">Other government ID</option>
+        </select>
+      </label>
+      <label>ID photo or PDF (optional · JPG, PNG, WebP or PDF · 5 MB max)<input id="kycFile" type="file" accept="image/jpeg,image/png,image/webp,application/pdf"></label>
+      <label class="mp-consent"><input id="kycConsent" type="checkbox" required> I agree that PXS may store these details to verify my identity.</label>
+      <button class="mp-save" type="submit" id="kycSubmit">Submit for review</button>
+    </form>
+    <p class="mp-hint">Privacy: these details are used only for identity verification. They are not shown publicly. ID documents are visible only to PXS administrators through short-lived links.</p>
+  </section>
+  <section class="mp-card" id="kycAdmin" aria-labelledby="kycAdminTitle" hidden>
+    <div class="mp-eyebrow">ADMIN ONLY</div><h2 id="kycAdminTitle">Verification queue</h2>
+    <p class="mp-status" id="kycAdminStatus" role="status" aria-live="polite"></p>
+    <div id="kycQueue"></div>
+  </section>
   <a class="mp-back" href="dashboard.html">Return to dashboard →</a>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
-<script src="js/pxs-config.js"></script><script src="js/pxs-auth.js"></script><script src="js/member-profile.js"></script>
+<script src="js/pxs-config.js"></script><script src="js/pxs-auth.js"></script><script src="js/member-profile.js"></script><script src="js/kyc.js" defer></script>
   <script src="/js/pwa.js"></script>
 </body></html>
