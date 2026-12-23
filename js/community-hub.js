@@ -40,6 +40,15 @@
     const date = new Date(value);
     return Number.isNaN(date.getTime()) ? "" : date.toLocaleString([], {dateStyle:"medium",timeStyle:"short"});
   }
+  let postingAllowed = false;
+  function mediaHtml(post) {
+    if (!post.media_url) return "";
+    const caption = post.image_caption ? "<figcaption>" + esc(post.image_caption) + "</figcaption>" : "";
+    const media = post.media_type === "video"
+      ? '<video src="' + esc(post.media_url) + '" controls playsinline preload="metadata"></video>'
+      : '<img src="' + esc(post.media_url) + '" alt="' + esc(post.image_caption || "Community image") + '" loading="lazy">';
+    return '<figure class="cm-media">' + media + caption + "</figure>";
+  }
   function renderFeed(posts) {
     const feed = $("#communityFeed");
     if (!feed) return;
@@ -48,11 +57,13 @@
       return;
     }
     feed.innerHTML = posts.map(post => `
-      <article class="hub-post" data-post-id="${esc(post.id)}" data-created="${esc(post.created_at)}">
+      <article class="hub-post" data-post-id="${esc(post.id)}" data-created="${esc(post.created_at)}" data-pinned="${post.is_pinned ? "1" : "0"}">
+        ${post.is_pinned ? '<span class="cm-pill">Pinned</span>' : ""}
         <div class="hub-post-head"><div class="hub-avatar">${post.member_avatar ? '<img src="' + esc(post.member_avatar) + '" alt="">' : esc((post.member_name || "P").trim().charAt(0).toUpperCase())}</div><div class="hub-author"><b>${esc(post.member_name || "PXS Member")} <span class="hub-member-badge">${esc(post.member_badge || "Copper")}</span></b><small>${esc(post.member_country || "")}${post.member_uid ? " · " + esc(post.member_uid) : ""}</small><time>${esc(time(post.created_at))}</time></div><button class="hub-report" type="button" data-report-type="post" data-report-id="${esc(post.id)}">Report</button></div>
         <p class="hub-post-body">${esc(post.body)}</p>
+        ${mediaHtml(post)}
         <div class="hub-post-foot"><span>${post.comments.length} ${post.comments.length === 1 ? "reply" : "replies"}</span>${post.user_id === session.user.id ? '<button type="button" class="hub-delete" data-delete-post="' + esc(post.id) + '">Remove your post</button>' : ""}${post.can_moderate ? '<button type="button" class="hub-delete" data-mod-inline data-target-type="post" data-target-id="' + esc(post.id) + '">Moderator remove</button>' : ""}</div>
-        <div class="hub-like-row"><button type="button" class="hub-like ${post.liked_by_me ? "is-liked" : ""}" data-like-post="${esc(post.id)}" aria-pressed="${post.liked_by_me ? "true" : "false"}">${post.liked_by_me ? "♥ Liked" : "♡ Like"} <span>${Number(post.like_count||0)}</span></button></div>
+        <div class="hub-like-row">${postingAllowed ? '<button type="button" class="cm-pin" data-cm-pin="' + esc(post.id) + '" data-pinned="' + (post.is_pinned ? "false" : "true") + '">' + (post.is_pinned ? "Unpin" : "Pin") + "</button>" : ""}<button type="button" class="hub-like ${post.liked_by_me ? "is-liked" : ""}" data-like-post="${esc(post.id)}" aria-pressed="${post.liked_by_me ? "true" : "false"}">${post.liked_by_me ? "♥ Liked" : "♡ Like"} <span>${Number(post.like_count||0)}</span></button></div>
         <div class="hub-comments">${post.comments.map(comment => `
           <div class="hub-comment" data-comment-id="${esc(comment.id)}"><div class="hub-comment-head"><b>${esc(comment.member_name || "PXS Member")} <span class="hub-member-badge">${esc(comment.member_badge || "Copper")}</span></b><time>${esc(time(comment.created_at))}</time><button type="button" class="hub-comment-like ${comment.liked_by_me ? "is-liked" : ""}" data-like-comment="${esc(comment.id)}" aria-pressed="${comment.liked_by_me ? "true" : "false"}">${comment.liked_by_me ? "♥" : "♡"} <span>${Number(comment.like_count||0)}</span></button><button class="hub-report" type="button" data-report-type="comment" data-report-id="${esc(comment.id)}">Report</button>${comment.user_id === session.user.id ? '<button class="hub-delete" type="button" data-delete-comment="' + esc(comment.id) + '">Delete</button>' : ""}${post.can_moderate ? '<button class="hub-delete" type="button" data-mod-inline data-target-type="comment" data-target-id="' + esc(comment.id) + '">Remove</button>' : ""}</div><p>${esc(comment.body)}</p></div>
         `).join("")}</div>
@@ -98,7 +109,10 @@
         return {...post, member_name:p.display_name || p.nickname || post.member_name, member_badge:p.badge_name || "Copper", member_country:p.country || "", member_uid:p.uid_number || "", member_avatar:p.avatar_url || null, can_moderate:Boolean(data.can_moderate),
           comments:(post.comments || []).map(comment => { const cp=profiles.get(comment.user_id)||{}; return {...comment,member_name:cp.display_name || cp.nickname || comment.member_name,member_badge:cp.badge_name||"Copper"}; })};
       });
+      const mediaById = typeof window.PXSMediaMeta === "function" ? await window.PXSMediaMeta(posts.map(post => post.id)).catch(() => new Map()) : new Map();
       if (generation !== identityGeneration) return;
+      enriched.forEach(post => { const m = mediaById.get(String(post.id)); if (m) Object.assign(post, { media_type: m.media_type, media_url: m.media_url, image_caption: m.image_caption, is_pinned: m.is_pinned }); });
+      enriched.sort((a, b) => Number(Boolean(b.is_pinned)) - Number(Boolean(a.is_pinned)));
       renderFeed(enriched);
       if (!quiet) status("Community feed updated " + time(data.refreshed_at));
     } catch (error) {
@@ -107,6 +121,7 @@
   }
   // Only owner/admin accounts see the composer. Members read, reply and like.
   function setPostingAccess(canPost) {
+    postingAllowed = canPost;
     const composer = $("#communityComposerWrap");
     const notice = $("#communityAdminOnly");
     if (composer) composer.hidden = !canPost;

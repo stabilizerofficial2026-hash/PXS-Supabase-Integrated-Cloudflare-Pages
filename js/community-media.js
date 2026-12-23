@@ -78,72 +78,12 @@
     }
   });
 
-  function reorder() {
-    const cards = [...feed.querySelectorAll(".hub-post[data-post-id]")];
-    const sorted = [...cards].sort((a, b) => (b.dataset.pinned === "1") - (a.dataset.pinned === "1"));
-    if (sorted.every((card, index) => card === cards[index])) return;
-    sorted.forEach(card => feed.appendChild(card));
-  }
-
-  async function decorate() {
-    const cards = [...feed.querySelectorAll(".hub-post[data-post-id]:not([data-cm-done])")];
-    if (!cards.length) { reorder(); return; }
-    cards.forEach(card => { card.dataset.cmDone = "1"; });
-    let items;
-    try {
-      const data = await call({ action: "meta", post_ids: cards.map(card => card.dataset.postId) });
-      items = data.items || [];
-    } catch {
-      cards.forEach(card => { delete card.dataset.cmDone; });
-      return;
-    }
-    const byId = new Map(items.map(item => [item.id, item]));
-    cards.forEach(card => {
-      const info = byId.get(card.dataset.postId) || {};
-      if (info.media_url) {
-        const figure = document.createElement("figure");
-        figure.className = "cm-media";
-        let media;
-        if (info.media_type === "video") {
-          media = document.createElement("video");
-          media.src = info.media_url;
-          media.controls = true;
-          media.playsInline = true;
-          media.preload = "metadata";
-        } else {
-          media = document.createElement("img");
-          media.src = info.media_url;
-          media.alt = info.image_caption || "Community image";
-          media.loading = "lazy";
-        }
-        figure.append(media);
-        if (info.image_caption) {
-          const caption = document.createElement("figcaption");
-          caption.textContent = info.image_caption;
-          figure.append(caption);
-        }
-        card.querySelector(".hub-post-body")?.after(figure);
-      }
-      card.dataset.pinned = info.is_pinned ? "1" : "0";
-      if (info.is_pinned) {
-        const pill = document.createElement("span");
-        pill.className = "cm-pill";
-        pill.textContent = "Pinned";
-        card.prepend(pill);
-      }
-      const row = card.querySelector(".hub-like-row");
-      if (canPost() && row && !row.querySelector("[data-cm-pin]")) {
-        const pinButton = document.createElement("button");
-        pinButton.type = "button";
-        pinButton.className = "cm-pin";
-        pinButton.dataset.cmPin = card.dataset.postId;
-        pinButton.dataset.pinned = info.is_pinned ? "false" : "true";
-        pinButton.textContent = info.is_pinned ? "Unpin" : "Pin";
-        row.prepend(pinButton);
-      }
-    });
-    reorder();
-  }
-
-  new MutationObserver(() => { decorate(); }).observe(feed, { childList: true });
+  // Feed rendering asks for media details before drawing cards, so images never appear and disappear after render.
+  window.PXSMediaMeta = async ids => {
+    const map = new Map();
+    if (!ids.length) return map;
+    const data = await call({ action: "meta", post_ids: ids });
+    (data.items || []).forEach(item => map.set(String(item.id), item));
+    return map;
+  };
 })();
