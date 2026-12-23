@@ -62,3 +62,13 @@
 .community-submission-actions button[data-review="declined"]{border-color:#69454b;background:#39272d;color:#ffd4d9}
 .community-submission-note{font-size:12px;color:#9fc4d5}
 @media(max-width:520px){.community-submissions{padding-top:15px}.community-submission-card{padding:12px}}
+
+.hub-comment-top{display:flex;align-items:center;gap:9px;min-width:0}
+.hub-avatar-sm{width:28px;height:28px;flex:0 0 28px;border-radius:9px;font-size:12px}
+.hub-comment-meta{display:grid;gap:3px;min-width:0}
+.hub-comment-name{display:flex;flex-wrap:wrap;align-items:center;gap:4px;min-width:0}
+.hub-comment-name b{font-size:11px;color:#dff4ff;overflow-wrap:anywhere}
+.hub-comment-meta time{font-size:9px;color:#7895ae}
+.hub-comment>p{margin-left:37px}
+.hub-comment-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0 0 37px}
+.hub-comment-actions .hub-report,.hub-comment-actions .hub-delete{margin-left:0}

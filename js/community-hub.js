@@ -10,6 +10,7 @@
   }[ch]));
   let session = null;
   let busy = false;
+  let pendingReload = false;
   let refreshTimer = null;
   let identityGeneration = 0;
   let activeUserId = null;
@@ -56,6 +57,15 @@
     for (let i = 0; i < text.length; i++) h = ((h << 5) + h + text.charCodeAt(i)) | 0;
     return String(h >>> 0);
   }
+  // One comment row, used by both the feed render and optimistic inserts after a reply.
+  function commentHtml(comment, canModerate) {
+    const name = comment.member_name || "PXS Member";
+    const initial = name.trim().charAt(0).toUpperCase() || "P";
+    const avatar = comment.member_avatar ? '<img src="' + esc(comment.member_avatar) + '" alt="">' : esc(initial);
+    const mine = Boolean(session && comment.user_id === session.user.id);
+    const actions = comment.pending ? "" : `<div class="hub-comment-actions"><button type="button" class="hub-comment-like ${comment.liked_by_me ? "is-liked" : ""}" data-like-comment="${esc(comment.id)}" aria-pressed="${comment.liked_by_me ? "true" : "false"}">${comment.liked_by_me ? "♥" : "♡"} <span>${Number(comment.like_count || 0)}</span></button><button class="hub-report" type="button" data-report-type="comment" data-report-id="${esc(comment.id)}">Report</button>${mine ? '<button class="hub-delete" type="button" data-delete-comment="' + esc(comment.id) + '">Delete</button>' : ""}${canModerate ? '<button class="hub-delete" type="button" data-mod-inline data-target-type="comment" data-target-id="' + esc(comment.id) + '">Remove</button>' : ""}</div>`;
+    return `<div class="hub-comment" data-comment-id="${esc(comment.id)}"${comment.pending ? ' data-pending="1"' : ""}><div class="hub-comment-top"><div class="hub-avatar hub-avatar-sm">${avatar}</div><div class="hub-comment-meta"><div class="hub-comment-name"><b>${esc(name)}</b><span class="hub-member-badge">${esc(comment.member_badge || "Copper")}</span></div><time>${esc(time(comment.created_at))}</time></div></div><p>${esc(comment.body)}</p>${actions}</div>`;
+  }
   function patchFeed(feed, html, posts) {
     const template = document.createElement("template");
     template.innerHTML = html;
@@ -101,9 +111,7 @@
         ${mediaHtml(post)}
         <div class="hub-post-foot"><span>${post.comments.length} ${post.comments.length === 1 ? "reply" : "replies"}</span>${post.user_id === session.user.id ? '<button type="button" class="hub-delete" data-delete-post="' + esc(post.id) + '">Remove your post</button>' : ""}${post.can_moderate ? '<button type="button" class="hub-delete" data-mod-inline data-target-type="post" data-target-id="' + esc(post.id) + '">Moderator remove</button>' : ""}</div>
         <div class="hub-like-row">${postingAllowed ? '<button type="button" class="cm-pin" data-cm-pin="' + esc(post.id) + '" data-pinned="' + (post.is_pinned ? "false" : "true") + '">' + (post.is_pinned ? "Unpin" : "Pin") + "</button>" : ""}<button type="button" class="hub-like ${post.liked_by_me ? "is-liked" : ""}" data-like-post="${esc(post.id)}" aria-pressed="${post.liked_by_me ? "true" : "false"}">${post.liked_by_me ? "♥ Liked" : "♡ Like"} <span>${Number(post.like_count||0)}</span></button></div>
-        <div class="hub-comments">${post.comments.map(comment => `
-          <div class="hub-comment" data-comment-id="${esc(comment.id)}"><div class="hub-comment-head"><b>${esc(comment.member_name || "PXS Member")} <span class="hub-member-badge">${esc(comment.member_badge || "Copper")}</span></b><time>${esc(time(comment.created_at))}</time><button type="button" class="hub-comment-like ${comment.liked_by_me ? "is-liked" : ""}" data-like-comment="${esc(comment.id)}" aria-pressed="${comment.liked_by_me ? "true" : "false"}">${comment.liked_by_me ? "♥" : "♡"} <span>${Number(comment.like_count||0)}</span></button><button class="hub-report" type="button" data-report-type="comment" data-report-id="${esc(comment.id)}">Report</button>${comment.user_id === session.user.id ? '<button class="hub-delete" type="button" data-delete-comment="' + esc(comment.id) + '">Delete</button>' : ""}${post.can_moderate ? '<button class="hub-delete" type="button" data-mod-inline data-target-type="comment" data-target-id="' + esc(comment.id) + '">Remove</button>' : ""}</div><p>${esc(comment.body)}</p></div>
-        `).join("")}</div>
+        <div class="hub-comments">${post.comments.map(comment => commentHtml(comment, post.can_moderate)).join("")}</div>
         <form class="hub-reply-form" data-reply-post="${esc(post.id)}"><label class="sr-only" for="reply-${esc(post.id)}">Write a reply</label><input id="reply-${esc(post.id)}" name="body" maxlength="1000" placeholder="Write a thoughtful reply…" required><button type="submit">Reply</button></form>
       </article>`).join("");
     patchFeed(feed, rendered, posts);
@@ -120,7 +128,7 @@
   }
   window.PXSCommunityFeed = function () { return getFeedCached(false); };
   async function loadFeed(quiet = false) {
-    if (busy) return;
+    if (busy) { pendingReload = true; return; }
     const generation = identityGeneration;
     busy = true;
     if (!quiet) status("Loading community posts…");
@@ -145,7 +153,7 @@
       const enriched = posts.map(post => {
         const p = profiles.get(post.user_id) || {};
         return {...post, member_name:p.display_name || p.nickname || post.member_name, member_badge:p.badge_name || "Copper", member_country:p.country || "", member_uid:p.uid_number || "", member_avatar:p.avatar_url || null, can_moderate:Boolean(data.can_moderate),
-          comments:(post.comments || []).map(comment => { const cp=profiles.get(comment.user_id)||{}; return {...comment,member_name:cp.display_name || cp.nickname || comment.member_name,member_badge:cp.badge_name||"Copper"}; })};
+          comments:(post.comments || []).map(comment => { const cp=profiles.get(comment.user_id)||{}; return {...comment,member_avatar:cp.avatar_url || "",member_name:cp.display_name || cp.nickname || comment.member_name,member_badge:cp.badge_name||"Copper"}; })};
       });
       const mediaById = typeof window.PXSMediaMeta === "function" ? await window.PXSMediaMeta(posts.map(post => post.id)).catch(() => new Map()) : new Map();
       if (generation !== identityGeneration) return;
@@ -155,7 +163,12 @@
       if (!quiet) status("Community feed updated " + time(data.refreshed_at));
     } catch (error) {
       if (!quiet) status(error.message, "error");
-    } finally { if (generation === identityGeneration) busy = false; }
+    } finally {
+      if (generation === identityGeneration) {
+        busy = false;
+        if (pendingReload) { pendingReload = false; setTimeout(() => loadFeed(true), 0); }
+      }
+    }
   }
   // Only owner/admin accounts see the composer. Members read, reply and like.
   function setPostingAccess(canPost) {
@@ -213,6 +226,10 @@
     try {
       await api("create_comment",{post_id:postId,body});
       field.value = "";
+      // Show the reply at once; the reload below replaces it with the saved copy.
+      const thread = form.closest(".hub-post")?.querySelector(".hub-comments");
+      const me = profileCache.get(session?.user?.id) || {};
+      if (thread) thread.insertAdjacentHTML("beforeend", commentHtml({id:"pending", pending:true, user_id:session?.user?.id, member_name:me.display_name || me.nickname || "You", member_badge:me.badge_name || "Copper", member_avatar:me.avatar_url || "", body, created_at:new Date().toISOString(), like_count:0, liked_by_me:false}, false));
       status("Your reply has been added.");
       await loadFeed(true);
     } catch (error) { status(error.message,"error"); }
