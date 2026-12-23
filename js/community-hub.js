@@ -63,8 +63,8 @@
     const initial = name.trim().charAt(0).toUpperCase() || "P";
     const avatar = comment.member_avatar ? '<img src="' + esc(comment.member_avatar) + '" alt="">' : esc(initial);
     const mine = Boolean(session && comment.user_id === session.user.id);
-    const actions = comment.pending ? "" : `<div class="hub-comment-actions"><button type="button" class="hub-comment-like ${comment.liked_by_me ? "is-liked" : ""}" data-like-comment="${esc(comment.id)}" aria-pressed="${comment.liked_by_me ? "true" : "false"}">${comment.liked_by_me ? "♥" : "♡"} <span>${Number(comment.like_count || 0)}</span></button><button class="hub-report" type="button" data-report-type="comment" data-report-id="${esc(comment.id)}">Report</button>${mine ? '<button class="hub-delete" type="button" data-delete-comment="' + esc(comment.id) + '">Delete</button>' : ""}${canModerate ? '<button class="hub-delete" type="button" data-mod-inline data-target-type="comment" data-target-id="' + esc(comment.id) + '">Remove</button>' : ""}</div>`;
-    return `<div class="hub-comment" data-comment-id="${esc(comment.id)}"${comment.pending ? ' data-pending="1"' : ""}><div class="hub-comment-top"><div class="hub-avatar hub-avatar-sm">${avatar}</div><div class="hub-comment-meta"><div class="hub-comment-name"><b>${esc(name)}</b><span class="hub-member-badge">${esc(comment.member_badge || "Copper")}</span></div><time>${esc(time(comment.created_at))}</time></div></div><p>${esc(comment.body)}</p>${actions}</div>`;
+    const actions = comment.pending ? "" : `<div class="hub-comment-actions"><button type="button" class="hub-comment-like ${comment.liked_by_me ? "is-liked" : ""}" data-like-comment="${esc(comment.id)}" aria-pressed="${comment.liked_by_me ? "true" : "false"}">${comment.liked_by_me ? "♥" : "♡"} <span>${Number(comment.like_count || 0)}</span></button><button class="hub-report" type="button" data-report-type="comment" data-report-id="${esc(comment.id)}">Report</button>${mine ? '<button class="hub-edit" type="button" data-edit-comment="' + esc(comment.id) + '">Edit</button>' : ""}${mine ? '<button class="hub-delete" type="button" data-delete-comment="' + esc(comment.id) + '">Delete</button>' : ""}${canModerate ? '<button class="hub-delete" type="button" data-mod-inline data-target-type="comment" data-target-id="' + esc(comment.id) + '">Remove</button>' : ""}</div>`;
+    return `<div class="hub-comment" data-comment-id="${esc(comment.id)}"${comment.pending ? ' data-pending="1"' : ""}><div class="hub-comment-top"><div class="hub-avatar hub-avatar-sm">${avatar}</div><div class="hub-comment-meta"><div class="hub-comment-name"><b>${esc(name)}</b><span class="hub-member-badge">${esc(comment.member_badge || "Copper")}</span></div><time>${esc(time(comment.created_at))}</time>${comment.edited_at ? '<span class="hub-edited">Edited</span>' : ""}</div></div><p>${esc(comment.body)}</p>${actions}</div>`;
   }
   function patchFeed(feed, html, posts) {
     const template = document.createElement("template");
@@ -75,7 +75,7 @@
     const ordered = incoming.map((node, index) => {
       const id = node.dataset.postId;
       const old = existing.get(id);
-      if (old && old.dataset.sig === node.dataset.sig) return old;
+      if (old && (old.dataset.sig === node.dataset.sig || old.querySelector(".hub-edit-form"))) return old;
       if (old) {
         const draft = old.querySelector(".hub-reply-form input");
         const draftValue = draft ? draft.value : "";
@@ -109,7 +109,7 @@
         <div class="hub-post-head"><div class="hub-avatar">${post.member_avatar ? '<img src="' + esc(post.member_avatar) + '" alt="">' : esc((post.member_name || "P").trim().charAt(0).toUpperCase())}</div><div class="hub-author"><b>${esc(post.member_name || "PXS Member")} <span class="hub-member-badge">${esc(post.member_badge || "Copper")}</span></b><small>${esc(post.member_country || "")}${post.member_uid ? " · " + esc(post.member_uid) : ""}</small><time>${esc(time(post.created_at))}</time></div><button class="hub-report" type="button" data-report-type="post" data-report-id="${esc(post.id)}">Report</button></div>
         <p class="hub-post-body">${esc(post.body)}</p>
         ${mediaHtml(post)}
-        <div class="hub-post-foot"><span>${post.comments.length} ${post.comments.length === 1 ? "reply" : "replies"}</span>${post.user_id === session.user.id ? '<button type="button" class="hub-delete" data-delete-post="' + esc(post.id) + '">Remove your post</button>' : ""}${post.can_moderate ? '<button type="button" class="hub-delete" data-mod-inline data-target-type="post" data-target-id="' + esc(post.id) + '">Moderator remove</button>' : ""}</div>
+        <div class="hub-post-foot"><span>${post.comments.length} ${post.comments.length === 1 ? "reply" : "replies"}</span>${post.edited_at ? '<span class="hub-edited">Edited</span>' : ""}${post.user_id === session.user.id ? '<button type="button" class="hub-edit" data-edit-post="' + esc(post.id) + '">Edit</button><button type="button" class="hub-delete" data-delete-post="' + esc(post.id) + '">Remove your post</button>' : ""}${post.can_moderate ? '<button type="button" class="hub-delete" data-mod-inline data-target-type="post" data-target-id="' + esc(post.id) + '">Moderator remove</button>' : ""}</div>
         <div class="hub-like-row">${postingAllowed ? '<button type="button" class="cm-pin" data-cm-pin="' + esc(post.id) + '" data-pinned="' + (post.is_pinned ? "false" : "true") + '">' + (post.is_pinned ? "Unpin" : "Pin") + "</button>" : ""}<button type="button" class="hub-like ${post.liked_by_me ? "is-liked" : ""}" data-like-post="${esc(post.id)}" aria-pressed="${post.liked_by_me ? "true" : "false"}">${post.liked_by_me ? "♥ Liked" : "♡ Like"} <span>${Number(post.like_count||0)}</span></button></div>
         <div class="hub-comments">${post.comments.map(comment => commentHtml(comment, post.can_moderate)).join("")}</div>
         <form class="hub-reply-form" data-reply-post="${esc(post.id)}"><label class="sr-only" for="reply-${esc(post.id)}">Write a reply</label><input id="reply-${esc(post.id)}" name="body" maxlength="1000" placeholder="Write a thoughtful reply…" required><button type="submit">Reply</button></form>
@@ -235,12 +235,64 @@
     } catch (error) { status(error.message,"error"); }
     finally { button.disabled = false; }
   }
+  // Editing your own post or reply: opens an inline editor in place. Saves go through the community API.
+  function openEditor(node, kind, id) {
+    if (!node || node.querySelector(".hub-edit-form")) return;
+    const target = kind === "post" ? node.querySelector(".hub-post-body") : node.querySelector(":scope > p");
+    if (!target) return;
+    const original = target.textContent;
+    const max = kind === "post" ? 2000 : 1000;
+    const form = document.createElement("form");
+    form.className = "hub-edit-form";
+    form.dataset.editKind = kind;
+    form.dataset.editId = id;
+    form.dataset.original = original;
+    form.innerHTML = `<label class="sr-only">Edit ${kind === "post" ? "post" : "reply"}</label><textarea name="body" maxlength="${max}" rows="3" required></textarea><div class="hub-edit-actions"><button type="button" data-edit-cancel>Cancel</button><button type="submit">Save</button></div>`;
+    form.elements.body.value = original;
+    target.replaceWith(form);
+    form.elements.body.focus();
+  }
+  // Puts the body text back as a normal paragraph, closing the editor.
+  function closeEditor(form, text) {
+    const p = document.createElement("p");
+    if (form.dataset.editKind === "post") p.className = "hub-post-body";
+    p.textContent = text;
+    form.replaceWith(p);
+  }
+  async function submitEdit(form) {
+    const kind = form.dataset.editKind;
+    const id = form.dataset.editId;
+    const body = form.elements.body.value.trim();
+    if (!body) return;
+    const buttons = [...form.querySelectorAll("button")];
+    buttons.forEach(button => { button.disabled = true; });
+    try {
+      if (kind === "post") await api("edit_own_post", { post_id: id, body });
+      else await api("edit_own_comment", { comment_id: id, body });
+      closeEditor(form, body);
+      status("Your edit has been saved.");
+      await loadFeed(true);
+    } catch (error) {
+      status(error.message, "error");
+      buttons.forEach(button => { button.disabled = false; });
+    }
+  }
+  root.addEventListener("click", event => {
+    const editPost = event.target.closest("[data-edit-post]");
+    const editComment = event.target.closest("[data-edit-comment]");
+    const cancel = event.target.closest("[data-edit-cancel]");
+    if (editPost) openEditor(editPost.closest(".hub-post"), "post", editPost.dataset.editPost);
+    if (editComment) openEditor(editComment.closest(".hub-comment"), "comment", editComment.dataset.editComment);
+    if (cancel) { const form = cancel.closest(".hub-edit-form"); if (form) closeEditor(form, form.dataset.original); }
+  });
   root.addEventListener("click", event => { if (event.target.closest("#communityRefresh")) loadFeed(); });
   root.addEventListener("submit", event => {
     const postForm = event.target.closest("#communityPostForm");
     const replyForm = event.target.closest(".hub-reply-form");
     if (postForm) { event.preventDefault(); submitPost(postForm); }
     if (replyForm) { event.preventDefault(); submitReply(replyForm); }
+    const editForm = event.target.closest(".hub-edit-form");
+    if (editForm) { event.preventDefault(); submitEdit(editForm); }
   });
   root.addEventListener("click", async event => {
     const report = event.target.closest("[data-report-id][data-report-type]");

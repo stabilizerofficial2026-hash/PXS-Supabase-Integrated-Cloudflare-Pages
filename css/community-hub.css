@@ -72,3 +72,10 @@
 .hub-comment>p{margin-left:37px}
 .hub-comment-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0 0 37px}
 .hub-comment-actions .hub-report,.hub-comment-actions .hub-delete{margin-left:0}
+
+.hub-edit{border:0;background:transparent;color:#75cafa;font-size:9px;cursor:pointer;margin-left:auto}
+.hub-comment-actions .hub-edit{margin-left:0}
+.hub-edited{color:#7895ae;font-size:9px;font-style:italic;margin-left:6px}
+.hub-edit-form{display:grid;gap:8px;margin:12px 0}
+.hub-edit-form textarea{width:100%;min-height:84px;box-sizing:border-box;background:#081b2e;border:1px solid #294963;border-radius:8px;color:#dff4ff;font:inherit;font-size:12px;line-height:1.6;padding:10px;resize:vertical}
+.hub-edit-actions{display:flex;justify-content:flex-end;gap:8px}
