@@ -8,3 +8,11 @@
 .community-wrap{position:relative;isolation:isolate}
 .community-wrap::before{content:"";position:absolute;left:50%;top:0;width:100vw;transform:translateX(-50%);height:min(120vw,820px);background:url("../assets/community/robot-hero.webp") center top/min(100%,640px) auto no-repeat;opacity:.26;pointer-events:none;z-index:-1}
 .community-wrap::after{content:"";position:absolute;left:50%;top:0;width:100vw;transform:translateX(-50%);height:min(120vw,820px);background:linear-gradient(180deg,rgba(5,11,20,.2) 0%,rgba(5,11,20,.75) 70%,#050b14 100%);pointer-events:none;z-index:-1}
+
+/* Team announcement card at the top of Community */
+.team-welcome{margin:0 0 16px;padding:18px;border:1px solid #285777;border-radius:16px;background:linear-gradient(145deg,#0b2540,#061426);color:#eff9ff}
+.team-welcome small{display:block;color:#6ce3ff;font-size:10px;font-weight:800;letter-spacing:.18em}
+.team-welcome h2{margin:6px 0 8px;font-size:20px;line-height:1.2}
+.team-welcome p{margin:0 0 12px;color:#b5cadb;font-size:13px;line-height:1.6}
+.team-welcome a{color:#72e4ff;font-size:13px;font-weight:800;text-decoration:none}
+.team-welcome a:focus-visible{outline:2px solid #8cecff;outline-offset:3px}
