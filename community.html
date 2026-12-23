@@ -73,7 +73,8 @@
         <section class="team-welcome" id="communityAdminOnly" hidden aria-labelledby="adminOnlyTitle"><small>ADMIN ONLY</small><h2 id="adminOnlyTitle">Posts are published by the PXS team</h2><p>You can read posts, reply and like them. Owner and administrator accounts publish announcements.</p></section>
         <div id="communityComposerWrap" hidden><div class="hub-composer">
           <div class="hub-composer-top"><div class="hub-avatar">P</div><div><b id="communityMemberName">PXS Member</b><small>Posting as your authenticated PXS account</small></div></div>
-          <form id="communityPostForm"><label class="sr-only" for="communityPostBody">Write a community post</label><textarea id="communityPostBody" name="body" rows="4" maxlength="2000" minlength="1" placeholder="Share an update, question, suggestion or useful idea…" required></textarea><div class="hub-compose-foot"><span>1–2,000 characters · Respectful posts only. External links are disabled.</span><button type="submit">Publish post</button></div></form>
+          <form id="communityPostForm"><label class="sr-only" for="communityPostBody">Write a community post</label><textarea id="communityPostBody" name="body" rows="4" maxlength="2000" minlength="1" placeholder="Share an update, question, suggestion or useful idea…" required></textarea><div class="cm-media-field"><label for="cmImage">Attach an image (optional · JPG, PNG or WebP · 2 MB max)</label><input id="cmImage" type="file" accept="image/jpeg,image/png,image/webp"><label for="cmCaption">Image caption (optional · 280 characters)</label><input id="cmCaption" type="text" maxlength="280" placeholder="Describe the image…" autocomplete="off"></div>
+          <div class="hub-compose-foot"><span>1–2,000 characters · Respectful posts only. External links are disabled.</span><button type="submit">Publish post</button></div></form>
         </div></div>
         <section class="cm-admin-bar" id="cmAdminBar" hidden aria-label="Admin posting"><div><b>Admin only</b><span>Create a post, share an update or start a discussion.</span></div><a class="primary-btn" href="#communityComposerWrap">Create post</a></section>
         <div class="cm-toolbar" role="search">
@@ -180,6 +181,7 @@
   <script src="/js/pxs-productivity.js" defer></script>
   <script src="/js/community-hub.js"></script>
   <script src="/js/community-toolbar.js" defer></script>
+  <script src="/js/community-media.js" defer></script>
   <script src="/js/community-polls.js" defer></script>
   <script src="/js/community-recognitions.js" defer></script>
   <script src="/js/community-contributions.js" defer></script>
