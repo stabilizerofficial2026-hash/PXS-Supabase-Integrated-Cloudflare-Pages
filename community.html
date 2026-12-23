@@ -42,6 +42,16 @@
     <nav aria-label="Community navigation"><a href="dashboard.html">Dashboard</a><a href="community.html" aria-current="page">Community</a><a href="job-fair.html">Job Fair</a><a href="academy.html">Academy</a><a href="community-programs.html">Programs</a><a class="community-nav-cta" href="login.html">Join the community</a></nav>
   </header>
 
+  <div class="cm-shell">
+  <aside class="cm-rail" aria-label="Community sections">
+    <a href="dashboard.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></a>
+    <span class="cm-off" aria-disabled="true" title="Coming soon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/></svg><span>Reels</span></span>
+    <a href="#communityFeed"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>Posts</span></a>
+    <a href="community.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5M15 15c2.5 0 5 1.5 5 4"/></svg><span>Community</span></a>
+    <span class="cm-off" aria-disabled="true" title="Coming soon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Events</span></span>
+    <a href="dashboard.html?page=analytics"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Stats</span></a>
+    <a href="dashboard.html?page=settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg><span>Settings</span></a>
+  </aside>
   <main class="community-wrap">
     <section class="community-hero">
       <div class="community-eyebrow"><i></i> 90-DAY PRE-LAUNCH COMMUNITY PROGRAM</div>
@@ -65,8 +75,12 @@
           <div class="hub-composer-top"><div class="hub-avatar">P</div><div><b id="communityMemberName">PXS Member</b><small>Posting as your authenticated PXS account</small></div></div>
           <form id="communityPostForm"><label class="sr-only" for="communityPostBody">Write a community post</label><textarea id="communityPostBody" name="body" rows="4" maxlength="2000" minlength="1" placeholder="Share an update, question, suggestion or useful idea…" required></textarea><div class="hub-compose-foot"><span>1–2,000 characters · Respectful posts only. External links are disabled.</span><button type="submit">Publish post</button></div></form>
         </div></div>
+        <div class="cm-toolbar" role="search">
+          <input class="cm-search" id="cmSearch" type="search" placeholder="Search community posts…" aria-label="Search community posts" autocomplete="off">
+          <div class="cm-tabs" role="presentation"><span class="is-on" aria-current="true">Feed</span><span class="cm-off" aria-disabled="true" title="Coming soon">Reels</span></div>
+        </div>
         <div class="hub-feed-heading"><h3>Community discussion</h3><span>Refreshes automatically</span><button type="button" id="communityRefresh">Refresh</button></div>
-        <section class="team-welcome" aria-labelledby="teamWelcomeTitle"><small>TEAM ANNOUNCEMENT</small><h2 id="teamWelcomeTitle">Welcome to the PXS community</h2><p>Share updates, ask questions and give constructive feedback. Community posts come from members. Points are internal records with no monetary value.</p><a href="dashboard.html">Start with the 3-step guide</a></section>
+        <section class="team-welcome" aria-labelledby="teamWelcomeTitle"><small>PINNED · TEAM ANNOUNCEMENT</small><h2 id="teamWelcomeTitle">Welcome to the PXS community</h2><p>Share updates, ask questions and give constructive feedback. Community posts come from members. Points are internal records with no monetary value.</p><a href="dashboard.html">Start with the 3-step guide</a></section>
         <div id="communityFeed" class="hub-feed" aria-live="polite" aria-busy="true"><div class="hub-skeleton" aria-hidden="true"><i></i><i></i><i></i></div><span class="pxs-sr-only">Loading posts…</span></div>
 <section class="community-polls" aria-labelledby="communityPollsTitle">
 <div class="community-polls-heading"><span class="community-polls-kicker">ADVISORY COMMUNITY POLLS</span><h3 id="communityPollsTitle">Help shape what we learn next.</h3><p>One vote per signed-in member for each poll. Results are visible for transparency. Polls are non-binding feedback only—not legal governance, financial decisions or token allocation votes.</p></div>
@@ -156,12 +170,14 @@
       <a class="primary-btn" href="login.html">Join PXS Innovation <span aria-hidden="true">↗</span></a>
     </section>
   </main>
+  </div>
   <footer class="community-footer"><span>PXS INNOVATION TOKEN · PAX SILICA</span><span>Community testing · Not an offer of investment or guaranteed rewards</span></footer>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
   <script src="/js/pxs-config.js"></script>
   <script src="/js/pxs-auth.js"></script>
   <script src="/js/pxs-productivity.js" defer></script>
   <script src="/js/community-hub.js"></script>
+  <script src="/js/community-toolbar.js" defer></script>
   <script src="/js/community-polls.js" defer></script>
   <script src="/js/community-recognitions.js" defer></script>
   <script src="/js/community-contributions.js" defer></script>
