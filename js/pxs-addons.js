@@ -75,6 +75,7 @@
       <section class="pxs-addon-stack">
         <div class="stats-grid">${stat('ACCOUNT NODE', '<span id="pxsNodeCount">0 / 01</span>', 'Registered node count', '◇')}${stat('NODE STATUS', '<span id="pxsNodeStatus">No active nodes</span>', 'Verified registry status', '⌁')}${stat('PARTICIPATION', '—', 'No proof-of-work metric', '◷')}${stat('NETWORK', 'Pre-launch', 'No consensus network', '◎')}</div>
         <article class="panel">${panelHead('PXS INFRASTRUCTURE', 'Node overview', 'PRE-LAUNCH')}<div class="pxs-node-hero"><div class="node-visual"><div class="node-ring"></div><img src="assets/logos/pxs-cube.webp" alt="PXS cube"></div><div><h3>Node deployment pending</h3><p class="pxs-body-copy">The node interface is prepared as a frontend preview. Connection, node assignment and telemetry are not configured.</p><span class="status-warn"><i></i> Not active</span></div></div><div class="pxs-addon-divider"></div><div class="pxs-info-row"><span>Node identifier</span><b>Not assigned</b></div><div class="pxs-info-row"><span>Node endpoint</span><b>Not configured</b></div><div class="pxs-info-row"><span>Last heartbeat</span><b>Unavailable</b></div></article>
+        <article class="panel">${panelHead('NODE INTEREST', 'Register interest', 'NO NODE YET')}<p class="pxs-body-copy">Tell us you want to run a node. This records interest only; it does not assign a node or give any reward.</p><button class="primary-btn" type="button" data-action="node-interest">Register node interest</button><p id="pxsNodeInterestStatus" class="pxs-body-copy" aria-live="polite"></p></article>
         <article class="panel">${panelHead('NODE ACTIVITY', 'Activity history', 'REGISTRY')}<div id="pxsNodeActivity">${empty('No node activity yet', 'A trusted node agent is not deployed.', '⌁')}</div></article>
       </section>`,
 
@@ -519,6 +520,7 @@
 
   function handleAction(action, actionEl = null) {
     switch (action) {
+      case 'node-interest': window.PXSApp?.registerNodeInterest?.(); break;
       case 'send': informationModal('Send PXS', 'A wallet connection and verified transaction service are not configured. Sending tokens is unavailable.'); break;
       case 'receive': informationModal('Receive PXS', 'No wallet is connected, so there is no receiving address or QR code to display.'); break;
       case 'swap-info': informationModal('Swap unavailable', 'A token exchange service, price quote and connected wallet are not configured. No swap can be previewed or executed.'); break;

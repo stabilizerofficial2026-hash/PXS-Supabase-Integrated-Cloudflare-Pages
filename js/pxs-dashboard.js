@@ -666,7 +666,18 @@
     }
     if (action === 'pxs-signout') { event.preventDefault(); await signOut(); }
   }, true);
-  window.PXSApp = {refresh,onPageRender,startParticipation,completeParticipation,retryProofSearch,cancelParticipation,claimDaily,claimDemoDaily,copyReferral,showProfile,signOut,adminRefresh,adminSetReferralStatus,adminSetFilter,initializeAdminAccess,loadTasks,submitTask,adminReviewTaskSubmission,adminSetMemberBadge,walletChallenge,verifyWallet,loadWalletBindings,bindWallet,isAdmin:()=>adminAccess,get email(){return window.PXSAppEmail || ''}};
+  async function registerNodeInterest() {
+    const say = text => { const el = document.getElementById('pxsNodeInterestStatus'); if (el) el.textContent = text; };
+    if (!await requireUser()) return;
+    const supabaseClient = client();
+    if (!supabaseClient) { say('Sign-in service unavailable. Try again later.'); return; }
+    const { data: { user } } = await supabaseClient.auth.getUser();
+    if (!user) { say('Sign in to register your interest.'); return; }
+    const { error } = await supabaseClient.from('node_interest_registrations').insert({ user_id: user.id });
+    if (error && error.code !== '23505') { say('Could not record your interest: ' + error.message); return; }
+    say('Your interest is recorded. Nodes are not live yet; this does not assign a node or give any reward.');
+  }
+  window.PXSApp = {refresh,onPageRender,startParticipation,registerNodeInterest,completeParticipation,retryProofSearch,cancelParticipation,claimDaily,claimDemoDaily,copyReferral,showProfile,signOut,adminRefresh,adminSetReferralStatus,adminSetFilter,initializeAdminAccess,loadTasks,submitTask,adminReviewTaskSubmission,adminSetMemberBadge,walletChallenge,verifyWallet,loadWalletBindings,bindWallet,isAdmin:()=>adminAccess,get email(){return window.PXSAppEmail || ''}};
   if (!client()) {
     const status = document.querySelector('.footer-note span:last-child');
     if (status) status.textContent = 'Supabase not configured · account actions unavailable';
