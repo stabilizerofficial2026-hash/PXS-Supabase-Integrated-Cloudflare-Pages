@@ -35,7 +35,7 @@
   const applySort = () => {
     const dir = sort && sort.value === "oldest" ? 1 : -1;
     const posts = [...feed.querySelectorAll(".hub-post[data-created]")];
-    const ordered = [...posts].sort((a, b) => dir * (Date.parse(a.dataset.created) - Date.parse(b.dataset.created)));
+    const ordered = [...posts].sort((a, b) => (b.dataset.pinned === "1") - (a.dataset.pinned === "1") || dir * (Date.parse(a.dataset.created) - Date.parse(b.dataset.created)));
     const current = posts.map(p => p.dataset.postId).join(",");
     const next = ordered.map(p => p.dataset.postId).join(",");
     if (current === next) return;

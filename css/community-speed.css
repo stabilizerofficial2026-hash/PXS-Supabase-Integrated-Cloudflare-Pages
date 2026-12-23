@@ -44,3 +44,14 @@
 .cm-admin-bar b{display:block;color:#f1cc82;font-size:13px}
 .cm-admin-bar span{color:#b5cadb;font-size:12px}
 .cm-sort{border:1px solid #2a4f6e;border-radius:12px;background:#071a2e;color:#eaf7ff;padding:9px 12px;font:inherit;font-size:13px}
+
+.cm-media{margin:12px 0;border-radius:14px;overflow:hidden;border:1px solid #1d3a55;background:#050f1e}
+.cm-media img{display:block;width:100%;height:auto}
+.cm-media figcaption{padding:10px 12px;font-size:13px;color:#b5cadb}
+.cm-pill{display:inline-block;margin:0 0 8px;padding:4px 10px;border-radius:999px;background:#0d5a80;color:#fff;font-size:11px;font-weight:700}
+.cm-pin{border:1px solid #2a4f6e;background:transparent;color:#f1cc82;border-radius:999px;padding:6px 12px;font:inherit;font-size:12px;cursor:pointer;margin-right:8px}
+.cm-pin:focus-visible{outline:2px solid #8cecff;outline-offset:2px}
+.cm-media-field{display:grid;gap:6px;margin:10px 0}
+.cm-media-field label{font-size:12px;color:#9fbdd3}
+.cm-media-field input{font:inherit;font-size:13px;color:#eaf7ff}
+.cm-media-field input[type=text]{border:1px solid #2a4f6e;border-radius:10px;background:#071a2e;padding:9px 10px}
