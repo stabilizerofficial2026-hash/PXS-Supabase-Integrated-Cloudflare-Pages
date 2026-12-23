@@ -455,6 +455,41 @@
     launchCountdownTimer=setInterval(tick,1000);
   }
   function startWalletMarket(){if(walletMarketTimer)clearInterval(walletMarketTimer);loadWalletMarket();startLaunchCountdown();walletMarketTimer=setInterval(()=>{if(document.querySelector(".pxs-wallet-app"))loadWalletMarket();else{clearInterval(walletMarketTimer);walletMarketTimer=null;}},12000);}
+  // Plays the wallet intro clip each time the Wallet page is opened.
+  // Muted and skippable; closes automatically at the end or after a short timeout.
+  function playWalletIntro() {
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (document.querySelector('.pxs-wallet-intro')) return;
+    const overlay = document.createElement('div');
+    overlay.className = 'pxs-wallet-intro';
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-label', 'PXS Wallet introduction');
+    const video = document.createElement('video');
+    video.src = '/assets/video/pxs-wallet-intro.mp4';
+    video.muted = true;
+    video.defaultMuted = true;
+    video.playsInline = true;
+    video.setAttribute('playsinline', '');
+    video.setAttribute('preload', 'auto');
+    const skip = document.createElement('button');
+    skip.type = 'button';
+    skip.className = 'pxs-wallet-intro-skip';
+    skip.textContent = 'Skip intro';
+    let timer = null;
+    const close = () => {
+      clearTimeout(timer);
+      overlay.classList.add('is-closing');
+      setTimeout(() => overlay.remove(), 350);
+    };
+    video.addEventListener('ended', close);
+    video.addEventListener('error', close);
+    skip.addEventListener('click', close);
+    overlay.append(video, skip);
+    document.body.append(overlay);
+    timer = setTimeout(close, 9000);
+    video.play().catch(close);
+  }
+
   function renderPage(page) {
     const selected = pageInfo[page] ? page : 'overview';
     if (selected === 'admin' && !window.PXSApp?.isAdmin?.()) { if (typeof window.notify === 'function') window.notify('Owner administration access required.'); return; }
@@ -467,7 +502,7 @@
     pageHost.hidden = overview;
     pageHost.innerHTML = overview ? '' : (views[selected] ? views[selected]() : '');
     pageHost.dataset.page = selected;
-    if (selected === 'wallet') { updateEvmWalletPanel(); setWalletTab('overview'); startWalletMarket(); }
+    if (selected === 'wallet') { playWalletIntro(); updateEvmWalletPanel(); setWalletTab('overview'); startWalletMarket(); }
     window.PXSApp?.onPageRender(selected);
     main.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
