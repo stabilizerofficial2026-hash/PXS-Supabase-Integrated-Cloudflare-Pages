@@ -105,12 +105,20 @@
       if (!quiet) status(error.message, "error");
     } finally { if (generation === identityGeneration) busy = false; }
   }
+  // Only owner/admin accounts see the composer. Members read, reply and like.
+  function setPostingAccess(canPost) {
+    const composer = $("#communityComposerWrap");
+    const notice = $("#communityAdminOnly");
+    if (composer) composer.hidden = !canPost;
+    if (notice) notice.hidden = canPost || !session;
+  }
   async function loadModeration() {
     const panel = $("#communityModeration");
     const generation = identityGeneration;
     try {
       const data = await api("admin_reports");
       if (generation !== identityGeneration) return;
+      setPostingAccess(true);
       panel.hidden = false;
       const reports = data.reports || [];
       $("#communityReports").innerHTML = reports.length ? reports.map(report => `
@@ -124,6 +132,7 @@
           </div>
         </article>`).join("") : '<div class="hub-empty"><b>No open reports</b><span>Reported content will appear here for review.</span></div>';
     } catch (error) {
+      if (generation === identityGeneration) setPostingAccess(false);
       if (generation === identityGeneration && !/administrator|access is required/i.test(error.message)) status(error.message, "error");
     }
   }
@@ -234,6 +243,7 @@
     $("#communityMemberName").textContent = "PXS Member";
     $("#communityFeed").innerHTML = '<div class="hub-empty">Loading posts…</div>';
     $("#communityMemberArea").hidden = !session;
+    setPostingAccess(false);
     $("#communitySignIn").hidden = Boolean(session);
     if (!session) {
       status("Sign in to publish posts, reply and report content.");

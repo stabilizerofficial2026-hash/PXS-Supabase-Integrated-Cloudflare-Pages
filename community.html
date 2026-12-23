@@ -60,10 +60,11 @@
       <div id="communityStatus" class="hub-status" role="status" aria-live="polite">Checking your PXS account…</div>
       <div id="communitySignIn" class="hub-signin" hidden><b>Sign in to participate</b><span>Your account is required to publish posts, reply and report content.</span><a class="primary-btn" href="login.html">Sign in to PXS ↗</a></div>
       <div id="communityMemberArea" hidden>
-        <div class="hub-composer">
+        <section class="team-welcome" id="communityAdminOnly" hidden aria-labelledby="adminOnlyTitle"><small>ADMIN ONLY</small><h2 id="adminOnlyTitle">Posts are published by the PXS team</h2><p>You can read posts, reply and like them. Owner and administrator accounts publish announcements.</p></section>
+        <div id="communityComposerWrap" hidden><div class="hub-composer">
           <div class="hub-composer-top"><div class="hub-avatar">P</div><div><b id="communityMemberName">PXS Member</b><small>Posting as your authenticated PXS account</small></div></div>
           <form id="communityPostForm"><label class="sr-only" for="communityPostBody">Write a community post</label><textarea id="communityPostBody" name="body" rows="4" maxlength="2000" minlength="1" placeholder="Share an update, question, suggestion or useful idea…" required></textarea><div class="hub-compose-foot"><span>1–2,000 characters · Respectful posts only. External links are disabled.</span><button type="submit">Publish post</button></div></form>
-        </div>
+        </div></div>
         <div class="hub-feed-heading"><h3>Community discussion</h3><span>Refreshes automatically</span><button type="button" id="communityRefresh">Refresh</button></div>
         <section class="team-welcome" aria-labelledby="teamWelcomeTitle"><small>TEAM ANNOUNCEMENT</small><h2 id="teamWelcomeTitle">Welcome to the PXS community</h2><p>Share updates, ask questions and give constructive feedback. Community posts come from members. Points are internal records with no monetary value.</p><a href="dashboard.html">Start with the 3-step guide</a></section>
         <div id="communityFeed" class="hub-feed" aria-live="polite" aria-busy="true"><div class="hub-skeleton" aria-hidden="true"><i></i><i></i><i></i></div><span class="pxs-sr-only">Loading posts…</span></div>
