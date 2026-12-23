@@ -57,3 +57,8 @@
 .cm-media-field input[type=text]{border:1px solid #2a4f6e;border-radius:10px;background:#071a2e;padding:9px 10px}
 
 .cm-media video{display:block;width:100%;height:auto;background:#000}
+
+.hub-post-enter{animation:cmFadeIn .32s ease both}
+@keyframes cmFadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.cm-media{background:#050f1e;min-height:120px}
+@media (prefers-reduced-motion:reduce){.hub-post-enter{animation:none}}

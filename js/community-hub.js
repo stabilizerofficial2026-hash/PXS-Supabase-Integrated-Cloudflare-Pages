@@ -49,6 +49,43 @@
       : '<img src="' + esc(post.media_url) + '" alt="' + esc(post.image_caption || "Community image") + '" loading="lazy">';
     return '<figure class="cm-media">' + media + caption + "</figure>";
   }
+  // Update the feed in place: unchanged posts keep their DOM (and any reply text being typed),
+  // changed posts are swapped individually, and only moved nodes are reinserted.
+  function hashText(text) {
+    let h = 5381;
+    for (let i = 0; i < text.length; i++) h = ((h << 5) + h + text.charCodeAt(i)) | 0;
+    return String(h >>> 0);
+  }
+  function patchFeed(feed, html, posts) {
+    const template = document.createElement("template");
+    template.innerHTML = html;
+    const incoming = [...template.content.children];
+    [...feed.children].forEach(el => { if (!el.dataset.postId) el.remove(); });
+    const existing = new Map([...feed.children].filter(el => el.dataset.postId).map(el => [el.dataset.postId, el]));
+    const ordered = incoming.map((node, index) => {
+      const id = node.dataset.postId;
+      const old = existing.get(id);
+      if (old && old.dataset.sig === node.dataset.sig) return old;
+      if (old) {
+        const draft = old.querySelector(".hub-reply-form input");
+        const draftValue = draft ? draft.value : "";
+        const focused = draft && document.activeElement === draft;
+        feed.replaceChild(node, old);
+        existing.delete(id);
+        const newInput = node.querySelector(".hub-reply-form input");
+        if (newInput && draftValue) newInput.value = draftValue;
+        if (newInput && focused) newInput.focus();
+        return node;
+      }
+      node.classList.add("hub-post-enter");
+      return node;
+    });
+    existing.forEach(old => old.remove());
+    ordered.forEach((node, index) => {
+      const current = feed.children[index];
+      if (current !== node) feed.insertBefore(node, current || null);
+    });
+  }
   function renderFeed(posts) {
     const feed = $("#communityFeed");
     if (!feed) return;
@@ -56,8 +93,8 @@
       feed.innerHTML = '<div class="hub-empty"><b>No posts yet</b><span>Start the conversation with a useful update, question or idea.</span></div>';
       return;
     }
-    feed.innerHTML = posts.map(post => `
-      <article class="hub-post" data-post-id="${esc(post.id)}" data-created="${esc(post.created_at)}" data-pinned="${post.is_pinned ? "1" : "0"}">
+    const rendered = posts.map(post => `
+      <article class="hub-post hub-post-card" data-post-id="${esc(post.id)}" data-created="${esc(post.created_at)}" data-pinned="${post.is_pinned ? "1" : "0"}" data-sig="${hashText(JSON.stringify([post.body, post.like_count, post.liked_by_me, post.is_pinned, post.media_url, post.image_caption, postingAllowed, (post.comments || []).map(c => [c.id, c.body, c.like_count, c.liked_by_me, c.member_name, c.member_badge]), post.member_name, post.member_badge, post.can_moderate]))}">
         ${post.is_pinned ? '<span class="cm-pill">Pinned</span>' : ""}
         <div class="hub-post-head"><div class="hub-avatar">${post.member_avatar ? '<img src="' + esc(post.member_avatar) + '" alt="">' : esc((post.member_name || "P").trim().charAt(0).toUpperCase())}</div><div class="hub-author"><b>${esc(post.member_name || "PXS Member")} <span class="hub-member-badge">${esc(post.member_badge || "Copper")}</span></b><small>${esc(post.member_country || "")}${post.member_uid ? " · " + esc(post.member_uid) : ""}</small><time>${esc(time(post.created_at))}</time></div><button class="hub-report" type="button" data-report-type="post" data-report-id="${esc(post.id)}">Report</button></div>
         <p class="hub-post-body">${esc(post.body)}</p>
@@ -69,6 +106,7 @@
         `).join("")}</div>
         <form class="hub-reply-form" data-reply-post="${esc(post.id)}"><label class="sr-only" for="reply-${esc(post.id)}">Write a reply</label><input id="reply-${esc(post.id)}" name="body" maxlength="1000" placeholder="Write a thoughtful reply…" required><button type="submit">Reply</button></form>
       </article>`).join("");
+    patchFeed(feed, rendered, posts);
   }
   let feedMemo = null;
   const profileCache = new Map();
