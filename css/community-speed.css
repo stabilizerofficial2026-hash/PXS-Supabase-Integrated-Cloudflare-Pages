@@ -16,3 +16,26 @@
 .team-welcome p{margin:0 0 12px;color:#b5cadb;font-size:13px;line-height:1.6}
 .team-welcome a{color:#72e4ff;font-size:13px;font-weight:800;text-decoration:none}
 .team-welcome a:focus-visible{outline:2px solid #8cecff;outline-offset:3px}
+
+/* App-style Community shell: left rail on desktop, toolbar and post cards */
+.cm-shell{display:block}
+.cm-rail{display:none}
+.cm-rail a,.cm-rail .cm-off{display:flex;flex-direction:column;align-items:center;gap:4px;width:72px;padding:10px 4px;border-radius:12px;color:#9fbdd3;font-size:11px;text-decoration:none}
+.cm-rail a[aria-current="page"]{background:linear-gradient(180deg,rgba(47,200,255,.2),rgba(47,200,255,.05));color:#e8f8ff;box-shadow:inset 0 0 0 1px rgba(47,200,255,.4)}
+.cm-rail a:focus-visible{outline:2px solid #8cecff;outline-offset:2px}
+.cm-rail svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cm-rail .cm-off{opacity:.45;cursor:not-allowed}
+.cm-toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:14px 0}
+.cm-search{flex:1 1 220px;min-width:0;border:1px solid #2a4f6e;border-radius:12px;background:#071a2e;color:#eaf7ff;padding:10px 12px;font:inherit;font-size:14px}
+.cm-search:focus-visible{outline:2px solid #8cecff;outline-offset:2px}
+.cm-tabs{display:flex;gap:6px}
+.cm-tabs span{padding:8px 12px;border-radius:10px;font-size:13px;color:#8fb3ca;border:1px solid #1d3a55}
+.cm-tabs .is-on{background:#0d5a80;color:#fff;border-color:#2fc8ff}
+.cm-tabs .cm-off{opacity:.45}
+.cm-share{border:1px solid #2a4f6e;background:transparent;color:#9fd8f0;border-radius:999px;padding:6px 12px;font:inherit;font-size:12px;cursor:pointer}
+.cm-share:focus-visible{outline:2px solid #8cecff;outline-offset:2px}
+.hub-post{border-radius:16px}
+@media (min-width:900px){
+  .cm-shell{display:grid;grid-template-columns:88px minmax(0,1fr);align-items:start}
+  .cm-rail{display:flex;flex-direction:column;align-items:center;gap:6px;padding:18px 8px;background:#050f1e;border-right:1px solid #1d3a55;position:sticky;top:0;height:100vh}
+}
